@@ -125,6 +125,10 @@ public class LayersView extends ViewPart
         }
         if (currentMap != null) {
             currentMap.removeDeepAdapter(checkboxContextListener);
+            IViewportModel viewportModel = currentMap.getViewportModel();
+            if (viewportModel != null) {
+				viewportModel.removeViewportModelListener(zoomListener);
+            }
         }
 
         labelProvider.dispose();
