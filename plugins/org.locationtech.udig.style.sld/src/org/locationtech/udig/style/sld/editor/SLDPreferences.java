@@ -13,7 +13,6 @@ package org.locationtech.udig.style.sld.editor;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
-
 import org.eclipse.core.runtime.preferences.IEclipsePreferences;
 import org.eclipse.core.runtime.preferences.IPreferenceNodeVisitor;
 import org.eclipse.core.runtime.preferences.IScope;
@@ -21,148 +20,128 @@ import org.osgi.service.prefs.BackingStoreException;
 import org.osgi.service.prefs.Preferences;
 
 /**
- * 
- * TODO Purpose of 
+ * TODO Purpose of
+ *
  * <p>
  *
- * </p>
  * @author chorner
  * @since 1.1.M1
  * @see org.eclipse.core.runtime.preferences.IEclipsePreferences
  */
 public class SLDPreferences implements IEclipsePreferences, IScope {
 
-    protected Map<String,Object> children;
-    protected final String name;
-    protected final SLDPreferences parent;
-    
-    public SLDPreferences() {
-        this(null, null);
-    }
-    
-    public SLDPreferences(SLDPreferences parent, String name) {
-        super();
-        this.parent = parent;
-        this.name = name;
-    }
-    
-    public void addNodeChangeListener( INodeChangeListener listener ) {
-    }
+  protected Map<String, Object> children;
+  protected final String name;
+  protected final SLDPreferences parent;
 
-    public void removeNodeChangeListener( INodeChangeListener listener ) {
-    }
+  public SLDPreferences() {
+    this(null, null);
+  }
 
-    public void addPreferenceChangeListener( IPreferenceChangeListener listener ) {
-    }
+  public SLDPreferences(SLDPreferences parent, String name) {
+    super();
+    this.parent = parent;
+    this.name = name;
+  }
 
-    public void removePreferenceChangeListener( IPreferenceChangeListener listener ) {
-    }
+  public void addNodeChangeListener(INodeChangeListener listener) {}
 
-    public void removeNode() throws BackingStoreException {
-    }
+  public void removeNodeChangeListener(INodeChangeListener listener) {}
 
-    public Preferences node( String path ) {
-        return null;
-    }
+  public void addPreferenceChangeListener(IPreferenceChangeListener listener) {}
 
-    public void accept( IPreferenceNodeVisitor visitor ) throws BackingStoreException {
-    }
+  public void removePreferenceChangeListener(IPreferenceChangeListener listener) {}
 
-    public void put( String key, String value ) {
-    }
+  public void removeNode() throws BackingStoreException {}
 
-    public String get( String key, String def ) {
-        return null;
-    }
+  public Preferences node(String path) {
+    return null;
+  }
 
-    public void remove( String key ) {
-    }
+  public void accept(IPreferenceNodeVisitor visitor) throws BackingStoreException {}
 
-    public void clear() throws BackingStoreException {
-    }
+  public void put(String key, String value) {}
 
-    public void putInt( String key, int value ) {
-    }
+  public String get(String key, String def) {
+    return null;
+  }
 
-    public int getInt( String key, int def ) {
-        return 0;
-    }
+  public void remove(String key) {}
 
-    public void putLong( String key, long value ) {
-    }
+  public void clear() throws BackingStoreException {}
 
-    public long getLong( String key, long def ) {
-        return 0;
-    }
+  public void putInt(String key, int value) {}
 
-    public void putBoolean( String key, boolean value ) {
-    }
+  public int getInt(String key, int def) {
+    return 0;
+  }
 
-    public boolean getBoolean( String key, boolean def ) {
-        return false;
-    }
+  public void putLong(String key, long value) {}
 
-    public void putFloat( String key, float value ) {
-    }
+  public long getLong(String key, long def) {
+    return 0;
+  }
 
-    public float getFloat( String key, float def ) {
-        return 0;
-    }
+  public void putBoolean(String key, boolean value) {}
 
-    public void putDouble( String key, double value ) {
-    }
+  public boolean getBoolean(String key, boolean def) {
+    return false;
+  }
 
-    public double getDouble( String key, double def ) {
-        return 0;
-    }
+  public void putFloat(String key, float value) {}
 
-    public void putByteArray( String key, byte[] value ) {
-    }
+  public float getFloat(String key, float def) {
+    return 0;
+  }
 
-    public byte[] getByteArray( String key, byte[] def ) {
-        return null;
-    }
+  public void putDouble(String key, double value) {}
 
-    public String[] keys() throws BackingStoreException {
-        return null;
-    }
+  public double getDouble(String key, double def) {
+    return 0;
+  }
 
-    public String[] childrenNames() throws BackingStoreException {
-        return null;
-    }
+  public void putByteArray(String key, byte[] value) {}
 
-    public Preferences parent() {
-        return null;
-    }
+  public byte[] getByteArray(String key, byte[] def) {
+    return null;
+  }
 
-    public boolean nodeExists( String pathName ) throws BackingStoreException {
-        return false;
-    }
+  public String[] keys() throws BackingStoreException {
+    return null;
+  }
 
-    public String name() {
-        return name;
-    }
+  public String[] childrenNames() throws BackingStoreException {
+    return null;
+  }
 
-    public String absolutePath() {
-        return null;
-    }
+  public Preferences parent() {
+    return null;
+  }
 
-    public void flush() throws BackingStoreException {
-    }
+  public boolean nodeExists(String pathName) throws BackingStoreException {
+    return false;
+  }
 
-    public void sync() throws BackingStoreException {
-    }
+  public String name() {
+    return name;
+  }
 
-    public IEclipsePreferences create( IEclipsePreferences parent, String name ) {
-        return null;
-    }
+  public String absolutePath() {
+    return null;
+  }
 
-    protected synchronized IEclipsePreferences addChild(String childName, IEclipsePreferences child) {
-        //Thread safety: synchronize method to protect modification of children field
-        if (children == null)
-            children = Collections.synchronizedMap(new HashMap<String,Object>());
-        children.put(childName, child == null ? (Object) childName : child);
-        return child;
-    }
-    
+  public void flush() throws BackingStoreException {}
+
+  public void sync() throws BackingStoreException {}
+
+  public IEclipsePreferences create(IEclipsePreferences parent, String name) {
+    return null;
+  }
+
+  protected synchronized IEclipsePreferences addChild(String childName, IEclipsePreferences child) {
+    // Thread safety: synchronize method to protect modification of children field
+    if (children == null) children = Collections.synchronizedMap(new HashMap<String, Object>());
+    children.put(childName, child == null ? (Object) childName : child);
+    return child;
+  }
 }

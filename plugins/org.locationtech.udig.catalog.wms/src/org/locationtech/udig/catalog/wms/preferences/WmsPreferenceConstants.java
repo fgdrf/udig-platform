@@ -10,13 +10,10 @@
  */
 package org.locationtech.udig.catalog.wms.preferences;
 
-/**
- * Constant definitions for plug-in preferences
- */
+/** Constant definitions for plug-in preferences */
 public class WmsPreferenceConstants {
 
-	public static final String WMS_RESPONSE_TIMEOUT = "WMS_RESPONSE_TIMEOUT"; //$NON-NLS-1$
+  public static final String WMS_RESPONSE_TIMEOUT = "WMS_RESPONSE_TIMEOUT"; // $NON-NLS-1$
 
-	public static final int DEFAULT_WMS_RESPONSE_TIMEOUT_IN_SECONDS = 30;
-	
+  public static final int DEFAULT_WMS_RESPONSE_TIMEOUT_IN_SECONDS = 30;
 }

@@ -24,32 +24,31 @@ import org.eclipse.ui.handlers.HandlerUtil;
 
 /**
  * A command hander for the LayerProperties command.
- * 
+ *
  * @author jesse
  * @since 1.1.0
  */
 public class LayerPropertiesCommandHandler extends AbstractHandler implements IHandler {
 
-    public Object execute( final ExecutionEvent event ) throws ExecutionException {
+  public Object execute(final ExecutionEvent event) throws ExecutionException {
 
-        final IWorkbenchWindow activeWorkbenchWindow = HandlerUtil.getActiveWorkbenchWindow(event);
-        
-        IShellProvider shellProvider = new IShellProvider(){
+    final IWorkbenchWindow activeWorkbenchWindow = HandlerUtil.getActiveWorkbenchWindow(event);
 
-            public Shell getShell() {
-            	return HandlerUtil.getActiveShell(event);
-            }
+    IShellProvider shellProvider =
+        new IShellProvider() {
 
+          public Shell getShell() {
+            return HandlerUtil.getActiveShell(event);
+          }
         };
 
-        IWorkbenchPart activePart = activeWorkbenchWindow.getActivePage().getActivePart();
-        ISelectionProvider selectionProvider = activePart.getSite().getSelectionProvider();
-        PropertyDialogAction action = new org.eclipse.ui.dialogs.PropertyDialogAction(
-                shellProvider, selectionProvider);
-        PreferenceDialog dialog = action.createDialog();
-        dialog.open();
+    IWorkbenchPart activePart = activeWorkbenchWindow.getActivePage().getActivePart();
+    ISelectionProvider selectionProvider = activePart.getSite().getSelectionProvider();
+    PropertyDialogAction action =
+        new org.eclipse.ui.dialogs.PropertyDialogAction(shellProvider, selectionProvider);
+    PreferenceDialog dialog = action.createDialog();
+    dialog.open();
 
-        return null;
-    }
-
+    return null;
+  }
 }

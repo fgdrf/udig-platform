@@ -16,62 +16,61 @@ import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Label;
 
 /**
- * A Cell editor that tells the user a message.  For example:  I'm sorry this cell cannot be edited ( or some such ).  
- * 
+ * A Cell editor that tells the user a message. For example: I'm sorry this cell cannot be edited (
+ * or some such ).
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class WarningCellEditor extends CellEditor {
 
-    private final String warning;
-    private Object value;
-    private Control label;
+  private final String warning;
+  private Object value;
+  private Control label;
 
-    public WarningCellEditor( Composite control, String warning ) {
-        this.warning=warning;
-        this.label=createControl(control);
-    }
+  public WarningCellEditor(Composite control, String warning) {
+    this.warning = warning;
+    this.label = createControl(control);
+  }
 
-    @Override
-    protected Control createControl( Composite parent ) {
-        Label label=new Label(parent, SWT.FLAT);
-        label.setText(warning);
-        label.setBackground(label.getDisplay().getSystemColor(SWT.COLOR_YELLOW));
-        return label;
-    }
+  @Override
+  protected Control createControl(Composite parent) {
+    Label label = new Label(parent, SWT.FLAT);
+    label.setText(warning);
+    label.setBackground(label.getDisplay().getSystemColor(SWT.COLOR_YELLOW));
+    return label;
+  }
 
-    @Override
-    public Control getControl() {
-        return label;
-    }
-    
-    @Override
-    protected Object doGetValue() {
-        return value;
-    }
+  @Override
+  public Control getControl() {
+    return label;
+  }
 
-    @Override
-    protected void doSetFocus() {
-    }
+  @Override
+  protected Object doGetValue() {
+    return value;
+  }
 
-    @Override
-    protected void doSetValue( Object value ) {
-        this.value=value;
-    }
-    
-    @Override
-    public void dispose() {
-        if( !label.isDisposed() )
-            label.dispose();
-    }
+  @Override
+  protected void doSetFocus() {}
 
-    @Override
-    public void deactivate() {
-        label.setVisible(false);
-    }
-    
-    @Override
-    public void activate() {
-        label.setVisible(true);
-    }
+  @Override
+  protected void doSetValue(Object value) {
+    this.value = value;
+  }
+
+  @Override
+  public void dispose() {
+    if (!label.isDisposed()) label.dispose();
+  }
+
+  @Override
+  public void deactivate() {
+    label.setVisible(false);
+  }
+
+  @Override
+  public void activate() {
+    label.setVisible(true);
+  }
 }

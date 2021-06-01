@@ -9,6 +9,7 @@
  */
 package org.locationtech.udig.printing.ui.internal.editor;
 
+import org.eclipse.gef.commands.Command;
 import org.locationtech.udig.printing.model.Box;
 import org.locationtech.udig.printing.model.impl.MapBoxPrinter;
 import org.locationtech.udig.printing.ui.IBoxEditAction;
@@ -16,33 +17,29 @@ import org.locationtech.udig.printing.ui.internal.editor.parts.BoxPart;
 import org.locationtech.udig.project.internal.Map;
 import org.locationtech.udig.project.ui.ApplicationGIS;
 
-import org.eclipse.gef.commands.Command;
-
 /**
  * Edits the map.
- * 
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class MapEditorAction implements IBoxEditAction {
 
+  private Map map;
 
-    private Map map;
+  public void init(BoxPart owner) {
+    map = ((MapBoxPrinter) ((Box) owner.getModel()).getBoxPrinter()).getMap();
+  }
 
-    public void init( BoxPart owner ) {
-        map = ((MapBoxPrinter)((Box)owner.getModel()).getBoxPrinter()).getMap();
-    }
+  public void perform() {
+    ApplicationGIS.openMap(map);
+  }
 
-    public void perform() {
-        ApplicationGIS.openMap(map);
-    }
+  public boolean isDone() {
+    return true;
+  }
 
-    public boolean isDone() {
-        return true;
-    }
-
-    public Command getCommand() {
-        return null;
-    }
-
+  public Command getCommand() {
+    return null;
+  }
 }

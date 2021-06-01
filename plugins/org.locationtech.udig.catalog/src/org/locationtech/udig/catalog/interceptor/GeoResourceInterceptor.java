@@ -13,26 +13,24 @@ import org.locationtech.udig.catalog.IGeoResource;
 
 /**
  * An interceptor that is ran on a GeoResource.
- * 
+ *
  * @author Jody
  * @since 1.2.0
  */
 public interface GeoResourceInterceptor {
-    /**
-     * Attribute name of service added interceptors, called when service is added to the local repository
-     */
-    String ADDED_ID = "resourceAdded"; //$NON-NLS-1$
-    
-    /**
-     * Attribute name of service removed interceptors
-     */
-    String REMOVED_ID = "resourceRemoved"; //$NON-NLS-1$
+  /**
+   * Attribute name of service added interceptors, called when service is added to the local
+   * repository
+   */
+  String ADDED_ID = "resourceAdded"; // $NON-NLS-1$
 
-    /**
-     * Performs an action on the layer.
-     *
-     * @param layer 
-     */
-    public void run(IGeoResource resource);
-    
+  /** Attribute name of service removed interceptors */
+  String REMOVED_ID = "resourceRemoved"; // $NON-NLS-1$
+
+  /**
+   * Performs an action on the layer.
+   *
+   * @param layer
+   */
+  public void run(IGeoResource resource);
 }

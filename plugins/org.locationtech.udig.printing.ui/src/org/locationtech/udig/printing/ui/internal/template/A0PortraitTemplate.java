@@ -15,19 +15,18 @@ import com.lowagie.text.PageSize;
 import com.lowagie.text.Rectangle;
 
 /**
- * Implementation of an A0 size Template in portrait mode. 
- * 
+ * Implementation of an A0 size Template in portrait mode.
+ *
  * @author Andrea Antonello (www.hydrologis.com)
  */
 public class A0PortraitTemplate extends AbstractPrinterPageTemplate {
 
-    protected Rectangle getPaperSize() {
-        Rectangle a0 = PageSize.A0;
-        return a0;
-    }
+  protected Rectangle getPaperSize() {
+    Rectangle a0 = PageSize.A0;
+    return a0;
+  }
 
-    public String getAbbreviation() {
-        return "A0P";
-    }
-
+  public String getAbbreviation() {
+    return "A0P";
+  }
 }

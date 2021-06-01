@@ -17,25 +17,24 @@ import org.locationtech.udig.project.ui.internal.Messages;
 
 /**
  * Property page for setting the crs of a {@link Layer}
- * 
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class LayerCRSPropertyPage extends CRSPropertyPage implements IWorkbenchPropertyPage {
 
-    public LayerCRSPropertyPage() {
-        setMessage(Messages.LayerCRSPropertyPage_warningMessage, WARNING);
-    }
+  public LayerCRSPropertyPage() {
+    setMessage(Messages.LayerCRSPropertyPage_warningMessage, WARNING);
+  }
 
-    @Override
-    public void setElement(final IAdaptable element) {
-        Layer layer;
-        if (element instanceof Layer) {
-            layer = (Layer) element;
-        } else {
-            layer = (Layer) element.getAdapter(Layer.class);
-        }
-        super.setStrategy(new LayerStrategy(layer));
+  @Override
+  public void setElement(final IAdaptable element) {
+    Layer layer;
+    if (element instanceof Layer) {
+      layer = (Layer) element;
+    } else {
+      layer = (Layer) element.getAdapter(Layer.class);
     }
-
+    super.setStrategy(new LayerStrategy(layer));
+  }
 }

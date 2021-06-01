@@ -20,26 +20,29 @@ import org.locationtech.udig.tools.edit.support.PrimitiveShape;
 
 /**
  * Disallows:
+ *
  * <ul>
- * <li>Self intersections</li>
+ *   <li>Self intersections
  * </ul>
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class PolygonCreationValidator implements IEditValidator {
 
-    public String isValid( EditToolHandler handler, MapMouseEvent event, EventType type ) {
+  public String isValid(EditToolHandler handler, MapMouseEvent event, EventType type) {
 
-        PrimitiveShape shell = handler.getCurrentShape();
-        
-        assert shell==shell.getEditGeom().getShell();
-        
-        Point newPoint = Point.valueOf(event.x, event.y);
-        int lastPointIndex = shell.getNumPoints()-1;
-        if( shell.getNumPoints()>2 && EditUtils.instance.intersection(shell.getPoint(lastPointIndex), newPoint, shell, 0, lastPointIndex) ){
-            return Messages.ValidHoleValidator_selfIntersection;
-        }
-        return null;
+    PrimitiveShape shell = handler.getCurrentShape();
+
+    assert shell == shell.getEditGeom().getShell();
+
+    Point newPoint = Point.valueOf(event.x, event.y);
+    int lastPointIndex = shell.getNumPoints() - 1;
+    if (shell.getNumPoints() > 2
+        && EditUtils.instance.intersection(
+            shell.getPoint(lastPointIndex), newPoint, shell, 0, lastPointIndex)) {
+      return Messages.ValidHoleValidator_selfIntersection;
     }
-
+    return null;
+  }
 }

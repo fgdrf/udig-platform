@@ -13,34 +13,36 @@ import org.locationtech.udig.internal.ui.UiPlugin;
 import org.locationtech.udig.mapgraphic.internal.Messages;
 
 public enum UnitPolicy {
-    AUTO(Messages.BarStyleConfigurator_AutoUnits),
-    METRIC(Messages.BarStyleConfigurator_MetricUnits),
-    IMPERIAL(Messages.BarStyleConfigurator_ImperialUnits);
-    
-    /** Label used to represent this policy in a user interface */
-    final private String label;
-    
-    UnitPolicy(String label){
-        this.label = label;
-    }
-    /** Label used to represent this policy in a user interface */
-    public String getLabel() {
-        return label;
-    }
-    /**
-     * Method that figures out the "default" UnitPolicy as provided
-     * by the user in the preference page.
-     *
-     * @return UnitPolicy to use by default
-     */
-    public static UnitPolicy determineDefaultUnits() {
-        String previous = UiPlugin.getDefault().getPreferenceStore().getString(org.locationtech.udig.ui.preferences.PreferenceConstants.P_DEFAULT_UNITS);
-        if(previous.equals( org.locationtech.udig.ui.preferences.PreferenceConstants.METRIC_UNITS)){
-            return METRIC;
-        }
-        else if(previous.equals( org.locationtech.udig.ui.preferences.PreferenceConstants.IMPERIAL_UNITS)){
-            return IMPERIAL;
-        }
-        else return AUTO;
-    }
+  AUTO(Messages.BarStyleConfigurator_AutoUnits),
+  METRIC(Messages.BarStyleConfigurator_MetricUnits),
+  IMPERIAL(Messages.BarStyleConfigurator_ImperialUnits);
+
+  /** Label used to represent this policy in a user interface */
+  private final String label;
+
+  UnitPolicy(String label) {
+    this.label = label;
+  }
+  /** Label used to represent this policy in a user interface */
+  public String getLabel() {
+    return label;
+  }
+  /**
+   * Method that figures out the "default" UnitPolicy as provided by the user in the preference
+   * page.
+   *
+   * @return UnitPolicy to use by default
+   */
+  public static UnitPolicy determineDefaultUnits() {
+    String previous =
+        UiPlugin.getDefault()
+            .getPreferenceStore()
+            .getString(org.locationtech.udig.ui.preferences.PreferenceConstants.P_DEFAULT_UNITS);
+    if (previous.equals(org.locationtech.udig.ui.preferences.PreferenceConstants.METRIC_UNITS)) {
+      return METRIC;
+    } else if (previous.equals(
+        org.locationtech.udig.ui.preferences.PreferenceConstants.IMPERIAL_UNITS)) {
+      return IMPERIAL;
+    } else return AUTO;
+  }
 }

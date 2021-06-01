@@ -10,13 +10,8 @@
  *******************************************************************************/
 package org.locationtech.udig.jconsole.javadoc;
 
-
 import java.util.ArrayList;
 import java.util.List;
-
-import org.locationtech.udig.jconsole.util.JavaColorProvider;
-import org.locationtech.udig.jconsole.util.JavaWhitespaceDetector;
-
 import org.eclipse.jface.text.TextAttribute;
 import org.eclipse.jface.text.rules.IRule;
 import org.eclipse.jface.text.rules.IToken;
@@ -26,66 +21,77 @@ import org.eclipse.jface.text.rules.SingleLineRule;
 import org.eclipse.jface.text.rules.Token;
 import org.eclipse.jface.text.rules.WhitespaceRule;
 import org.eclipse.jface.text.rules.WordRule;
+import org.locationtech.udig.jconsole.util.JavaColorProvider;
+import org.locationtech.udig.jconsole.util.JavaWhitespaceDetector;
 
-
-/**
- * A rule based JavaDoc scanner.
- */
+/** A rule based JavaDoc scanner. */
 public class JavaDocScanner extends RuleBasedScanner {
 
-	/**
-	 * A key word detector.
-	 */
-	static class JavaDocWordDetector implements IWordDetector {
+  /** A key word detector. */
+  static class JavaDocWordDetector implements IWordDetector {
 
-	/* (non-Javadoc)
-	 * Method declared on IWordDetector
-	 */
-		public boolean isWordStart(char c) {
-			return (c == '@');
-		}
+    /* (non-Javadoc)
+     * Method declared on IWordDetector
+     */
+    public boolean isWordStart(char c) {
+      return (c == '@');
+    }
 
-		/* (non-Javadoc)
-	 	* Method declared on IWordDetector
-	 	*/
-		public boolean isWordPart(char c) {
-			return Character.isLetter(c);
-		}
-	}
+    /* (non-Javadoc)
+     * Method declared on IWordDetector
+     */
+    public boolean isWordPart(char c) {
+      return Character.isLetter(c);
+    }
+  }
 
-	private static String[] fgKeywords= { "@author", "@deprecated", "@exception", "@param", "@return", "@see", "@serial", "@serialData", "@serialField", "@since", "@throws", "@version" }; //$NON-NLS-12$ //$NON-NLS-11$ //$NON-NLS-10$ //$NON-NLS-7$ //$NON-NLS-9$ //$NON-NLS-8$ //$NON-NLS-6$ //$NON-NLS-5$ //$NON-NLS-4$ //$NON-NLS-3$ //$NON-NLS-2$ //$NON-NLS-1$
+  private static String[] fgKeywords = {
+    "@author",
+    "@deprecated",
+    "@exception",
+    "@param",
+    "@return",
+    "@see",
+    "@serial",
+    "@serialData",
+    "@serialField",
+    "@since",
+    "@throws",
+    "@version"
+  }; //$NON-NLS-12$ //$NON-NLS-11$ //$NON-NLS-10$ //$NON-NLS-7$ //$NON-NLS-9$ //$NON-NLS-8$
+  // //$NON-NLS-6$ //$NON-NLS-5$ //$NON-NLS-4$ //$NON-NLS-3$ //$NON-NLS-2$ //$NON-NLS-1$
 
-	/**
-	 * Create a new javadoc scanner for the given color provider.
-	 *
-	 * @param provider the color provider
-	 */
-	 public JavaDocScanner(JavaColorProvider provider) {
-		super();
+  /**
+   * Create a new javadoc scanner for the given color provider.
+   *
+   * @param provider the color provider
+   */
+  public JavaDocScanner(JavaColorProvider provider) {
+    super();
 
-		IToken keyword= new Token(new TextAttribute(provider.getColor(JavaColorProvider.JAVADOC_KEYWORD)));
-		IToken tag= new Token(new TextAttribute(provider.getColor(JavaColorProvider.JAVADOC_TAG)));
-		IToken link= new Token(new TextAttribute(provider.getColor(JavaColorProvider.JAVADOC_LINK)));
+    IToken keyword =
+        new Token(new TextAttribute(provider.getColor(JavaColorProvider.JAVADOC_KEYWORD)));
+    IToken tag = new Token(new TextAttribute(provider.getColor(JavaColorProvider.JAVADOC_TAG)));
+    IToken link = new Token(new TextAttribute(provider.getColor(JavaColorProvider.JAVADOC_LINK)));
 
-		List list= new ArrayList();
+    List list = new ArrayList();
 
-		// Add rule for tags.
-		list.add(new SingleLineRule("<", ">", tag)); //$NON-NLS-2$ //$NON-NLS-1$
+    // Add rule for tags.
+    list.add(new SingleLineRule("<", ">", tag)); // $NON-NLS-2$ //$NON-NLS-1$
 
-		// Add rule for links.
-		list.add(new SingleLineRule("{", "}", link)); //$NON-NLS-2$ //$NON-NLS-1$
+    // Add rule for links.
+    list.add(new SingleLineRule("{", "}", link)); // $NON-NLS-2$ //$NON-NLS-1$
 
-		// Add generic whitespace rule.
-		list.add(new WhitespaceRule(new JavaWhitespaceDetector()));
+    // Add generic whitespace rule.
+    list.add(new WhitespaceRule(new JavaWhitespaceDetector()));
 
-		// Add word rule for keywords.
-		WordRule wordRule= new WordRule(new JavaDocWordDetector());
-		for (int i= 0; i < fgKeywords.length; i++)
-			wordRule.addWord(fgKeywords[i], keyword);
-		list.add(wordRule);
+    // Add word rule for keywords.
+    WordRule wordRule = new WordRule(new JavaDocWordDetector());
+    for (int i = 0; i < fgKeywords.length; i++) wordRule.addWord(fgKeywords[i], keyword);
+    list.add(wordRule);
 
-		IRule[] result= new IRule[list.size()];
-		list.toArray(result);
-		setRules(result);
-	}
+    IRule[] result = new IRule[list.size()];
+    list.toArray(result);
+    setRules(result);
+  }
 }

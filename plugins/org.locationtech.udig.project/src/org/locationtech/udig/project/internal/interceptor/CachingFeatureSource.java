@@ -17,7 +17,6 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
-
 import org.geotools.data.DataAccess;
 import org.geotools.data.DataUtilities;
 import org.geotools.data.FeatureListener;
@@ -63,10 +62,9 @@ import org.opengis.filter.spatial.Touches;
 import org.opengis.filter.spatial.Within;
 
 /**
- * A caching feature source for fast data access.  This is an updated
- * copy of the CahcingFeatureSource in geotools 21 as it was remove
- * from geotools 22.
-*/
+ * A caching feature source for fast data access. This is an updated copy of the
+ * CahcingFeatureSource in geotools 21 as it was remove from geotools 22.
+ */
 /*
  *
  * <p>This feature source is used as a wrapper offering a spatial index, for a quick user interface
@@ -77,437 +75,433 @@ import org.opengis.filter.spatial.Within;
  * @author Andrea Aime - GeoSolutions
  * @since 2.6
  * @version $Id$
- * 
+ *
  */
 public class CachingFeatureSource implements SimpleFeatureSource {
-    private SimpleFeatureSource wrapped;
+  private SimpleFeatureSource wrapped;
 
-    private STRtree index;
+  private STRtree index;
 
-    private boolean dirty;
+  private boolean dirty;
 
-    private Query cachedQuery;
+  private Query cachedQuery;
 
-    private Envelope cachedBounds;
+  private Envelope cachedBounds;
 
-    private Envelope originalBounds;
+  private Envelope originalBounds;
 
-    private static FilterFactory ff = CommonFactoryFinder.getFilterFactory(null);
+  private static FilterFactory ff = CommonFactoryFinder.getFilterFactory(null);
 
-    private static final Set<Class<?>> supportedFilterTypes =
-            new HashSet<Class<?>>(
-                    Arrays.asList(
-                            BBOX.class,
-                            Contains.class,
-                            Crosses.class,
-                            DWithin.class,
-                            Equals.class,
-                            Intersects.class,
-                            Overlaps.class,
-                            Touches.class,
-                            Within.class));
+  private static final Set<Class<?>> supportedFilterTypes =
+      new HashSet<Class<?>>(
+          Arrays.asList(
+              BBOX.class,
+              Contains.class,
+              Crosses.class,
+              DWithin.class,
+              Equals.class,
+              Intersects.class,
+              Overlaps.class,
+              Touches.class,
+              Within.class));
 
-    public CachingFeatureSource(FeatureSource<SimpleFeatureType, SimpleFeature> original) throws IOException {
-        this(DataUtilities.simple(original));
+  public CachingFeatureSource(FeatureSource<SimpleFeatureType, SimpleFeature> original)
+      throws IOException {
+    this(DataUtilities.simple(original));
+  }
+
+  public CachingFeatureSource(SimpleFeatureSource original) throws IOException {
+    this.wrapped = original;
+    this.originalBounds = original.getBounds();
+    if (originalBounds == null)
+      originalBounds =
+          new Envelope(-Double.MAX_VALUE, Double.MAX_VALUE, -Double.MAX_VALUE, Double.MAX_VALUE);
+  }
+
+  private void fillCache(Query query) throws IOException {
+    Query cloned = new Query(query);
+    cloned.getHints().remove(Hints.GEOMETRY_DISTANCE);
+
+    SimpleFeatureCollection features = wrapped.getFeatures(cloned);
+    SimpleFeatureIterator fi = features.features();
+    index = null;
+    STRtree newIndex = new STRtree();
+    while (fi.hasNext()) {
+      // consider turning all geometries into packed ones, to save space
+      Feature f = fi.next();
+      newIndex.insert(ReferencedEnvelope.reference(f.getBounds()), f);
+    }
+    fi.close();
+    index = newIndex;
+    cachedQuery = query;
+    cachedBounds = getEnvelope(query.getFilter());
+    dirty = false;
+  }
+
+  @Override
+  public void addFeatureListener(FeatureListener listener) {
+    wrapped.addFeatureListener(listener);
+  }
+
+  @Override
+  public void removeFeatureListener(FeatureListener listener) {
+    wrapped.removeFeatureListener(listener);
+  }
+
+  @Override
+  public DataAccess<SimpleFeatureType, SimpleFeature> getDataStore() {
+    return wrapped.getDataStore();
+  }
+
+  @Override
+  public ReferencedEnvelope getBounds() throws IOException {
+    return wrapped.getBounds();
+  }
+
+  @Override
+  public ReferencedEnvelope getBounds(Query query) throws IOException {
+    return wrapped.getBounds(query);
+  }
+
+  @Override
+  public int getCount(Query query) throws IOException {
+    return wrapped.getCount(query);
+  }
+
+  @Override
+  public SimpleFeatureType getSchema() {
+    return wrapped.getSchema();
+  }
+
+  @Override
+  public SimpleFeatureCollection getFeatures() throws IOException {
+    return getFeatures(Filter.INCLUDE);
+  }
+
+  @Override
+  public SimpleFeatureCollection getFeatures(Filter filter) throws IOException {
+    return getFeatures(new Query(wrapped.getSchema().getName().getLocalPart(), filter));
+  }
+
+  public SimpleFeatureCollection getFeatures(Query query) throws IOException {
+    String schemaName = wrapped.getSchema().getName().getLocalPart();
+    if (query.getTypeName() != null && !schemaName.equals(query.getTypeName())) {
+      throw new IllegalStateException(
+          "Typename mismatch, query asks for '"
+              + query.getTypeName()
+              + " but this feature source provides '"
+              + schemaName
+              + "'");
     }
 
-    public CachingFeatureSource(SimpleFeatureSource original) throws IOException {
-        this.wrapped = original;
-        this.originalBounds = original.getBounds();
-        if (originalBounds == null)
-            originalBounds =
-                    new Envelope(
-                            -Double.MAX_VALUE,
-                            Double.MAX_VALUE,
-                            -Double.MAX_VALUE,
-                            Double.MAX_VALUE);
+    return getFeatureCollection(query, getEnvelope(query.getFilter()));
+  }
+
+  private SimpleFeatureCollection getFeatureCollection(Query query, Envelope bounds)
+      throws IOException {
+    try {
+      SimpleFeatureType base = wrapped.getSchema();
+      SimpleFeatureType alternate = base;
+      if (query.getPropertyNames() != Query.ALL_NAMES) {
+        alternate = SimpleFeatureTypeBuilder.retype(base, query.getPropertyNames());
+        if (alternate.equals(base)) alternate = base;
+      }
+
+      return new CachingFeatureCollection(bounds, base, alternate, query);
+    } catch (Exception e) {
+      throw new IllegalStateException(
+          "Error occurred extracting features from the spatial index", e);
     }
+  }
 
-    private void fillCache(Query query) throws IOException {
-        Query cloned = new Query(query);
-        cloned.getHints().remove(Hints.GEOMETRY_DISTANCE);
+  private boolean isSubQuery(Query query) {
+    // no cached data?
+    if (cachedQuery == null) return false;
 
-        SimpleFeatureCollection features = wrapped.getFeatures(cloned);
-        SimpleFeatureIterator fi = features.features();
-        index = null;
-        STRtree newIndex = new STRtree();
-        while (fi.hasNext()) {
-            // consider turning all geometries into packed ones, to save space
-            Feature f = fi.next();
-            newIndex.insert(ReferencedEnvelope.reference(f.getBounds()), f);
+    // do we miss some properties?
+    String[] cachedPropNames = cachedQuery.getPropertyNames();
+    String[] propNames = query.getPropertyNames();
+    if (cachedPropNames != Query.ALL_NAMES
+        && (propNames == Query.ALL_NAMES
+            || !Arrays.asList(cachedPropNames).containsAll(Arrays.asList(propNames)))) return false;
+
+    Filter[] filters = splitFilters(query);
+    Filter[] cachedFilters = splitFilters(cachedQuery);
+    if (!filters[0].equals(cachedFilters[0])) return false;
+
+    Envelope envelope = getEnvelope(filters[1]);
+    return cachedBounds.contains(envelope);
+  }
+
+  private Envelope getEnvelope(Filter filter) {
+    Envelope result = originalBounds;
+    if (filter instanceof And) {
+      Envelope bounds = new Envelope();
+      for (Iterator<?> iter = ((And) filter).getChildren().iterator(); iter.hasNext(); ) {
+        Filter f = (Filter) iter.next();
+        Envelope e = getEnvelope(f);
+        if (e == null) return null;
+        else bounds.expandToInclude(e);
+      }
+      result = bounds;
+    } else if (filter instanceof BinarySpatialOperator) {
+      BinarySpatialOperator gf = (BinarySpatialOperator) filter;
+      if (supportedFilterTypes.contains(gf.getClass())) {
+        Expression lg = gf.getExpression1();
+        Expression rg = gf.getExpression2();
+        if (lg instanceof Literal) {
+          Geometry g = (Geometry) ((Literal) lg).getValue();
+          if (rg instanceof PropertyName) result = g.getEnvelopeInternal();
+        } else if (rg instanceof Literal) {
+          Geometry g = (Geometry) ((Literal) rg).getValue();
+          if (lg instanceof PropertyName) result = g.getEnvelopeInternal();
         }
-        fi.close();
-        index = newIndex;
-        cachedQuery = query;
-        cachedBounds = getEnvelope(query.getFilter());
-        dirty = false;
+      }
+    }
+    return result.intersection(originalBounds);
+  }
+
+  /**
+   * Splits a query into two parts, a spatial component that can be turned into a bbox filter (by
+   * including some more feature in the result) and a residual component that we cannot address with
+   * the spatial index
+   *
+   * @param query
+   */
+  Filter[] splitFilters(Query query) {
+    Filter filter = query.getFilter();
+    if (filter == null || filter.equals(Filter.EXCLUDE)) {
+      return new Filter[] {Filter.EXCLUDE, bboxFilter(originalBounds)};
+    }
+
+    if (!(filter instanceof And)) {
+      Envelope envelope = getEnvelope(filter);
+      if (envelope == null) return new Filter[] {Filter.EXCLUDE, bboxFilter(originalBounds)};
+      else return new Filter[] {Filter.EXCLUDE, bboxFilter(envelope)};
+    }
+
+    And and = (And) filter;
+    List<Filter> residuals = new ArrayList<>();
+    List<Filter> bboxBacked = new ArrayList<>();
+    for (Iterator<Filter> it = and.getChildren().iterator(); it.hasNext(); ) {
+      Filter child = (Filter) it.next();
+      if (getEnvelope(child) != null) {
+        bboxBacked.add(child);
+      } else {
+        residuals.add(child);
+      }
+    }
+
+    return new Filter[] {(Filter) ff.and(residuals), (Filter) ff.and(bboxBacked)};
+  }
+
+  private BBOX bboxFilter(Envelope bbox) {
+    return ff.bbox(
+        wrapped.getSchema().getGeometryDescriptor().getLocalName(),
+        bbox.getMinX(),
+        bbox.getMinY(),
+        bbox.getMaxX(),
+        bbox.getMaxY(),
+        null);
+  }
+
+  @Override
+  public ResourceInfo getInfo() {
+    return wrapped.getInfo();
+  }
+
+  @Override
+  public Name getName() {
+    return wrapped.getName();
+  }
+
+  @Override
+  public QueryCapabilities getQueryCapabilities() {
+    return wrapped.getQueryCapabilities();
+  }
+
+  @Override
+  public Set<RenderingHints.Key> getSupportedHints() {
+    Set<RenderingHints.Key> hints = new HashSet<>(wrapped.getSupportedHints());
+    hints.remove(Hints.FEATURE_DETACHED);
+    return hints;
+  }
+
+  /**
+   * A custom feature collection directly peeking on the feature source spatial index
+   *
+   * @author Andrea Aime - Geosolutions
+   */
+  final class CachingFeatureCollection extends AbstractFeatureCollection {
+
+    private SimpleFeatureType sourceSchema;
+    private SimpleFeatureType targetSchema;
+    private Query query;
+    private ReferencedEnvelope queryBounds = null;
+
+    protected CachingFeatureCollection(
+        Envelope queryBounds,
+        SimpleFeatureType sourceSchema,
+        SimpleFeatureType targetSchema,
+        Query query) {
+      super(targetSchema);
+      this.sourceSchema = sourceSchema;
+      this.targetSchema = targetSchema;
+      this.query = query;
     }
 
     @Override
-    public void addFeatureListener(FeatureListener listener) {
-        wrapped.addFeatureListener(listener);
-    }
-    
-    @Override
-    public void removeFeatureListener(FeatureListener listener) {
-        wrapped.removeFeatureListener(listener);
-    }
-    
-    @Override
-    public DataAccess<SimpleFeatureType, SimpleFeature> getDataStore() {
-        return wrapped.getDataStore();
+    public int size() {
+      try {
+        return getCount(query);
+      } catch (Exception e) {
+        throw new RuntimeException("Failed to count features", e);
+      }
     }
 
     @Override
-    public ReferencedEnvelope getBounds() throws IOException {
-        return wrapped.getBounds();
+    public synchronized ReferencedEnvelope getBounds() {
+      try {
+        return CachingFeatureSource.this.getBounds(query);
+      } catch (Exception e) {
+        throw new RuntimeException("Failed to count features", e);
+      }
     }
 
     @Override
-    public ReferencedEnvelope getBounds(Query query) throws IOException {
-        return wrapped.getBounds(query);
-    }
-
-    @Override
-    public int getCount(Query query) throws IOException {
-        return wrapped.getCount(query);
-    }
-
-    @Override
-    public SimpleFeatureType getSchema() {
-        return wrapped.getSchema();
-    }
-
-    @Override
-    public SimpleFeatureCollection getFeatures() throws IOException {
-        return getFeatures(Filter.INCLUDE);
-    }
-    
-    @Override
-    public SimpleFeatureCollection getFeatures(Filter filter) throws IOException {
-        return getFeatures(new Query(wrapped.getSchema().getName().getLocalPart(), filter));
-    }
-
-    public SimpleFeatureCollection getFeatures(Query query) throws IOException {
-        String schemaName = wrapped.getSchema().getName().getLocalPart();
-        if (query.getTypeName() != null && !schemaName.equals(query.getTypeName())) {
-            throw new IllegalStateException(
-                    "Typename mismatch, query asks for '"
-                            + query.getTypeName()
-                            + " but this feature source provides '"
-                            + schemaName
-                            + "'");
-        }
-
-        return getFeatureCollection(query, getEnvelope(query.getFilter()));
-    }
-
-    private SimpleFeatureCollection getFeatureCollection(Query query, Envelope bounds)
-            throws IOException {
+    protected Iterator<SimpleFeature> openIterator() {
+      List<SimpleFeature> features;
+      synchronized (CachingFeatureSource.this) {
         try {
-            SimpleFeatureType base = wrapped.getSchema();
-            SimpleFeatureType alternate = base;
-            if (query.getPropertyNames() != Query.ALL_NAMES) {
-                alternate = SimpleFeatureTypeBuilder.retype(base, query.getPropertyNames());
-                if (alternate.equals(base)) alternate = base;
-            }
-
-            return new CachingFeatureCollection(bounds, base, alternate, query);
+          if (index == null || dirty || !isSubQuery(query)) {
+            fillCache(query);
+          }
+          if (queryBounds != null) {
+            features = index.query(queryBounds);
+          } else {
+            features = index.query((Envelope) index.getRoot().getBounds());
+          }
         } catch (Exception e) {
-            throw new IllegalStateException(
-                    "Error occurred extracting features from the spatial index", e);
+          throw new RuntimeException("Failed to get data", e);
         }
+      }
+      Iterator<SimpleFeature> it = features.iterator();
+      if (query.getFilter() != null && Filter.INCLUDE.equals(query.getFilter())) {
+        it = new FilteringIterator<SimpleFeature>(it, query.getFilter());
+      }
+      if (targetSchema != sourceSchema) {
+        it = new ReTypingIterator(it, sourceSchema, targetSchema);
+      }
+      return it;
     }
 
-    private boolean isSubQuery(Query query) {
-        // no cached data?
-        if (cachedQuery == null) return false;
+    @Override
+    public SimpleFeatureCollection subCollection(Filter filter) {
+      // get the new target envelope
+      Envelope filterEnvelope = getEnvelope(filter);
+      Envelope subEnvelope = queryBounds;
+      if (filterEnvelope != null) {
+        subEnvelope = subEnvelope.intersection(queryBounds);
+      }
+      if (subEnvelope.isNull()) {
+        return new EmptyFeatureCollection(targetSchema);
+      }
 
-        // do we miss some properties?
-        String[] cachedPropNames = cachedQuery.getPropertyNames();
-        String[] propNames = query.getPropertyNames();
-        if (cachedPropNames != Query.ALL_NAMES
-                && (propNames == Query.ALL_NAMES
-                        || !Arrays.asList(cachedPropNames).containsAll(Arrays.asList(propNames))))
-            return false;
+      // mix filters
+      Query subQuery = new Query(query);
+      Filter baseFilter = query.getFilter();
+      if (baseFilter != null && !Filter.INCLUDE.equals(baseFilter)) {
+        Filter mixed = ff.and(baseFilter, filter);
+        subQuery.setFilter(mixed);
+      }
 
-        Filter[] filters = splitFilters(query);
-        Filter[] cachedFilters = splitFilters(cachedQuery);
-        if (!filters[0].equals(cachedFilters[0])) return false;
+      return new CachingFeatureCollection(subEnvelope, sourceSchema, targetSchema, subQuery);
+    }
+  }
 
-        Envelope envelope = getEnvelope(filters[1]);
-        return cachedBounds.contains(envelope);
+  private class ReTypingIterator implements Iterator<SimpleFeature> {
+
+    /** The delegate iterator */
+    Iterator<SimpleFeature> delegate;
+
+    /** The matching types from target */
+    AttributeDescriptor[] types;
+
+    SimpleFeatureBuilder builder;
+
+    public ReTypingIterator(
+        Iterator<SimpleFeature> delegate, SimpleFeatureType source, SimpleFeatureType target) {
+      this.delegate = delegate;
+      types = typeAttributes(source, target);
+      this.builder = new SimpleFeatureBuilder(target);
     }
 
-    private  Envelope getEnvelope(Filter filter) {
-        Envelope result = originalBounds;
-        if (filter instanceof And) {
-            Envelope bounds = new Envelope();
-            for (Iterator<?> iter = ((And) filter).getChildren().iterator(); iter.hasNext(); ) {
-                Filter f = (Filter) iter.next();
-                Envelope e = getEnvelope(f);
-                if (e == null) return null;
-                else bounds.expandToInclude(e);
-            }
-            result = bounds;
-        } else if (filter instanceof BinarySpatialOperator) {
-            BinarySpatialOperator gf = (BinarySpatialOperator) filter;
-            if (supportedFilterTypes.contains(gf.getClass())) {
-                Expression lg = gf.getExpression1();
-                Expression rg = gf.getExpression2();
-                if (lg instanceof Literal) {
-                    Geometry g = (Geometry) ((Literal) lg).getValue();
-                    if (rg instanceof PropertyName) result = g.getEnvelopeInternal();
-                } else if (rg instanceof Literal) {
-                    Geometry g = (Geometry) ((Literal) rg).getValue();
-                    if (lg instanceof PropertyName) result = g.getEnvelopeInternal();
-                }
-            }
+    @Override
+    public void remove() {
+      delegate.remove();
+    }
+
+    @Override
+    public boolean hasNext() {
+      return delegate.hasNext();
+    }
+
+    @Override
+    public SimpleFeature next() {
+      SimpleFeature next = (SimpleFeature) delegate.next();
+      String id = next.getID();
+
+      try {
+        for (int i = 0; i < types.length; i++) {
+          final String xpath = types[i].getLocalName();
+          builder.add(next.getAttribute(xpath));
         }
-        return result.intersection(originalBounds);
+
+        return builder.buildFeature(id);
+      } catch (IllegalAttributeException e) {
+        throw new RuntimeException(e);
+      }
     }
 
     /**
-     * Splits a query into two parts, a spatial component that can be turned into a bbox filter (by
-     * including some more feature in the result) and a residual component that we cannot address
-     * with the spatial index
+     * Supplies mapping from origional to target FeatureType.
      *
-     * @param query
-     */
-    Filter[] splitFilters(Query query) {
-        Filter filter = query.getFilter();
-        if (filter == null || filter.equals(Filter.EXCLUDE)) {
-            return new Filter[] {Filter.EXCLUDE, bboxFilter(originalBounds)};
-        }
-
-        if (!(filter instanceof And)) {
-            Envelope envelope = getEnvelope(filter);
-            if (envelope == null) return new Filter[] {Filter.EXCLUDE, bboxFilter(originalBounds)};
-            else return new Filter[] {Filter.EXCLUDE, bboxFilter(envelope)};
-        }
-
-        And and = (And) filter;
-        List<Filter> residuals = new ArrayList<>();
-        List<Filter> bboxBacked = new ArrayList<>();
-        for (Iterator<Filter> it = and.getChildren().iterator(); it.hasNext(); ) {
-            Filter child = (Filter) it.next();
-            if (getEnvelope(child) != null) {
-                bboxBacked.add(child);
-            } else {
-                residuals.add(child);
-            }
-        }
-
-        return new Filter[] {(Filter) ff.and(residuals), (Filter) ff.and(bboxBacked)};
-    }
-
-    private BBOX bboxFilter(Envelope bbox) {
-        return ff.bbox(
-                wrapped.getSchema().getGeometryDescriptor().getLocalName(),
-                bbox.getMinX(),
-                bbox.getMinY(),
-                bbox.getMaxX(),
-                bbox.getMaxY(),
-                null);
-    }
-
-    @Override
-    public ResourceInfo getInfo() {
-        return wrapped.getInfo();
-    }
-
-    @Override
-    public Name getName() {
-        return wrapped.getName();
-    }
-
-    @Override
-    public QueryCapabilities getQueryCapabilities() {
-        return wrapped.getQueryCapabilities();
-    }
-    
-    @Override
-    public Set<RenderingHints.Key> getSupportedHints() {
-    	Set<RenderingHints.Key> hints = new HashSet<>(wrapped.getSupportedHints());
-        hints.remove(Hints.FEATURE_DETACHED);
-        return hints;
-    }
-
-    /**
-     * A custom feature collection directly peeking on the feature source spatial index
+     * <p>Will also ensure that origional can cover target
      *
-     * @author Andrea Aime - Geosolutions
+     * @param target Desired FeatureType
+     * @param origional Origional FeatureType
+     * @return Mapping from originoal to target FeatureType
+     * @throws IllegalArgumentException if unable to provide a mapping
      */
-    final class CachingFeatureCollection extends AbstractFeatureCollection {
+    protected AttributeDescriptor[] typeAttributes(
+        SimpleFeatureType original, SimpleFeatureType target) {
+      if (target.equals(original)) {
+        throw new IllegalArgumentException(
+            "FeatureReader allready produces contents with the correct schema");
+      }
 
-        private SimpleFeatureType sourceSchema;
-        private SimpleFeatureType targetSchema;
-        private Query query;
-        private ReferencedEnvelope queryBounds = null;
+      if (target.getAttributeCount() > original.getAttributeCount()) {
+        throw new IllegalArgumentException(
+            "Unable to retype  FeatureReader<SimpleFeatureType, SimpleFeature> (origional does not cover requested type)");
+      }
 
-        protected CachingFeatureCollection(
-                Envelope queryBounds,
-                SimpleFeatureType sourceSchema,
-                SimpleFeatureType targetSchema,
-                Query query) {
-            super(targetSchema);
-            this.sourceSchema = sourceSchema;
-            this.targetSchema = targetSchema;
-            this.query = query;
+      String xpath;
+      AttributeDescriptor[] types = new AttributeDescriptor[target.getAttributeCount()];
+
+      for (int i = 0; i < target.getAttributeCount(); i++) {
+        AttributeDescriptor attrib = target.getDescriptor(i);
+        xpath = attrib.getLocalName();
+        types[i] = attrib;
+
+        if (!attrib.equals(original.getDescriptor(xpath))) {
+          throw new IllegalArgumentException(
+              "Unable to retype  FeatureReader<SimpleFeatureType, SimpleFeature> (origional does not cover "
+                  + xpath
+                  + ")");
         }
+      }
 
-        @Override
-        public int size() {
-            try {
-                return getCount(query);
-            } catch (Exception e) {
-                throw new RuntimeException("Failed to count features", e);
-            }
-        }
-
-        @Override
-        public synchronized ReferencedEnvelope getBounds() {
-            try {
-                return CachingFeatureSource.this.getBounds(query);
-            } catch (Exception e) {
-                throw new RuntimeException("Failed to count features", e);
-            }
-        }
-
-        @Override
-        protected Iterator<SimpleFeature> openIterator() {
-            List<SimpleFeature> features;
-            synchronized (CachingFeatureSource.this) {
-                try {
-                    if (index == null || dirty || !isSubQuery(query)) {
-                        fillCache(query);
-                    }
-                    if (queryBounds != null) {
-                        features = index.query(queryBounds);
-                    } else {
-                        features = index.query((Envelope) index.getRoot().getBounds());
-                    }
-                } catch (Exception e) {
-                    throw new RuntimeException("Failed to get data", e);
-                }
-            }
-            Iterator<SimpleFeature> it = features.iterator();
-            if (query.getFilter() != null && Filter.INCLUDE.equals(query.getFilter())) {
-                it = new FilteringIterator<SimpleFeature>(it, query.getFilter());
-            }
-            if (targetSchema != sourceSchema) {
-            	it = new ReTypingIterator(it, sourceSchema, targetSchema);
-            }
-            return it;
-        }
-
-        @Override
-        public SimpleFeatureCollection subCollection(Filter filter) {
-            // get the new target envelope
-            Envelope filterEnvelope = getEnvelope(filter);
-            Envelope subEnvelope = queryBounds;
-            if (filterEnvelope != null) {
-                subEnvelope = subEnvelope.intersection(queryBounds);
-            }
-            if (subEnvelope.isNull()) {
-                return new EmptyFeatureCollection(targetSchema);
-            }
-
-            // mix filters
-            Query subQuery = new Query(query);
-            Filter baseFilter = query.getFilter();
-            if (baseFilter != null && !Filter.INCLUDE.equals(baseFilter)) {
-                Filter mixed = ff.and(baseFilter, filter);
-                subQuery.setFilter(mixed);
-            }
-
-            return new CachingFeatureCollection(subEnvelope, sourceSchema, targetSchema, subQuery);
-        }
+      return types;
     }
-    
-    
-    private class ReTypingIterator implements Iterator<SimpleFeature> {
-
-        /** The delegate iterator */
-        Iterator<SimpleFeature> delegate;
-
-        /** The matching types from target */
-        AttributeDescriptor[] types;
-
-        SimpleFeatureBuilder builder;
-
-        public ReTypingIterator(
-                Iterator<SimpleFeature> delegate, SimpleFeatureType source, SimpleFeatureType target) {
-            this.delegate = delegate;
-            types = typeAttributes(source, target);
-            this.builder = new SimpleFeatureBuilder(target);
-        }
-
-        @Override
-        public void remove() {
-            delegate.remove();
-        }
-        @Override
-        public boolean hasNext() {
-            return delegate.hasNext();
-        }
-        @Override
-        public SimpleFeature next() {
-            SimpleFeature next = (SimpleFeature) delegate.next();
-            String id = next.getID();
-
-            try {
-                for (int i = 0; i < types.length; i++) {
-                    final String xpath = types[i].getLocalName();
-                    builder.add(next.getAttribute(xpath));
-                }
-
-                return builder.buildFeature(id);
-            } catch (IllegalAttributeException e) {
-                throw new RuntimeException(e);
-            }
-        }
-
-        /**
-         * Supplies mapping from origional to target FeatureType.
-         *
-         * <p>Will also ensure that origional can cover target
-         *
-         * @param target Desired FeatureType
-         * @param origional Origional FeatureType
-         * @return Mapping from originoal to target FeatureType
-         * @throws IllegalArgumentException if unable to provide a mapping
-         */
-        protected AttributeDescriptor[] typeAttributes(
-                SimpleFeatureType original, SimpleFeatureType target) {
-            if (target.equals(original)) {
-                throw new IllegalArgumentException(
-                        "FeatureReader allready produces contents with the correct schema");
-            }
-
-            if (target.getAttributeCount() > original.getAttributeCount()) {
-                throw new IllegalArgumentException(
-                        "Unable to retype  FeatureReader<SimpleFeatureType, SimpleFeature> (origional does not cover requested type)");
-            }
-
-            String xpath;
-            AttributeDescriptor[] types = new AttributeDescriptor[target.getAttributeCount()];
-
-            for (int i = 0; i < target.getAttributeCount(); i++) {
-                AttributeDescriptor attrib = target.getDescriptor(i);
-                xpath = attrib.getLocalName();
-                types[i] = attrib;
-
-                if (!attrib.equals(original.getDescriptor(xpath))) {
-                    throw new IllegalArgumentException(
-                            "Unable to retype  FeatureReader<SimpleFeatureType, SimpleFeature> (origional does not cover "
-                                    + xpath
-                                    + ")");
-                }
-            }
-
-            return types;
-        }
-    }
-
+  }
 }

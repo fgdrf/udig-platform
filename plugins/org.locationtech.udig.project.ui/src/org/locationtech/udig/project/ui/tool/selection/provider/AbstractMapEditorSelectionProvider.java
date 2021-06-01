@@ -11,7 +11,6 @@ package org.locationtech.udig.project.ui.tool.selection.provider;
 
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArraySet;
-
 import org.eclipse.jface.viewers.ISelection;
 import org.eclipse.jface.viewers.ISelectionChangedListener;
 import org.eclipse.jface.viewers.ISelectionProvider;
@@ -22,52 +21,53 @@ import org.locationtech.udig.project.ui.tool.IMapEditorSelectionProvider;
 
 /**
  * Implements the basic functionality of a MapEditorSelectionProvider.
- *  
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public abstract class AbstractMapEditorSelectionProvider implements IMapEditorSelectionProvider {
-    protected StructuredSelection selection;
-    protected CopyOnWriteArraySet<ISelectionChangedListener> listeners=new CopyOnWriteArraySet<ISelectionChangedListener>();
+  protected StructuredSelection selection;
+  protected CopyOnWriteArraySet<ISelectionChangedListener> listeners =
+      new CopyOnWriteArraySet<ISelectionChangedListener>();
 
+  public Set<ISelectionChangedListener> getListeners() {
+    return listeners;
+  }
 
-    public Set<ISelectionChangedListener> getListeners(){
-        return listeners;
-    }
-    
-    protected void notifyListeners() {
-        if( Display.getCurrent()==null ){
-            final ISelectionProvider p=this;
-            Display.getDefault().asyncExec(new Runnable(){
+  protected void notifyListeners() {
+    if (Display.getCurrent() == null) {
+      final ISelectionProvider p = this;
+      Display.getDefault()
+          .asyncExec(
+              new Runnable() {
                 public void run() {
-                    SelectionChangedEvent event=new SelectionChangedEvent(p, selection);
-                    for( ISelectionChangedListener l : listeners ) {
-                        l.selectionChanged(event);
-                    }
+                  SelectionChangedEvent event = new SelectionChangedEvent(p, selection);
+                  for (ISelectionChangedListener l : listeners) {
+                    l.selectionChanged(event);
+                  }
                 }
-            });
-        }else{
-            SelectionChangedEvent event=new SelectionChangedEvent(this, selection);
-            for( ISelectionChangedListener l : listeners ) {
-                l.selectionChanged(event);
-            }
-        }
+              });
+    } else {
+      SelectionChangedEvent event = new SelectionChangedEvent(this, selection);
+      for (ISelectionChangedListener l : listeners) {
+        l.selectionChanged(event);
+      }
     }
+  }
 
-    public void addSelectionChangedListener( ISelectionChangedListener listener ) {
-        listeners.add(listener);
-    }
+  public void addSelectionChangedListener(ISelectionChangedListener listener) {
+    listeners.add(listener);
+  }
 
-    public ISelection getSelection() {
-        return selection;
-    }
+  public ISelection getSelection() {
+    return selection;
+  }
 
-    public void removeSelectionChangedListener( ISelectionChangedListener listener ) {
-        listeners.remove(listener);
-    }
+  public void removeSelectionChangedListener(ISelectionChangedListener listener) {
+    listeners.remove(listener);
+  }
 
-    public void setSelection( ISelection selection ) {
-        throw new UnsupportedOperationException();
-    }
-
+  public void setSelection(ISelection selection) {
+    throw new UnsupportedOperationException();
+  }
 }

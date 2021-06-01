@@ -20,33 +20,33 @@ import org.locationtech.jts.geom.Polygon;
 
 /**
  * Enumerates the different types of Geometry types that a EditGeom can be.
- * 
+ *
  * @author jones
  * @since 1.1.0
  */
 public enum ShapeType {
-    UNKNOWN, POINT, LINE, POLYGON;
+  UNKNOWN,
+  POINT,
+  LINE,
+  POLYGON;
 
-    public static ShapeType valueOf( Geometry geom ) {
-        if( geom instanceof Point || geom instanceof MultiPoint)
-            return POINT;
-        if( geom instanceof LineString || geom instanceof LinearRing || geom instanceof MultiLineString)
-            return LINE;
-        if( geom instanceof Polygon || geom instanceof MultiPolygon)
-            return POLYGON;
-        
-        return UNKNOWN;
-    }
+  public static ShapeType valueOf(Geometry geom) {
+    if (geom instanceof Point || geom instanceof MultiPoint) return POINT;
+    if (geom instanceof LineString || geom instanceof LinearRing || geom instanceof MultiLineString)
+      return LINE;
+    if (geom instanceof Polygon || geom instanceof MultiPolygon) return POLYGON;
 
-    public static ShapeType valueOf( Class type ) {
-        if( Point.class.isAssignableFrom(type) || MultiPoint.class.isAssignableFrom(type))
-            return POINT;
-        if( LineString.class.isAssignableFrom(type) || LinearRing.class.isAssignableFrom(type)
-                || MultiLineString.class.isAssignableFrom(type))
-            return LINE;
-        if( Polygon.class.isAssignableFrom(type) || MultiPolygon.class.isAssignableFrom(type) )
-            return POLYGON;
-        
-        return UNKNOWN;
-    }
+    return UNKNOWN;
+  }
+
+  public static ShapeType valueOf(Class type) {
+    if (Point.class.isAssignableFrom(type) || MultiPoint.class.isAssignableFrom(type)) return POINT;
+    if (LineString.class.isAssignableFrom(type)
+        || LinearRing.class.isAssignableFrom(type)
+        || MultiLineString.class.isAssignableFrom(type)) return LINE;
+    if (Polygon.class.isAssignableFrom(type) || MultiPolygon.class.isAssignableFrom(type))
+      return POLYGON;
+
+    return UNKNOWN;
+  }
 }

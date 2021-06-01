@@ -12,27 +12,27 @@ package org.locationtech.udig.issues;
 import org.eclipse.jface.viewers.ILabelProvider;
 
 /**
- * A Label provider for configuring how the issues view displays is issues.  This is of course
+ * A Label provider for configuring how the issues view displays is issues. This is of course
  * closely related to/dependent on the IIssuesContentProvider.
- * 
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public interface IIssuesLabelProvider extends ILabelProvider {
 
-    /**
-     * This configures the text that is shown in the column headers.
-     *
-     * @param column the column to get the header text for.
-     * @return the header text for the column
-     */
-    String getHeaderText(Column column);
-    
-    /**
-     * Returns the extension id so that the system can instantiate the 
-     * sorter again in the future after the workbench has been shutdown.
-     * 
-     * @return pluginID.extensionid.
-     */
-    String getExtensionID();
+  /**
+   * This configures the text that is shown in the column headers.
+   *
+   * @param column the column to get the header text for.
+   * @return the header text for the column
+   */
+  String getHeaderText(Column column);
+
+  /**
+   * Returns the extension id so that the system can instantiate the sorter again in the future
+   * after the workbench has been shutdown.
+   *
+   * @return pluginID.extensionid.
+   */
+  String getExtensionID();
 }

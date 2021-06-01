@@ -10,50 +10,49 @@
 package org.locationtech.udig.tools.edit.animation;
 
 import java.awt.Rectangle;
-
+import org.eclipse.core.runtime.IProgressMonitor;
 import org.locationtech.udig.project.ui.IAnimation;
 import org.locationtech.udig.project.ui.commands.AbstractDrawCommand;
 import org.locationtech.udig.tools.edit.preferences.PreferenceUtil;
 
-import org.eclipse.core.runtime.IProgressMonitor;
-
 /**
- * A simple animation to run when adding a vertex 
- * 
+ * A simple animation to run when adding a vertex
+ *
  * @author jones
  * @since 1.1.0
  */
 public class AddVertexAnimation extends AbstractDrawCommand implements IAnimation {
 
-    private int frame;
-    private int y;
-    private int x;
-    public AddVertexAnimation(int x, int y){
-        this.x=x;
-        this.y=y;
-    }
-    public short getFrameInterval() {
-        return 100;
-    }
+  private int frame;
+  private int y;
+  private int x;
 
-    public void nextFrame() {
-        frame++;
-    }
+  public AddVertexAnimation(int x, int y) {
+    this.x = x;
+    this.y = y;
+  }
 
-    public boolean hasNext() {
-        return frame<6;
-    }
+  public short getFrameInterval() {
+    return 100;
+  }
 
-    public void run( IProgressMonitor monitor ) throws Exception {
+  public void nextFrame() {
+    frame++;
+  }
 
-        graphics.setColor(PreferenceUtil.instance().getFeedbackColor());
-        int rad = 25-(frame*5);
-        graphics.drawOval(x-rad,y-rad, rad*2, rad*2 );
-    }
-    
-    public Rectangle getValidArea() {
-        int rad = 25-(frame*5);
-        return new Rectangle( x-rad, y-rad, rad*2, rad*2);
-    }
+  public boolean hasNext() {
+    return frame < 6;
+  }
 
+  public void run(IProgressMonitor monitor) throws Exception {
+
+    graphics.setColor(PreferenceUtil.instance().getFeedbackColor());
+    int rad = 25 - (frame * 5);
+    graphics.drawOval(x - rad, y - rad, rad * 2, rad * 2);
+  }
+
+  public Rectangle getValidArea() {
+    int rad = 25 - (frame * 5);
+    return new Rectangle(x - rad, y - rad, rad * 2, rad * 2);
+  }
 }

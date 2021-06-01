@@ -15,20 +15,19 @@ import com.lowagie.text.PageSize;
 import com.lowagie.text.Rectangle;
 
 /**
- * Implementation of an A2 size Template in landscape mode. 
- * 
+ * Implementation of an A2 size Template in landscape mode.
+ *
  * @author Andrea Antonello (www.hydrologis.com)
  */
 public class A2LandscapeTemplate extends AbstractPrinterPageTemplate {
 
-    protected Rectangle getPaperSize() {
-        Rectangle a2 = PageSize.A2;
-        Rectangle a2Landscape = new Rectangle(0f, 0f, a2.getHeight(), a2.getWidth());
-        return a2Landscape;
-    }
+  protected Rectangle getPaperSize() {
+    Rectangle a2 = PageSize.A2;
+    Rectangle a2Landscape = new Rectangle(0f, 0f, a2.getHeight(), a2.getWidth());
+    return a2Landscape;
+  }
 
-    public String getAbbreviation() {
-        return "A2L";
-    }
-
+  public String getAbbreviation() {
+    return "A2L";
+  }
 }

@@ -11,38 +11,36 @@
  */
 package org.locationtech.udig.printing.ui.internal.editor.parts;
 
+import org.eclipse.gef.EditPart;
+import org.eclipse.gef.EditPartFactory;
 import org.locationtech.udig.printing.model.Box;
 import org.locationtech.udig.printing.model.Connection;
 import org.locationtech.udig.printing.model.Page;
 
-import org.eclipse.gef.EditPart;
-import org.eclipse.gef.EditPartFactory;
-
 /**
  * A Factory for GEF so that it can create the visual parts from the model items
- * 
+ *
  * @author Richard Gould
  * @since 0.3
  */
 public class PartFactory implements EditPartFactory {
 
-    public EditPart createEditPart( EditPart context, Object model ) {
-        EditPart part = null;
+  public EditPart createEditPart(EditPart context, Object model) {
+    EditPart part = null;
 
-        if (model instanceof Connection) {
-            part = new ConnectionPart();
-        } else if (model instanceof Page) {
-            part = new PagePart();
-        } 
-
-        // Default to something that will provide a decent default
-        if (part == null && model instanceof Box) {
-            part = new BoxPart();
-        }
-
-        part.setModel(model);
-
-        return part;
+    if (model instanceof Connection) {
+      part = new ConnectionPart();
+    } else if (model instanceof Page) {
+      part = new PagePart();
     }
 
+    // Default to something that will provide a decent default
+    if (part == null && model instanceof Box) {
+      part = new BoxPart();
+    }
+
+    part.setModel(model);
+
+    return part;
+  }
 }

@@ -13,31 +13,28 @@ import java.util.Set;
 import java.util.concurrent.CopyOnWriteArraySet;
 
 /**
- * Abstract implementation that can be extended by OpFilter implementers.  Manages listeners primarily.
- * 
+ * Abstract implementation that can be extended by OpFilter implementers. Manages listeners
+ * primarily.
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public abstract class AbstractOpFilter implements OpFilter {
 
-    protected Set<IOpFilterListener> listeners=new CopyOnWriteArraySet<IOpFilterListener>();
-    
-    public void addListener( IOpFilterListener listener ) {
-        listeners.add(listener);
-    }
+  protected Set<IOpFilterListener> listeners = new CopyOnWriteArraySet<IOpFilterListener>();
 
+  public void addListener(IOpFilterListener listener) {
+    listeners.add(listener);
+  }
 
-    public void removeListener( IOpFilterListener listener ) {
-        listeners.add(listener);
-    }
-    
-    /**
-     * Notifies listener that the value of the filter has changed.
-     */
-    protected void notifyListeners(Object changed) {
-        for( IOpFilterListener listener : listeners ) {
-            listener.notifyChange(changed);
-        }
-    }
+  public void removeListener(IOpFilterListener listener) {
+    listeners.add(listener);
+  }
 
+  /** Notifies listener that the value of the filter has changed. */
+  protected void notifyListeners(Object changed) {
+    for (IOpFilterListener listener : listeners) {
+      listener.notifyChange(changed);
+    }
+  }
 }

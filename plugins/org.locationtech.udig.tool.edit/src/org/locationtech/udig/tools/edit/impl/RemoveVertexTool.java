@@ -11,7 +11,15 @@ package org.locationtech.udig.tools.edit.impl;
 
 import java.util.List;
 import java.util.Set;
-
+import org.eclipse.swt.SWT;
+import org.eclipse.swt.graphics.Cursor;
+import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.geom.LineString;
+import org.locationtech.jts.geom.MultiLineString;
+import org.locationtech.jts.geom.MultiPoint;
+import org.locationtech.jts.geom.MultiPolygon;
+import org.locationtech.jts.geom.Point;
+import org.locationtech.jts.geom.Polygon;
 import org.locationtech.udig.core.IProvider;
 import org.locationtech.udig.core.StaticProvider;
 import org.locationtech.udig.tool.edit.internal.Messages;
@@ -31,103 +39,118 @@ import org.locationtech.udig.tools.edit.behaviour.RemoveVertexBehaviour;
 import org.locationtech.udig.tools.edit.behaviour.SelectFeatureBehaviour;
 import org.locationtech.udig.tools.edit.behaviour.accept.AcceptChangesBehaviour;
 import org.locationtech.udig.tools.edit.enablement.ValidToolDetectionActivator;
-
-import org.eclipse.swt.SWT;
-import org.eclipse.swt.graphics.Cursor;
 import org.opengis.feature.simple.SimpleFeature;
 import org.opengis.filter.spatial.Intersects;
 
-import org.locationtech.jts.geom.Geometry;
-import org.locationtech.jts.geom.LineString;
-import org.locationtech.jts.geom.MultiLineString;
-import org.locationtech.jts.geom.MultiPoint;
-import org.locationtech.jts.geom.MultiPolygon;
-import org.locationtech.jts.geom.Point;
-import org.locationtech.jts.geom.Polygon;
-
 /**
  * A Tool that removes vertices from EditGeoms and selects features.
+ *
  * @author jones
  * @since 1.1.0
  */
 public class RemoveVertexTool extends AbstractEditTool {
 
-    @Override
-    protected void initActivators( Set<Activator> activators ) {
-        Set<Activator> defaults = DefaultEditToolBehaviour.createDefaultEditActivators(DrawGeomsActivator.DrawType.POLYGON);
-        activators.addAll(defaults);
-   }
+  @Override
+  protected void initActivators(Set<Activator> activators) {
+    Set<Activator> defaults =
+        DefaultEditToolBehaviour.createDefaultEditActivators(DrawGeomsActivator.DrawType.POLYGON);
+    activators.addAll(defaults);
+  }
 
-    @Override
-    protected void initAcceptBehaviours( List<Behaviour> acceptBehaviours ) {
-        MutualExclusiveBehavior mutualExclusive=new MutualExclusiveBehavior();
-        acceptBehaviours.add(mutualExclusive);
-        mutualExclusive.getBehaviours().add( new AcceptChangesBehaviour(Polygon.class, false){
-            @Override
-            public boolean isValid( EditToolHandler handler ) {
+  @Override
+  protected void initAcceptBehaviours(List<Behaviour> acceptBehaviours) {
+    MutualExclusiveBehavior mutualExclusive = new MutualExclusiveBehavior();
+    acceptBehaviours.add(mutualExclusive);
+    mutualExclusive
+        .getBehaviours()
+        .add(
+            new AcceptChangesBehaviour(Polygon.class, false) {
+              @Override
+              public boolean isValid(EditToolHandler handler) {
                 SimpleFeature feature = handler.getContext().getEditManager().getEditFeature();
-                if( feature==null )
-                    return false;
-                Class< ? extends Geometry> class1 = ((Geometry)feature.getDefaultGeometry()).getClass();
-                return super.isValid(handler) && feature!=null && 
-                    (class1==Polygon.class || class1==MultiPolygon.class);
-            }
-        });
-        mutualExclusive.getBehaviours().add( new AcceptChangesBehaviour(LineString.class, false){
-            @Override
-            public boolean isValid( EditToolHandler handler ) {
+                if (feature == null) return false;
+                Class<? extends Geometry> class1 =
+                    ((Geometry) feature.getDefaultGeometry()).getClass();
+                return super.isValid(handler)
+                    && feature != null
+                    && (class1 == Polygon.class || class1 == MultiPolygon.class);
+              }
+            });
+    mutualExclusive
+        .getBehaviours()
+        .add(
+            new AcceptChangesBehaviour(LineString.class, false) {
+              @Override
+              public boolean isValid(EditToolHandler handler) {
                 SimpleFeature feature = handler.getContext().getEditManager().getEditFeature();
-                if( feature==null )
-                    return false;
-                Class< ? extends Geometry> class1 = ((Geometry)feature.getDefaultGeometry()).getClass();
-                return super.isValid(handler) && feature!=null && 
-                    (class1==LineString.class || class1==MultiLineString.class);
-            }
-        });
-        mutualExclusive.getBehaviours().add( new AcceptChangesBehaviour(Point.class, false){
-            @Override
-            public boolean isValid( EditToolHandler handler ) {
+                if (feature == null) return false;
+                Class<? extends Geometry> class1 =
+                    ((Geometry) feature.getDefaultGeometry()).getClass();
+                return super.isValid(handler)
+                    && feature != null
+                    && (class1 == LineString.class || class1 == MultiLineString.class);
+              }
+            });
+    mutualExclusive
+        .getBehaviours()
+        .add(
+            new AcceptChangesBehaviour(Point.class, false) {
+              @Override
+              public boolean isValid(EditToolHandler handler) {
                 SimpleFeature feature = handler.getContext().getEditManager().getEditFeature();
-                if( feature==null )
-                    return false;
-                Class< ? extends Geometry> class1 = ((Geometry)feature.getDefaultGeometry()).getClass();
-                return super.isValid(handler) && feature!=null && 
-                    (class1==Point.class || class1==MultiPoint.class);
-            }
-        });
-    }
+                if (feature == null) return false;
+                Class<? extends Geometry> class1 =
+                    ((Geometry) feature.getDefaultGeometry()).getClass();
+                return super.isValid(handler)
+                    && feature != null
+                    && (class1 == Point.class || class1 == MultiPoint.class);
+              }
+            });
+  }
 
-    @Override
-    protected void initCancelBehaviours( List<Behaviour> cancelBehaviours ) {
-        cancelBehaviours.add(new DefaultCancelBehaviour());
-    }
+  @Override
+  protected void initCancelBehaviours(List<Behaviour> cancelBehaviours) {
+    cancelBehaviours.add(new DefaultCancelBehaviour());
+  }
 
-    @SuppressWarnings("unchecked")
-    @Override
-    protected void initEventBehaviours( EditToolConfigurationHelper helper ) {
-        helper.add(new CursorControlBehaviour(handler, new StaticProvider<String>(Messages.RemoveVertexTool_select_feature),
-                new CursorControlBehaviour.SystemCursorProvider(SWT.CURSOR_CROSS),
-                new StaticProvider<String>(Messages.RemoveVertexTool_remove_vertex) , new IProvider<Cursor>(){
-                    public Cursor get(Object... params) {
-                        return null;
-                    }
+  @SuppressWarnings("unchecked")
+  @Override
+  protected void initEventBehaviours(EditToolConfigurationHelper helper) {
+    helper.add(
+        new CursorControlBehaviour(
+            handler,
+            new StaticProvider<String>(Messages.RemoveVertexTool_select_feature),
+            new CursorControlBehaviour.SystemCursorProvider(SWT.CURSOR_CROSS),
+            new StaticProvider<String>(Messages.RemoveVertexTool_remove_vertex),
+            new IProvider<Cursor>() {
+              public Cursor get(Object... params) {
+                return null;
+              }
+            },
+            null));
+    //      vertex selection OR geometry selection should not both happen so make them a mutual
+    // exclusion behaviour
+    helper.startMutualExclusiveList();
+    helper.add(new SelectFeatureBehaviour(new Class[] {Geometry.class}, Intersects.class));
+    helper.add(new RemoveVertexBehaviour());
+    helper.stopMutualExclusiveList();
 
-                }, null));
-//      vertex selection OR geometry selection should not both happen so make them a mutual exclusion behaviour
-        helper.startMutualExclusiveList();
-        helper.add(new SelectFeatureBehaviour(new Class[]{Geometry.class}, Intersects.class));
-        helper.add(new RemoveVertexBehaviour());
-        helper.stopMutualExclusiveList();
-        
-        helper.add( new AcceptOnDoubleClickBehaviour() );
-        helper.done();
-    }
+    helper.add(new AcceptOnDoubleClickBehaviour());
+    helper.done();
+  }
 
-    @Override
-    protected void initEnablementBehaviours( List<EnablementBehaviour> helper ) {
-        helper.add(new ValidToolDetectionActivator(new Class[]{Geometry.class, LineString.class, MultiLineString.class,
-                Polygon.class, MultiPolygon.class, Point.class, MultiPoint.class}));
-    }
-
-
+  @Override
+  protected void initEnablementBehaviours(List<EnablementBehaviour> helper) {
+    helper.add(
+        new ValidToolDetectionActivator(
+            new Class[] {
+              Geometry.class,
+              LineString.class,
+              MultiLineString.class,
+              Polygon.class,
+              MultiPolygon.class,
+              Point.class,
+              MultiPoint.class
+            }));
+  }
 }

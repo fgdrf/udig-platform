@@ -17,38 +17,38 @@ import org.locationtech.udig.ui.operations.IOpFilterListener;
 import org.locationtech.udig.ui.operations.PropertyValue;
 
 /**
- * Returns true if the current editGeom, see {@link org.locationtech.udig.tools.edit.EditToolHandler#getCurrentGeom()}
- * matches the type of the value passed.  Legal values are POLYGON, LINE, POINT, UNKNOWN
+ * Returns true if the current editGeom, see {@link
+ * org.locationtech.udig.tools.edit.EditToolHandler#getCurrentGeom()} matches the type of the value
+ * passed. Legal values are POLYGON, LINE, POINT, UNKNOWN
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class CurrentShapeTypePropertyValue implements PropertyValue {
 
-    public boolean isTrue( Object object, String value ) {
-        IMap map = ApplicationGIS.getActiveMap();
-        if( map==ApplicationGIS.NO_MAP || map.getMapLayers().size()==0 )
-            return false;
-        PrimitiveShape shape = (PrimitiveShape) map.getBlackboard().get(EditToolHandler.CURRENT_SHAPE);
-        if( shape==null )
-            return false;
-        
-        return shape.getEditGeom()!=null && shape.getEditGeom().getShapeType().toString().equalsIgnoreCase(value.trim());
-    }
+  public boolean isTrue(Object object, String value) {
+    IMap map = ApplicationGIS.getActiveMap();
+    if (map == ApplicationGIS.NO_MAP || map.getMapLayers().size() == 0) return false;
+    PrimitiveShape shape = (PrimitiveShape) map.getBlackboard().get(EditToolHandler.CURRENT_SHAPE);
+    if (shape == null) return false;
 
-    public void addListener( IOpFilterListener listener ) {
-        // do nothing
-    }
+    return shape.getEditGeom() != null
+        && shape.getEditGeom().getShapeType().toString().equalsIgnoreCase(value.trim());
+  }
 
-    public boolean canCacheResult() {
-        return true;
-    }
+  public void addListener(IOpFilterListener listener) {
+    // do nothing
+  }
 
-    public boolean isBlocking() {
-        return false;
-    }
+  public boolean canCacheResult() {
+    return true;
+  }
 
-    public void removeListener( IOpFilterListener listener ) {
-        // do nothing
-    }
+  public boolean isBlocking() {
+    return false;
+  }
 
+  public void removeListener(IOpFilterListener listener) {
+    // do nothing
+  }
 }

@@ -22,15 +22,13 @@ import org.opengis.referencing.crs.CoordinateReferenceSystem;
 
 public class SyncProjection implements IOp {
 
-    public void op( Display display, Object target, IProgressMonitor monitor ) throws Exception {
-        ILayer layer = (ILayer) target;
-        IMap map = layer.getMap();
-        
-        final CoordinateReferenceSystem after = layer.getCRS();
-        
-        MapCommand changeProjection = new ChangeCRSCommand(after);
-        map.sendCommandASync( changeProjection );
-        
-    }
+  public void op(Display display, Object target, IProgressMonitor monitor) throws Exception {
+    ILayer layer = (ILayer) target;
+    IMap map = layer.getMap();
 
+    final CoordinateReferenceSystem after = layer.getCRS();
+
+    MapCommand changeProjection = new ChangeCRSCommand(after);
+    map.sendCommandASync(changeProjection);
+  }
 }

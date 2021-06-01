@@ -11,44 +11,44 @@ package org.locationtech.udig.project;
 
 /**
  * A superclass for udig model events.
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public abstract class UDIGEvent {
 
-    final protected Object source;
-    final protected Object oldValue;
-    final protected Object newValue;
+  protected final Object source;
+  protected final Object oldValue;
+  protected final Object newValue;
 
-    protected UDIGEvent( Object source2, Object newValue2, Object oldValue2){
-        this.source=source2;
-        this.newValue=newValue2;
-        this.oldValue=oldValue2;
-    }
-    
-    /**
-     * Gets the new value, if it applies.
-     * 
-     * @return The new value, if it applies.
-     */
-    public Object getNewValue() {
-        return newValue;
-    }
+  protected UDIGEvent(Object source2, Object newValue2, Object oldValue2) {
+    this.source = source2;
+    this.newValue = newValue2;
+    this.oldValue = oldValue2;
+  }
 
-    /**
-     * Gets the old value, if it applies.
-     * 
-     * @return The old value, if it applies.
-     */
-    public Object getOldValue() {
-        return oldValue;
-    }
+  /**
+   * Gets the new value, if it applies.
+   *
+   * @return The new value, if it applies.
+   */
+  public Object getNewValue() {
+    return newValue;
+  }
 
-    /**
-     * Gets the source of the event.
-     * 
-     * @return the source of the event.
-     */
-    public abstract Object getSource();
+  /**
+   * Gets the old value, if it applies.
+   *
+   * @return The old value, if it applies.
+   */
+  public Object getOldValue() {
+    return oldValue;
+  }
 
+  /**
+   * Gets the source of the event.
+   *
+   * @return the source of the event.
+   */
+  public abstract Object getSource();
 }

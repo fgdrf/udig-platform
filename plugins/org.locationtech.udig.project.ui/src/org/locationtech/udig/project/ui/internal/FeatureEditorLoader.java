@@ -32,182 +32,180 @@ import org.locationtech.udig.project.ui.internal.tool.ToolContext;
 import org.opengis.feature.simple.SimpleFeature;
 
 /**
- * Class used to represent a feature Editor; can perform "matches" against
- * a provided feature; and will create the view or dialog on request.
- * 
+ * Class used to represent a feature Editor; can perform "matches" against a provided feature; and
+ * will create the view or dialog on request.
+ *
  * @author jones
  * @since 1.1.0
  */
 public class FeatureEditorLoader {
-    /** FeatureEditorLoader processor field */
-    final FeatureEditorExtensionProcessor processor;
+  /** FeatureEditorLoader processor field */
+  final FeatureEditorExtensionProcessor processor;
 
-    private String dialogPage;
+  private String dialogPage;
 
-    String viewId;
+  String viewId;
 
-    private String name;
+  private String name;
 
-    String id;
+  String id;
 
-    ImageDescriptor icon;
+  ImageDescriptor icon;
 
-    IAction contribution;
+  IAction contribution;
 
-    private IConfigurationElement definition;
+  private IConfigurationElement definition;
 
-    private FeatureTypeMatch featureTypeMatcher;
+  private FeatureTypeMatch featureTypeMatcher;
 
-    FeatureEditorLoader( FeatureEditorExtensionProcessor processor, IConfigurationElement definition ) {
-        this.processor = processor;
-        String iconID = definition.getAttribute("icon"); //$NON-NLS-1$
-        if (iconID != null) {
-            icon = AbstractUIPlugin.imageDescriptorFromPlugin(definition.getNamespaceIdentifier(),
-                    iconID);
-        }
-
-        id = definition.getAttribute("id"); //$NON-NLS-1$
-        name = definition.getAttribute("name"); //$NON-NLS-1$
-        viewId = definition.getAttribute("viewId"); //$NON-NLS-1$
-        dialogPage = definition.getAttribute("dialogPage"); //$NON-NLS-1$
-        this.definition = definition;
-        IConfigurationElement[] featureTypeDef = definition.getChildren("featureType");//$NON-NLS-1$
-        if (featureTypeDef.length == 1)
-            this.featureTypeMatcher = new FeatureTypeMatch(featureTypeDef[0]);
-        else
-            this.featureTypeMatcher = FeatureTypeMatch.ALL;
+  FeatureEditorLoader(FeatureEditorExtensionProcessor processor, IConfigurationElement definition) {
+    this.processor = processor;
+    String iconID = definition.getAttribute("icon"); // $NON-NLS-1$
+    if (iconID != null) {
+      icon =
+          AbstractUIPlugin.imageDescriptorFromPlugin(definition.getNamespaceIdentifier(), iconID);
     }
 
-    IAction getAction( final ISelection selection ) {
-        if (!(selection instanceof IStructuredSelection)){
-            return null;
-        }
+    id = definition.getAttribute("id"); // $NON-NLS-1$
+    name = definition.getAttribute("name"); // $NON-NLS-1$
+    viewId = definition.getAttribute("viewId"); // $NON-NLS-1$
+    dialogPage = definition.getAttribute("dialogPage"); // $NON-NLS-1$
+    this.definition = definition;
+    IConfigurationElement[] featureTypeDef = definition.getChildren("featureType"); // $NON-NLS-1$
+    if (featureTypeDef.length == 1)
+      this.featureTypeMatcher = new FeatureTypeMatch(featureTypeDef[0]);
+    else this.featureTypeMatcher = FeatureTypeMatch.ALL;
+  }
 
-        IStructuredSelection structuredSelection = (IStructuredSelection) selection;
-        if (!processor.sameFeatureTypes(structuredSelection)){
-            return null;
-        }
+  IAction getAction(final ISelection selection) {
+    if (!(selection instanceof IStructuredSelection)) {
+      return null;
+    }
 
-        final SimpleFeature feature = (SimpleFeature) structuredSelection.getFirstElement();
-        if (featureTypeMatcher.matches(feature) == -1){
-            return null; // no match
-        }
-        contribution = new Action(name, IAction.AS_RADIO_BUTTON){
-            public void runWithEvent( org.eclipse.swt.widgets.Event event ) {
+    IStructuredSelection structuredSelection = (IStructuredSelection) selection;
+    if (!processor.sameFeatureTypes(structuredSelection)) {
+      return null;
+    }
 
-                // note: when the gui is used the contribution is checked by the framework.
-                // so the gui must be used in order to test this.
-                if (contribution.isChecked()) {
-                    processor.createEditAction(FeatureEditorLoader.this, selection, feature);
-                    open(event.display, selection);
-                }
+    final SimpleFeature feature = (SimpleFeature) structuredSelection.getFirstElement();
+    if (featureTypeMatcher.matches(feature) == -1) {
+      return null; // no match
+    }
+    contribution =
+        new Action(name, IAction.AS_RADIO_BUTTON) {
+          public void runWithEvent(org.eclipse.swt.widgets.Event event) {
+
+            // note: when the gui is used the contribution is checked by the framework.
+            // so the gui must be used in order to test this.
+            if (contribution.isChecked()) {
+              processor.createEditAction(FeatureEditorLoader.this, selection, feature);
+              open(event.display, selection);
             }
+          }
         };
-        contribution.setId(id);
-        contribution.setImageDescriptor(icon);
-        EditActionContribution selected = this.processor.selectedEditors.get(feature
-                .getFeatureType());
-        if (selected == null) {
-            selected = processor.createEditAction(processor.getClosestMatch(selection), selection,
-                    feature);
-        } else {
-            selected.setSelection(selection);
+    contribution.setId(id);
+    contribution.setImageDescriptor(icon);
+    EditActionContribution selected = this.processor.selectedEditors.get(feature.getFeatureType());
+    if (selected == null) {
+      selected =
+          processor.createEditAction(processor.getClosestMatch(selection), selection, feature);
+    } else {
+      selected.setSelection(selection);
+    }
+    if (selected != null && selected.getId().equals(id)) contribution.setChecked(true);
+    else contribution.setChecked(false);
+
+    return contribution;
+  }
+
+  public void open(Display display, ISelection selection) {
+    SimpleFeature feature = (SimpleFeature) ((IStructuredSelection) selection).getFirstElement();
+
+    if (viewId != null) {
+      try {
+        IUDIGView view =
+            (IUDIGView)
+                PlatformUI.getWorkbench()
+                    .getActiveWorkbenchWindow()
+                    .getActivePage()
+                    .showView(viewId, null, IWorkbenchPage.VIEW_VISIBLE);
+        try {
+          view.editFeatureChanged(feature);
+        } catch (Throwable e) {
+          UiPlugin.log(view + " threw an exception", e); // $NON-NLS-1$
         }
-        if (selected != null && selected.getId().equals(id))
-            contribution.setChecked(true);
-        else
-            contribution.setChecked(false);
-
-        return contribution;
-    }
-
-    public void open( Display display, ISelection selection ) {
-        SimpleFeature feature = (SimpleFeature) ((IStructuredSelection) selection)
-                .getFirstElement();
-
-        if (viewId != null) {
-            try {
-                IUDIGView view = (IUDIGView) PlatformUI.getWorkbench().getActiveWorkbenchWindow()
-                        .getActivePage().showView(viewId, null, IWorkbenchPage.VIEW_VISIBLE);
-                try {
-                    view.editFeatureChanged(feature);
-                } catch (Throwable e) {
-                    UiPlugin.log(view + " threw an exception", e); //$NON-NLS-1$
-                }
-            } catch (PartInitException e) {
-                ProjectUIPlugin.log(null, e);
-            }
-        } else if (dialogPage != null) {
-            try {
-                IUDIGDialogPage page = (IUDIGDialogPage) definition
-                        .createExecutableExtension("dialogPage"); //$NON-NLS-1$
-                ToolContext toolContext;
-                synchronized (this.processor.partListener) {
-                    toolContext = this.processor.partListener.currentContext;
-                }
-                page.setContext(toolContext);
-                Dialog dialog = new FeatureEditorExtensionProcessor.EditorDialog(new Shell(display
-                        .getActiveShell(), SWT.RESIZE | SWT.PRIMARY_MODAL), page);
-                dialog.setBlockOnOpen(false);
-                page.setFeature(feature);
-                dialog.open();
-
-                PlatformUI.getPreferenceStore().putValue(
-                        FeatureEditorExtensionProcessor.CURRENT_LOADER_ID, id);
-
-            } catch (CoreException e) {
-                ProjectUIPlugin.log(null, e);
-            }
-
+      } catch (PartInitException e) {
+        ProjectUIPlugin.log(null, e);
+      }
+    } else if (dialogPage != null) {
+      try {
+        IUDIGDialogPage page =
+            (IUDIGDialogPage) definition.createExecutableExtension("dialogPage"); // $NON-NLS-1$
+        ToolContext toolContext;
+        synchronized (this.processor.partListener) {
+          toolContext = this.processor.partListener.currentContext;
         }
-    }
+        page.setContext(toolContext);
+        Dialog dialog =
+            new FeatureEditorExtensionProcessor.EditorDialog(
+                new Shell(display.getActiveShell(), SWT.RESIZE | SWT.PRIMARY_MODAL), page);
+        dialog.setBlockOnOpen(false);
+        page.setFeature(feature);
+        dialog.open();
 
-    /**
-     * Returns an integer indicating the accuracy of the match between a featureType and the one
-     * declared in the FeatureEditor extension declaration.
-     * <p>
-     * -1 indicates no match, 0 a perfect match and each number higher is a match but a poorer
-     * match.
-     * </p>
-     * 
-     * @param selection
-     * @return
-     */
-    public int match( ISelection selection ) {
-        IStructuredSelection structuredSelection = (IStructuredSelection) selection;
-        if (!processor.sameFeatureTypes(structuredSelection))
-            return -1;
+        PlatformUI.getPreferenceStore()
+            .putValue(FeatureEditorExtensionProcessor.CURRENT_LOADER_ID, id);
 
-        final SimpleFeature feature = (SimpleFeature) structuredSelection.getFirstElement();
-        return featureTypeMatcher.matches(feature);
+      } catch (CoreException e) {
+        ProjectUIPlugin.log(null, e);
+      }
     }
-    /**
-     * Returns the dialog page if the feature editor is a dialog, or null otherwise.
-     * 
-     * @return the dialog page if the feature editor is a dialog, or null otherwise.
-     */
-    public String getDialogPage() {
-        return dialogPage;
-    }
+  }
 
-    /**
-     * Returns the name of the feature editor
-     * 
-     * @returnthe name of the feature editor
-     */
-    public String getName() {
-        return name;
-    }
-    /**
-     * Returns the viewid if the feature editor is a view, or null otherwise.
-     * 
-     * @return the dviewid if the feature editor is a view, or null otherwise.
-     */
-    public String getViewId() {
-        return viewId;
-    }
+  /**
+   * Returns an integer indicating the accuracy of the match between a featureType and the one
+   * declared in the FeatureEditor extension declaration.
+   *
+   * <p>-1 indicates no match, 0 a perfect match and each number higher is a match but a poorer
+   * match.
+   *
+   * @param selection
+   * @return
+   */
+  public int match(ISelection selection) {
+    IStructuredSelection structuredSelection = (IStructuredSelection) selection;
+    if (!processor.sameFeatureTypes(structuredSelection)) return -1;
 
-    public String getId() {
-        return id;
-    }
+    final SimpleFeature feature = (SimpleFeature) structuredSelection.getFirstElement();
+    return featureTypeMatcher.matches(feature);
+  }
+  /**
+   * Returns the dialog page if the feature editor is a dialog, or null otherwise.
+   *
+   * @return the dialog page if the feature editor is a dialog, or null otherwise.
+   */
+  public String getDialogPage() {
+    return dialogPage;
+  }
+
+  /**
+   * Returns the name of the feature editor
+   *
+   * @returnthe name of the feature editor
+   */
+  public String getName() {
+    return name;
+  }
+  /**
+   * Returns the viewid if the feature editor is a view, or null otherwise.
+   *
+   * @return the dviewid if the feature editor is a view, or null otherwise.
+   */
+  public String getViewId() {
+    return viewId;
+  }
+
+  public String getId() {
+    return id;
+  }
 }

@@ -15,19 +15,18 @@ import com.lowagie.text.PageSize;
 import com.lowagie.text.Rectangle;
 
 /**
- * Implementation of an A2 size Template in portrait mode. 
- * 
+ * Implementation of an A2 size Template in portrait mode.
+ *
  * @author Andrea Antonello (www.hydrologis.com)
  */
 public class A2PortraitTemplate extends AbstractPrinterPageTemplate {
 
-    protected Rectangle getPaperSize() {
-        Rectangle a2 = PageSize.A2;
-        return a2;
-    }
+  protected Rectangle getPaperSize() {
+    Rectangle a2 = PageSize.A2;
+    return a2;
+  }
 
-    public String getAbbreviation() {
-        return "A2P";
-    }
-
+  public String getAbbreviation() {
+    return "A2P";
+  }
 }

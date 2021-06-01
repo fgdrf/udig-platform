@@ -17,30 +17,27 @@ import org.locationtech.udig.project.ILayer;
 
 /**
  * Indicates that the layer is a temporary layer by putting a start on the icon.
- * 
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class TemporaryLayerDecorator implements ILightweightLabelDecorator {
 
-    public void decorate( Object element, IDecoration decoration ) {
-        ILayer layer = (ILayer) element;
-        if( layer.hasResource(ITransientResolve.class) ){
-            decoration.addOverlay(ProjectUIPlugin.getDefault().getImageDescriptor(ISharedImages.CHANGED_OVR));
-        }
+  public void decorate(Object element, IDecoration decoration) {
+    ILayer layer = (ILayer) element;
+    if (layer.hasResource(ITransientResolve.class)) {
+      decoration.addOverlay(
+          ProjectUIPlugin.getDefault().getImageDescriptor(ISharedImages.CHANGED_OVR));
     }
+  }
 
-    public void addListener( ILabelProviderListener listener ) {
-    }
+  public void addListener(ILabelProviderListener listener) {}
 
-    public void dispose() {
-    }
+  public void dispose() {}
 
-    public boolean isLabelProperty( Object element, String property ) {
-        return false;
-    }
+  public boolean isLabelProperty(Object element, String property) {
+    return false;
+  }
 
-    public void removeListener( ILabelProviderListener listener ) {
-    }
-
+  public void removeListener(ILabelProviderListener listener) {}
 }

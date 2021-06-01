@@ -11,7 +11,6 @@
 package org.locationtech.udig.project.ui.tool;
 
 import java.util.List;
-
 import org.eclipse.jface.action.IAction;
 import org.eclipse.jface.action.IMenuManager;
 import org.eclipse.jface.action.IToolBarManager;
@@ -29,274 +28,252 @@ import org.locationtech.udig.project.ui.internal.tool.display.ToolCategory;
 import org.locationtech.udig.project.ui.internal.tool.display.ToolProxy;
 
 public interface IToolManager {
-    
-    final String XPID = "org.locationtech.udig.project.ui.toolManagers"; //$NON-NLS-1$
-    /**
-     * Points to id field of extension point attribute
-     */
-    final String ATTR_ID = "id"; //$NON-NLS-1$
-    
-    /**
-     * Points to class field of extension point attribute
-     */
-    final String ATTR_CLASS = "class"; //$NON-NLS-1$
-    
-    /**
-     * Preference constant that can used to set and look up the default 
-     * IToolManager. This can be set in plugin_customization.ini with the key
-     * "org.locationtech.udig.project.ui/toolManager".
-     */
-    final String P_TOOL_MANAGER = "toolManager"; //$NON-NLS-1$
 
-    void setCurrentEditor( MapPart editor );
+  final String XPID = "org.locationtech.udig.project.ui.toolManagers"; // $NON-NLS-1$
+  /** Points to id field of extension point attribute */
+  final String ATTR_ID = "id"; // $NON-NLS-1$
 
-    /**
-     * Adds an Action that executes a tool to the toolbar.
-     * 
-     * @param action
-     */
-    void addToolAction( IAction action );
+  /** Points to class field of extension point attribute */
+  final String ATTR_CLASS = "class"; // $NON-NLS-1$
 
-    /**
-     * Creates a action that acts as a proxy for the tool in the editor toolbar.
-     * <p>
-     * The client code must set the name image descriptor etc... of the Action
-     * </p>
-     * 
-     * @param toolID the id of the tool
-     * @param categoryID the category the tool is part of
-     * @return a proxy action that can be put in other toolbars
-     */
-    IAction createToolAction( final String toolID, final String categoryID );
+  /**
+   * Preference constant that can used to set and look up the default IToolManager. This can be set
+   * in plugin_customization.ini with the key "org.locationtech.udig.project.ui/toolManager".
+   */
+  final String P_TOOL_MANAGER = "toolManager"; // $NON-NLS-1$
 
-    void contributeToMenu( IMenuManager manager );
-    
-    
-    /**
-     * Contributes items from current active modal tool to the
-     * context menu if the modal tool implements <code>IContextMenuContributionTool</code>
-     * interface.
-     * 
-     * @param manager
-     *      a context menu manager from MapEditor.
-     */
-    void contributeActiveModalTool(IMenuManager manager );
+  void setCurrentEditor(MapPart editor);
 
-    /**
-     * Retrieves the redo action that is used by much of the map components such as the MapEditor
-     * and the LayersView. redoes the last undone command sent to the currently active map.
-     */
-    IAction getREDOAction();
+  /**
+   * Adds an Action that executes a tool to the toolbar.
+   *
+   * @param action
+   */
+  void addToolAction(IAction action);
 
-    void setREDOAction( IAction action, IWorkbenchPart part );
+  /**
+   * Creates a action that acts as a proxy for the tool in the editor toolbar.
+   *
+   * <p>The client code must set the name image descriptor etc... of the Action
+   *
+   * @param toolID the id of the tool
+   * @param categoryID the category the tool is part of
+   * @return a proxy action that can be put in other toolbars
+   */
+  IAction createToolAction(final String toolID, final String categoryID);
 
-    /**
-     * Retrieves the undo action that is used by much of the map components such as the MapEditor
-     * and the LayersView. Undoes the last command sent to the currently active map.
-     * 
-     * @param part
-     */
-    IAction getUNDOAction();
+  void contributeToMenu(IMenuManager manager);
 
-    void setUNDOAction( IAction action, IWorkbenchPart part );
+  /**
+   * Contributes items from current active modal tool to the context menu if the modal tool
+   * implements <code>IContextMenuContributionTool</code> interface.
+   *
+   * @param manager a context menu manager from MapEditor.
+   */
+  void contributeActiveModalTool(IMenuManager manager);
 
-    /**
-     * Retrieves the forward navigation action that is used by much of the map components such as
-     * the MapEditor and the LayersView. Executes the last undone Nav command on the current map.
-     */
-    IAction getFORWARD_HISTORYAction();
+  /**
+   * Retrieves the redo action that is used by much of the map components such as the MapEditor and
+   * the LayersView. redoes the last undone command sent to the currently active map.
+   */
+  IAction getREDOAction();
 
-    void setFORWARDAction( IAction action, IWorkbenchPart part );
+  void setREDOAction(IAction action, IWorkbenchPart part);
 
-    /**
-     * Registers keybindings for tools and cut/paste with the workbench part
-     *
-     * @param part
-     */
-    void registerActionsWithPart( IWorkbenchPart part );
-    /**
-     * Unregisters keybindings for tools and cut/paste with the workbench part
-     *
-     * @param part
-     */
-    void unregisterActions( IWorkbenchPart  part );
-    /**
-     * Retrieves the backward navigation action that is used by much of the map components such as
-     * the MapEditor and the LayersView. Undoes the last Nav command set to the current map.
-     * 
-     * @param part
-     */
-    IAction getBACKWARD_HISTORYAction();
+  /**
+   * Retrieves the undo action that is used by much of the map components such as the MapEditor and
+   * the LayersView. Undoes the last command sent to the currently active map.
+   *
+   * @param part
+   */
+  IAction getUNDOAction();
 
-    void setBACKAction( IAction action, IWorkbenchPart part );
+  void setUNDOAction(IAction action, IWorkbenchPart part);
 
-    IAction getCUTAction( IWorkbenchPart part );
+  /**
+   * Retrieves the forward navigation action that is used by much of the map components such as the
+   * MapEditor and the LayersView. Executes the last undone Nav command on the current map.
+   */
+  IAction getFORWARD_HISTORYAction();
 
-    void setCUTAction( IAction action, IWorkbenchPart part );
+  void setFORWARDAction(IAction action, IWorkbenchPart part);
 
-    IAction getCOPYAction( final IWorkbenchPart part );
+  /**
+   * Registers keybindings for tools and cut/paste with the workbench part
+   *
+   * @param part
+   */
+  void registerActionsWithPart(IWorkbenchPart part);
+  /**
+   * Unregisters keybindings for tools and cut/paste with the workbench part
+   *
+   * @param part
+   */
+  void unregisterActions(IWorkbenchPart part);
+  /**
+   * Retrieves the backward navigation action that is used by much of the map components such as the
+   * MapEditor and the LayersView. Undoes the last Nav command set to the current map.
+   *
+   * @param part
+   */
+  IAction getBACKWARD_HISTORYAction();
 
-    void setCOPYAction( IAction action, IWorkbenchPart part );
+  void setBACKAction(IAction action, IWorkbenchPart part);
 
-    IAction getPASTEAction( IWorkbenchPart part );
+  IAction getCUTAction(IWorkbenchPart part);
 
-    void setPASTEAction( IAction action, IWorkbenchPart part );
+  void setCUTAction(IAction action, IWorkbenchPart part);
 
-    IAction getDELETEAction();
+  IAction getCOPYAction(final IWorkbenchPart part);
 
-    void setDELETEAction( IAction action, IWorkbenchPart part );
+  void setCOPYAction(IAction action, IWorkbenchPart part);
 
-    IAction getENTERAction();
-    
-    IAction getZOOMTOSELECTEDAction();
+  IAction getPASTEAction(IWorkbenchPart part);
 
-    /**
-     * Adds both action tools and modal tools to the manager
-     * @deprecated
-     * 
-     * @param cbmanager
-     * @param bars
-     * @see org.locationtech.udig.project.ui.tool.ModalTool
-     * @see org.locationtech.udig.project.ui.tool.ActionTool
-     * 
-     */
-    void contributeToCoolBar( SubCoolBarManager cbmanager, IActionBars bars );
-    
-    
-    /**
-     * Adds action tools contribution items to the toolbar.
-     * <p>
-     * The actual toolbar UI elements are created and managed by the framework, IToolManager
-     * just adds action tools as contributions to the specified <code>IToolBarManager</code>.
-     * 
-     * @param toolManager
-     * @param bars
-     */
-    void contributeActionTools( IToolBarManager toolBarManager, IActionBars bars );
-    
-    /**
-     * Adds modal tools contribution items to the toolbar.
-     * <p>
-     * The actual toolbar UI elements are created and managed by the framework, IToolManager
-     * just adds action tools as contributions to the specified <code>IToolBarManager</code>.
-     * 
-     * @param toolManager
-     * @param bars
-     */
-    void contributeModalTools( IToolBarManager toolBarManager, IActionBars bars );
+  void setPASTEAction(IAction action, IWorkbenchPart part);
 
-    /**
-     * Contributes the common global actions.
-     * 
-     * @param bars
-     */
-    void contributeGlobalActions( IWorkbenchPart part, IActionBars bars );
+  IAction getDELETEAction();
 
-    /**
-     * Returns the tool identified by an id and a category.  This action cannot be modified in any way
-     * or it will throw an {@link UnsupportedOperationException}, but it can be ran with either
-     * {@link IAction#run()} or {@link IAction#runWithEvent(org.eclipse.swt.widgets.Event)}.
-     * 
-     * @param toolID the id of the tool to find
-     * @param categoryID the id of the category the tool is part of
-     * @return the tool identified or null if the tool does not exist.
-     * @deprecated since 1.1, use getToolAction()
-     */
-    IAction getTool( String toolID, String categoryID );
-    
-    /**
-     * Returns the tool identified by an id and a category.  This action cannot be modified in any way
-     * or it will throw an {@link UnsupportedOperationException}, but it can be ran with either
-     * {@link IAction#run()} or {@link IAction#runWithEvent(org.eclipse.swt.widgets.Event)}.
-     * 
-     * @param toolID the id of the tool to find
-     * @param categoryID the id of the category the tool is part of
-     * @return the tool identified or null if the tool does not exist.
-     */
-    IAction getToolAction(String toolID, String categoryID);
+  void setDELETEAction(IAction action, IWorkbenchPart part);
 
-    /**
-     * Returns the list of categories containing modal tools.
-     * 
-     * @return the list of categories containing modal tools.
-     */
-    List<ModalToolCategory> getModalToolCategories();
+  IAction getENTERAction();
 
-    /**
-     * Returns the tool category that is currently active.
-     * 
-     * @return the tool category that is currently active.
-     */
-    ToolCategory getActiveCategory();
+  IAction getZOOMTOSELECTEDAction();
 
-    /**
-     * This allows for customized operation menus that are based on the currently selected tool.
-     * 
-     * @param selection the selection to find operations for.
-     */
-    MenuManager createOperationsContextMenu(ISelection selection);
+  /**
+   * Adds both action tools and modal tools to the manager
+   *
+   * @deprecated
+   * @param cbmanager
+   * @param bars
+   * @see org.locationtech.udig.project.ui.tool.ModalTool
+   * @see org.locationtech.udig.project.ui.tool.ActionTool
+   */
+  void contributeToCoolBar(SubCoolBarManager cbmanager, IActionBars bars);
 
-    /**
-     * Returns current active tool implementation object.
-     * 
-     * @return
-     */
-    Tool getActiveTool();
-    
-    
-    /**
-     * Finds tool proxy and returns the actual tool implementation
-     * object. If the tool has not been loaded yet, it is done immediatly by
-     * tool proxy and the implementation is returned.
-     * 
-     * @param toolID the tool ID from extension registry.
-     * @return
-     */
-    Tool findTool(String toolID);
-    
-    
-    /**
-     * Searches for the <code>Cursor</code> object by ID.
-     * The <code>cursorID</code> is a custom ID from extension
-     * registry or a constant from <code>ModatTool</code> interface for
-     * systems cursors.
-     * 
-     * @param cursorID
-     * @return
-     */
-    Cursor findToolCursor(String cursorID);
+  /**
+   * Adds action tools contribution items to the toolbar.
+   *
+   * <p>The actual toolbar UI elements are created and managed by the framework, IToolManager just
+   * adds action tools as contributions to the specified <code>IToolBarManager</code>.
+   *
+   * @param toolManager
+   * @param bars
+   */
+  void contributeActionTools(IToolBarManager toolBarManager, IActionBars bars);
 
-    /**
-     * @param id Category id
-     * @return ModalToolCategory for given categoryId, null if it doesn't exists
-     */
-    ModalToolCategory findModalCategory(String categoryId);
+  /**
+   * Adds modal tools contribution items to the toolbar.
+   *
+   * <p>The actual toolbar UI elements are created and managed by the framework, IToolManager just
+   * adds action tools as contributions to the specified <code>IToolBarManager</code>.
+   *
+   * @param toolManager
+   * @param bars
+   */
+  void contributeModalTools(IToolBarManager toolBarManager, IActionBars bars);
 
-    /**
-     * @param categoryId Category id
-     * @return MenuToolCategory for given categoryId, null if it doesn't exists
-     */
-    MenuToolCategory findMenuCategory(String categoryId);
+  /**
+   * Contributes the common global actions.
+   *
+   * @param bars
+   */
+  void contributeGlobalActions(IWorkbenchPart part, IActionBars bars);
 
-    /**
-     * @param categoryId Category id
-     * @return ActionToolCategory for given categoryId, null if it doesn't exists
-     */
-    ActionToolCategory findActionCategory(String categoryId);
+  /**
+   * Returns the tool identified by an id and a category. This action cannot be modified in any way
+   * or it will throw an {@link UnsupportedOperationException}, but it can be ran with either {@link
+   * IAction#run()} or {@link IAction#runWithEvent(org.eclipse.swt.widgets.Event)}.
+   *
+   * @param toolID the id of the tool to find
+   * @param categoryID the id of the category the tool is part of
+   * @return the tool identified or null if the tool does not exist.
+   * @deprecated since 1.1, use getToolAction()
+   */
+  IAction getTool(String toolID, String categoryID);
 
-    /**
-     * @return List of ActiveToolCategories
-     */
-    List<ActionToolCategory> getActiveToolCategories();
+  /**
+   * Returns the tool identified by an id and a category. This action cannot be modified in any way
+   * or it will throw an {@link UnsupportedOperationException}, but it can be ran with either {@link
+   * IAction#run()} or {@link IAction#runWithEvent(org.eclipse.swt.widgets.Event)}.
+   *
+   * @param toolID the id of the tool to find
+   * @param categoryID the id of the category the tool is part of
+   * @return the tool identified or null if the tool does not exist.
+   */
+  IAction getToolAction(String toolID, String categoryID);
 
-    /**
-     * @return active ToolProxy or null if there isn't any
-     */
-    ToolProxy getActiveToolProxy();
+  /**
+   * Returns the list of categories containing modal tools.
+   *
+   * @return the list of categories containing modal tools.
+   */
+  List<ModalToolCategory> getModalToolCategories();
 
-    /**
-     * @param toolProxy ToolProxy to set as active ToolProxy
-     */
-    void setActiveModalToolProxy(ToolProxy toolProxy);
+  /**
+   * Returns the tool category that is currently active.
+   *
+   * @return the tool category that is currently active.
+   */
+  ToolCategory getActiveCategory();
 
+  /**
+   * This allows for customized operation menus that are based on the currently selected tool.
+   *
+   * @param selection the selection to find operations for.
+   */
+  MenuManager createOperationsContextMenu(ISelection selection);
+
+  /**
+   * Returns current active tool implementation object.
+   *
+   * @return
+   */
+  Tool getActiveTool();
+
+  /**
+   * Finds tool proxy and returns the actual tool implementation object. If the tool has not been
+   * loaded yet, it is done immediatly by tool proxy and the implementation is returned.
+   *
+   * @param toolID the tool ID from extension registry.
+   * @return
+   */
+  Tool findTool(String toolID);
+
+  /**
+   * Searches for the <code>Cursor</code> object by ID. The <code>cursorID</code> is a custom ID
+   * from extension registry or a constant from <code>ModatTool</code> interface for systems
+   * cursors.
+   *
+   * @param cursorID
+   * @return
+   */
+  Cursor findToolCursor(String cursorID);
+
+  /**
+   * @param id Category id
+   * @return ModalToolCategory for given categoryId, null if it doesn't exists
+   */
+  ModalToolCategory findModalCategory(String categoryId);
+
+  /**
+   * @param categoryId Category id
+   * @return MenuToolCategory for given categoryId, null if it doesn't exists
+   */
+  MenuToolCategory findMenuCategory(String categoryId);
+
+  /**
+   * @param categoryId Category id
+   * @return ActionToolCategory for given categoryId, null if it doesn't exists
+   */
+  ActionToolCategory findActionCategory(String categoryId);
+
+  /** @return List of ActiveToolCategories */
+  List<ActionToolCategory> getActiveToolCategories();
+
+  /** @return active ToolProxy or null if there isn't any */
+  ToolProxy getActiveToolProxy();
+
+  /** @param toolProxy ToolProxy to set as active ToolProxy */
+  void setActiveModalToolProxy(ToolProxy toolProxy);
 }

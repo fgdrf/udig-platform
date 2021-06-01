@@ -12,10 +12,9 @@ package org.locationtech.udig.project.geoselection;
 
 public interface IGeoSelectionService {
 
-    public void registerSelectionManager(String id,  IGeoSelectionManager selectionManager );
-    
-    public void unregisterSelectionManager(String id);
-    
-    public IGeoSelectionManager getSelectionManager(String id);
-    
+  public void registerSelectionManager(String id, IGeoSelectionManager selectionManager);
+
+  public void unregisterSelectionManager(String id);
+
+  public IGeoSelectionManager getSelectionManager(String id);
 }

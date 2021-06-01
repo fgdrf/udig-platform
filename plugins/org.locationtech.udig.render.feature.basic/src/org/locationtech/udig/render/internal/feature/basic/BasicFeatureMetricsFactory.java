@@ -11,47 +11,45 @@
  */
 package org.locationtech.udig.render.internal.feature.basic;
 
+import org.geotools.coverage.grid.io.AbstractGridCoverage2DReader;
+import org.geotools.data.FeatureSource;
 import org.locationtech.udig.catalog.IGeoResource;
 import org.locationtech.udig.project.render.IRenderContext;
 import org.locationtech.udig.project.render.IRenderMetricsFactory;
 import org.locationtech.udig.project.render.IRenderer;
 
-import org.geotools.coverage.grid.io.AbstractGridCoverage2DReader;
-import org.geotools.data.FeatureSource;
-
 /**
  * The RenderMetricsFactory object for the BasicFeatureRenderer Extension
- * 
+ *
  * @author Jesse Eichar
  * @version $Revision: 1.9 $
  */
 public class BasicFeatureMetricsFactory implements IRenderMetricsFactory {
 
-    /**
-     * Creates a new render metrics that supports the given styles
-     * 
-     * @see org.locationtech.udig.project.render.IRenderMetricsFactory#createMetrics(org.locationtech.udig.project.render.IRenderContext)
-     */
-    public BasicFeatureMetrics createMetrics( IRenderContext context ) {
-        return new BasicFeatureMetrics(context, this);
-    }
+  /**
+   * Creates a new render metrics that supports the given styles
+   *
+   * @see
+   *     org.locationtech.udig.project.render.IRenderMetricsFactory#createMetrics(org.locationtech.udig.project.render.IRenderContext)
+   */
+  public BasicFeatureMetrics createMetrics(IRenderContext context) {
+    return new BasicFeatureMetrics(context, this);
+  }
 
-    /**
-     * @see org.locationtech.udig.project.render.IRenderMetricsFactory#canRender(org.locationtech.udig.project.render.IRenderContext)
-     */
-    public boolean canRender( IRenderContext context ) {
-        IGeoResource geoResource = context.getGeoResource();
-        if (geoResource.canResolve(AbstractGridCoverage2DReader.class)) {
-            return false; // give image moasic priority over shapefile
-        }
-        return context.getGeoResource().canResolve(FeatureSource.class);
+  /**
+   * @see
+   *     org.locationtech.udig.project.render.IRenderMetricsFactory#canRender(org.locationtech.udig.project.render.IRenderContext)
+   */
+  public boolean canRender(IRenderContext context) {
+    IGeoResource geoResource = context.getGeoResource();
+    if (geoResource.canResolve(AbstractGridCoverage2DReader.class)) {
+      return false; // give image moasic priority over shapefile
     }
+    return context.getGeoResource().canResolve(FeatureSource.class);
+  }
 
-    /**
-     * @see IRenderMetricsFactory#getRendererType()
-     */
-    public Class< ? extends IRenderer> getRendererType() {
-        return BasicFeatureRenderer.class;
-    }
-
+  /** @see IRenderMetricsFactory#getRendererType() */
+  public Class<? extends IRenderer> getRendererType() {
+    return BasicFeatureRenderer.class;
+  }
 }

@@ -16,13 +16,13 @@ import org.locationtech.udig.project.ui.tool.IToolContext;
 
 /**
  * Allows access to the site hosting the IFeaturePanel.
- * 
+ *
  * @author Myles
  * @since 1.2
  */
 public interface IFeatureSite extends IToolContext {
-    
-    public EditFeature getEditFeature();
-    
-    public IFeatureSite copy();
+
+  public EditFeature getEditFeature();
+
+  public IFeatureSite copy();
 }

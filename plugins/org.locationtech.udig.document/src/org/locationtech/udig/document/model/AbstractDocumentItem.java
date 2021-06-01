@@ -9,40 +9,38 @@
  */
 package org.locationtech.udig.document.model;
 
-import org.locationtech.udig.catalog.document.IAbstractDocumentSource;
-
 import org.eclipse.core.runtime.IAdaptable;
+import org.locationtech.udig.catalog.document.IAbstractDocumentSource;
 import org.opengis.feature.simple.SimpleFeature;
 
 /**
  * Base document item model. This is the parent class of document folder and document.
- * 
+ *
  * @author Naz Chan
  */
 public abstract class AbstractDocumentItem implements IAdaptable {
 
-    private SimpleFeature feature;
-    protected IAbstractDocumentSource source;
-    
-    public void setFeature(SimpleFeature feature) {
-        this.feature = feature;
-    }
-    
-    public IAbstractDocumentSource getSource() {
-        return source;
-    }
+  private SimpleFeature feature;
+  protected IAbstractDocumentSource source;
 
-    public void setSource(IAbstractDocumentSource source) {
-        this.source = source;
-    }
-    
-    @SuppressWarnings({ "unchecked", "rawtypes" })
-    @Override
-    public Object getAdapter(Class adapter) {
-        if (adapter.isAssignableFrom(SimpleFeature.class)) {
-            return feature;
-        }
-        return null;
-    }
+  public void setFeature(SimpleFeature feature) {
+    this.feature = feature;
+  }
 
+  public IAbstractDocumentSource getSource() {
+    return source;
+  }
+
+  public void setSource(IAbstractDocumentSource source) {
+    this.source = source;
+  }
+
+  @SuppressWarnings({"unchecked", "rawtypes"})
+  @Override
+  public Object getAdapter(Class adapter) {
+    if (adapter.isAssignableFrom(SimpleFeature.class)) {
+      return feature;
+    }
+    return null;
+  }
 }

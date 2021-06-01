@@ -11,23 +11,22 @@ package org.locationtech.udig.catalog.document;
 
 /**
  * Base interface for document sources.
- * 
+ *
  * @author Naz Chan
  */
 public interface IAbstractDocumentSource {
-    
-    /**
-     * Checks if this document source is enabled and should be used to provide access to documents.
-     * 
-     * @return true if enabled, otherwise false
-     */
-    public boolean isEnabled();
-    
-    /**
-     * Checks if this document source allows updating of its enabled state.
-     * 
-     * @return true if allowed, otherwise false
-     */
-    public boolean isEnabledEditable();
-    
+
+  /**
+   * Checks if this document source is enabled and should be used to provide access to documents.
+   *
+   * @return true if enabled, otherwise false
+   */
+  public boolean isEnabled();
+
+  /**
+   * Checks if this document source allows updating of its enabled state.
+   *
+   * @return true if allowed, otherwise false
+   */
+  public boolean isEnabledEditable();
 }

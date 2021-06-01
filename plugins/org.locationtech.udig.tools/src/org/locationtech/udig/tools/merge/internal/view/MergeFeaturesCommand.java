@@ -3,7 +3,7 @@
  * (C) 2012, Refractions Research Inc.
  * (C) 2006, Axios Engineering S.L. (Axios)
  * (C) 2006, County Council of Gipuzkoa, Department of Environment and Planning
- * 
+ *
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License v1.0
  * (http://www.eclipse.org/legal/epl-v10.html), and the Axios BSD
@@ -13,7 +13,9 @@ package org.locationtech.udig.tools.merge.internal.view;
 
 import java.util.LinkedList;
 import java.util.List;
-
+import org.eclipse.core.runtime.IProgressMonitor;
+import org.geotools.feature.FeatureCollection;
+import org.geotools.feature.FeatureIterator;
 import org.locationtech.udig.project.ILayer;
 import org.locationtech.udig.project.IMap;
 import org.locationtech.udig.project.command.MapCommand;
@@ -21,105 +23,99 @@ import org.locationtech.udig.project.command.UndoableComposite;
 import org.locationtech.udig.project.command.UndoableMapCommand;
 import org.locationtech.udig.project.command.factory.EditCommandFactory;
 import org.locationtech.udig.project.internal.Map;
-
-import org.eclipse.core.runtime.IProgressMonitor;
-import org.geotools.feature.FeatureCollection;
-import org.geotools.feature.FeatureIterator;
 import org.opengis.feature.simple.SimpleFeature;
 import org.opengis.feature.simple.SimpleFeatureType;
 
 /**
  * Merge Command Factory
- * <p>
- * This is a wrapper over UndoableComposite which is responsible to construct
- * the command list required to delete the source features and create the new
- * merged feature.
- * </p>
- * 
+ *
+ * <p>This is a wrapper over UndoableComposite which is responsible to construct the command list
+ * required to delete the source features and create the new merged feature.
+ *
  * @author Mauricio Pazos (www.axios.es)
  * @author Aritz Davila (www.axios.es)
  * @since 1.1.0
  */
 final class MergeFeaturesCommand implements UndoableMapCommand {
 
-	private UndoableComposite	compositeCmd		= null;
+  private UndoableComposite compositeCmd = null;
 
-	public static MergeFeaturesCommand getInstance(	ILayer layer,
-													FeatureCollection<SimpleFeatureType, SimpleFeature> sourceFeatures,
-													SimpleFeature mergedFeature) {
+  public static MergeFeaturesCommand getInstance(
+      ILayer layer,
+      FeatureCollection<SimpleFeatureType, SimpleFeature> sourceFeatures,
+      SimpleFeature mergedFeature) {
 
-		return new MergeFeaturesCommand(layer, sourceFeatures, mergedFeature);
-	}
+    return new MergeFeaturesCommand(layer, sourceFeatures, mergedFeature);
+  }
 
-	/**
-	 * Creates the set of commands required to delete the selected features 
-	 * and add a new the new feature (merge feature).
-	 *   
-	 * @param layer
-	 * @param sourceFeatures selected features
-	 * @param mergedFeature	 the new feature
-	 */
-	private MergeFeaturesCommand(	final ILayer layer,
-									final FeatureCollection<SimpleFeatureType, SimpleFeature> sourceFeatures,
-									final SimpleFeature mergedFeature) {
+  /**
+   * Creates the set of commands required to delete the selected features and add a new the new
+   * feature (merge feature).
+   *
+   * @param layer
+   * @param sourceFeatures selected features
+   * @param mergedFeature the new feature
+   */
+  private MergeFeaturesCommand(
+      final ILayer layer,
+      final FeatureCollection<SimpleFeatureType, SimpleFeature> sourceFeatures,
+      final SimpleFeature mergedFeature) {
 
-		assert layer != null;
-		assert sourceFeatures != null;
-		assert mergedFeature != null;
+    assert layer != null;
+    assert sourceFeatures != null;
+    assert mergedFeature != null;
 
-		// creates the command to delete selected features
+    // creates the command to delete selected features
 
-		final EditCommandFactory cmdFactory = EditCommandFactory.getInstance();
-		final IMap map = layer.getMap();
+    final EditCommandFactory cmdFactory = EditCommandFactory.getInstance();
+    final IMap map = layer.getMap();
 
-		List<UndoableMapCommand> cmdList = new LinkedList<UndoableMapCommand>();
+    List<UndoableMapCommand> cmdList = new LinkedList<UndoableMapCommand>();
 
-		final FeatureIterator<SimpleFeature> iter = sourceFeatures.features();
-		while (iter.hasNext()) {
-			SimpleFeature feature = iter.next();
+    final FeatureIterator<SimpleFeature> iter = sourceFeatures.features();
+    while (iter.hasNext()) {
+      SimpleFeature feature = iter.next();
 
-			UndoableMapCommand deleteCmd = cmdFactory.createDeleteFeature(feature, layer);
-			deleteCmd.setMap(map);
-			
-			cmdList.add(deleteCmd);
-		}
-		iter.close();
+      UndoableMapCommand deleteCmd = cmdFactory.createDeleteFeature(feature, layer);
+      deleteCmd.setMap(map);
 
-		// adds the merge feature to new layer
-		UndoableMapCommand addCmd = cmdFactory.createAddFeatureCommand(mergedFeature, layer);
-		addCmd.setMap(map);
-		
-		cmdList.add(addCmd);
+      cmdList.add(deleteCmd);
+    }
+    iter.close();
 
-		assert cmdList.size() >= 3; // Almost two delete and one add command
+    // adds the merge feature to new layer
+    UndoableMapCommand addCmd = cmdFactory.createAddFeatureCommand(mergedFeature, layer);
+    addCmd.setMap(map);
 
-		this.compositeCmd = new UndoableComposite(cmdList);
+    cmdList.add(addCmd);
 
-	}
+    assert cmdList.size() >= 3; // Almost two delete and one add command
 
-	public void rollback(IProgressMonitor monitor) throws Exception {
+    this.compositeCmd = new UndoableComposite(cmdList);
+  }
 
-		this.compositeCmd.rollback(monitor);
-	}
+  public void rollback(IProgressMonitor monitor) throws Exception {
 
-	public MapCommand copy() {
-		return this.compositeCmd.copy();
-	}
+    this.compositeCmd.rollback(monitor);
+  }
 
-	public String getName() {
-		return "Merge Features Command"; //$NON-NLS-1$
-	}
+  public MapCommand copy() {
+    return this.compositeCmd.copy();
+  }
 
-	public void setMap(final IMap map) {
-		this.compositeCmd.setMap(map);
-	}
+  public String getName() {
+    return "Merge Features Command"; //$NON-NLS-1$
+  }
 
-	public Map getMap() {
-		return this.compositeCmd.getMap();
-	}
+  public void setMap(final IMap map) {
+    this.compositeCmd.setMap(map);
+  }
 
-	public void run(IProgressMonitor monitor) throws Exception {
-		this.compositeCmd.run(monitor);
-	}
+  public Map getMap() {
+    return this.compositeCmd.getMap();
+  }
 
+  public void run(IProgressMonitor monitor) throws Exception {
+    this.compositeCmd.run(monitor);
+  }
 }

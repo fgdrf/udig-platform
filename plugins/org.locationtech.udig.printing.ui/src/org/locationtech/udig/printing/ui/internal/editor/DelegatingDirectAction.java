@@ -9,50 +9,47 @@
  */
 package org.locationtech.udig.printing.ui.internal.editor;
 
-import org.locationtech.udig.printing.ui.internal.PrintingPlugin;
-
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IConfigurationElement;
 import org.eclipse.gef.ui.actions.SelectionAction;
 import org.eclipse.jface.action.IAction;
 import org.eclipse.ui.IActionDelegate;
 import org.eclipse.ui.IWorkbenchPart;
+import org.locationtech.udig.printing.ui.internal.PrintingPlugin;
 
 /**
- * Permits the lazy loading of edit actions.  The name of the edit action is loaded from the extension point
- * but the class is not created until the action is clicked. 
- * 
+ * Permits the lazy loading of edit actions. The name of the edit action is loaded from the
+ * extension point but the class is not created until the action is clicked.
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class DelegatingDirectAction extends SelectionAction implements IAction {
 
-    private IConfigurationElement element;
-    private IActionDelegate action;
+  private IConfigurationElement element;
+  private IActionDelegate action;
 
-    public DelegatingDirectAction( IWorkbenchPart part, IConfigurationElement element ) {
-        super(part);
-        this.element=element;
-        setText(element.getAttribute("name")); //$NON-NLS-1$
-        setId(element.getAttribute("id")); //$NON-NLS-1$
-    }
-    
-    @Override
-    public void run() {
-        if( action==null ){
-            try {
-                action=(IActionDelegate) element.createExecutableExtension("action");//$NON-NLS-1$
-            } catch (CoreException e) {
-                PrintingPlugin.log("", e); //$NON-NLS-1$
-            } 
-        }
-        if( action!=null )
-            action.run(this);
-    }
+  public DelegatingDirectAction(IWorkbenchPart part, IConfigurationElement element) {
+    super(part);
+    this.element = element;
+    setText(element.getAttribute("name")); // $NON-NLS-1$
+    setId(element.getAttribute("id")); // $NON-NLS-1$
+  }
 
-    @Override
-    protected boolean calculateEnabled() {
-        return false;
+  @Override
+  public void run() {
+    if (action == null) {
+      try {
+        action = (IActionDelegate) element.createExecutableExtension("action"); // $NON-NLS-1$
+      } catch (CoreException e) {
+        PrintingPlugin.log("", e); // $NON-NLS-1$
+      }
     }
+    if (action != null) action.run(this);
+  }
 
+  @Override
+  protected boolean calculateEnabled() {
+    return false;
+  }
 }

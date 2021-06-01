@@ -1,6 +1,6 @@
 /*
  * uDig - User Friendly Desktop Internet GIS client
- * (C) HydroloGIS - www.hydrologis.com 
+ * (C) HydroloGIS - www.hydrologis.com
  *
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License v1.0
@@ -14,96 +14,95 @@ import org.eclipse.swt.graphics.Font;
 import org.eclipse.swt.graphics.FontData;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
-
 import org.locationtech.udig.omsbox.core.FieldData;
 
 /**
  * Class representing an swt label gui.
- * 
+ *
  * @author Andrea Antonello (www.hydrologis.com)
  */
 public class GuiLabel extends ModuleGuiElement {
-    private final String constraints;
-    private FieldData data;
+  private final String constraints;
+  private FieldData data;
 
-    public int WRAP = 25;
-    private org.eclipse.swt.widgets.Label swtlabel;
-    private boolean isBold;
+  public int WRAP = 25;
+  private org.eclipse.swt.widgets.Label swtlabel;
+  private boolean isBold;
 
-    public GuiLabel( FieldData data, String constraints, boolean isBold ) {
-        this.data = data;
-        this.constraints = constraints;
-        this.isBold = isBold;
+  public GuiLabel(FieldData data, String constraints, boolean isBold) {
+    this.data = data;
+    this.constraints = constraints;
+    this.isBold = isBold;
+  }
+
+  @Override
+  public Control makeGui(final Composite parent) {
+    swtlabel = new org.eclipse.swt.widgets.Label(parent, SWT.WRAP | SWT.NONE);
+    swtlabel.setLayoutData(constraints);
+
+    if (isBold) {
+      FontData[] fD = swtlabel.getFont().getFontData();
+      fD[0].setStyle(SWT.BOLD);
+      swtlabel.setFont(new Font(parent.getDisplay(), fD[0]));
     }
 
-    @Override
-    public Control makeGui( final Composite parent ) {
-        swtlabel = new org.eclipse.swt.widgets.Label(parent, SWT.WRAP | SWT.NONE);
-        swtlabel.setLayoutData(constraints);
+    String label = setLabel();
+    swtlabel.setText(label);
 
-        if (isBold) {
-            FontData[] fD = swtlabel.getFont().getFontData();
-            fD[0].setStyle(SWT.BOLD);
-            swtlabel.setFont(new Font(parent.getDisplay(), fD[0]));
+    // parent.addControlListener(new ControlListener(){
+    // public void controlResized( ControlEvent e ) {
+    // setLabel();
+    // }
+    //
+    // @Override
+    // public void controlMoved( ControlEvent e ) {
+    //
+    // }
+    // });
+
+    return swtlabel;
+  }
+
+  private String setLabel() {
+    String label = data.fieldDescription;
+    int length = data.fieldDescription.length();
+
+    if (length > WRAP) {
+      StringBuilder sb = new StringBuilder();
+      int i = 0;
+      while (i < length) {
+        int startIndex = i;
+        i = i + WRAP;
+        // find first space
+        while (i < length && data.fieldDescription.charAt(i) != ' ') {
+          i = i + 1;
         }
-        
-        String label = setLabel();
-        swtlabel.setText(label);
 
-        // parent.addControlListener(new ControlListener(){
-        // public void controlResized( ControlEvent e ) {
-        // setLabel();
-        // }
-        //
-        // @Override
-        // public void controlMoved( ControlEvent e ) {
-        //
-        // }
-        // });
+        int endIndex = i;
 
-        return swtlabel;
-    }
-
-    private String setLabel() {
-        String label = data.fieldDescription;
-        int length = data.fieldDescription.length();
-
-        if (length > WRAP) {
-            StringBuilder sb = new StringBuilder();
-            int i = 0;
-            while( i < length ) {
-                int startIndex = i;
-                i = i + WRAP;
-                // find first space
-                while( i < length && data.fieldDescription.charAt(i) != ' ' ) {
-                    i = i + 1;
-                }
-
-                int endIndex = i;
-
-                String sub = null;
-                if (endIndex > length) {
-                    sub = data.fieldDescription.substring(startIndex).trim();
-                } else {
-                    sub = data.fieldDescription.substring(startIndex, endIndex).trim();
-                }
-                sb.append(sub).append("\n");
-            }
-            label = sb.toString();
+        String sub = null;
+        if (endIndex > length) {
+          sub = data.fieldDescription.substring(startIndex).trim();
+        } else {
+          sub = data.fieldDescription.substring(startIndex, endIndex).trim();
         }
-        return label;
+        sb.append(sub).append("\n");
+      }
+      label = sb.toString();
     }
+    return label;
+  }
 
-    public FieldData getFieldData() {
-        return data;
-    }
+  public FieldData getFieldData() {
+    return data;
+  }
 
-    public boolean hasData() {
-        return false;
-    }
+  public boolean hasData() {
+    return false;
+  }
 
-    @Override
-    public String validateContent() {
-        return null;
-    }
+  @Override
+  public String validateContent() {
+    return null;
+  }
 }

@@ -9,6 +9,7 @@
  */
 package org.locationtech.udig.project.internal.commands;
 
+import org.eclipse.core.runtime.IProgressMonitor;
 import org.locationtech.udig.project.ILayer;
 import org.locationtech.udig.project.Interaction;
 import org.locationtech.udig.project.command.AbstractCommand;
@@ -16,49 +17,44 @@ import org.locationtech.udig.project.command.UndoableMapCommand;
 import org.locationtech.udig.project.internal.Layer;
 import org.locationtech.udig.project.internal.Messages;
 
-import org.eclipse.core.runtime.IProgressMonitor;
-
 /**
- * Command for setting the applicability of a layer.  
- * 
+ * Command for setting the applicability of a layer.
+ *
  * @see ILayer#getInteraction(String)
  * @author Jesse
  * @since 1.0.0
  */
 public class SetApplicabilityCommand extends AbstractCommand implements UndoableMapCommand {
 
-    private boolean newValue;
-    private Interaction applicabilityId;
-    private ILayer layer;
-    private boolean oldValue;
+  private boolean newValue;
+  private Interaction applicabilityId;
+  private ILayer layer;
+  private boolean oldValue;
 
-    public SetApplicabilityCommand( ILayer layer, Interaction applicabilityId, boolean newValue ) {
-        this.layer=layer;
-        this.applicabilityId=applicabilityId;
-        this.newValue=newValue;
-    }
+  public SetApplicabilityCommand(ILayer layer, Interaction applicabilityId, boolean newValue) {
+    this.layer = layer;
+    this.applicabilityId = applicabilityId;
+    this.newValue = newValue;
+  }
 
-    public void run( IProgressMonitor monitor ) throws Exception {
-        monitor.beginTask(Messages.SetApplicabilityCommand_name,3); 
-        monitor.worked(1);
-        this.oldValue=layer.getInteraction(applicabilityId);
-        if( oldValue==newValue)
-            return;
-        ((Layer)layer).setInteraction(applicabilityId, newValue);
-        monitor.done();
-    }
+  public void run(IProgressMonitor monitor) throws Exception {
+    monitor.beginTask(Messages.SetApplicabilityCommand_name, 3);
+    monitor.worked(1);
+    this.oldValue = layer.getInteraction(applicabilityId);
+    if (oldValue == newValue) return;
+    ((Layer) layer).setInteraction(applicabilityId, newValue);
+    monitor.done();
+  }
 
-    public String getName() {
-        return Messages.SetApplicabilityCommand_name; 
-    }
+  public String getName() {
+    return Messages.SetApplicabilityCommand_name;
+  }
 
-    public void rollback( IProgressMonitor monitor ) throws Exception {
-        monitor.beginTask(Messages.SetApplicabilityCommand_name,3); 
-        monitor.worked(1);
-        if( oldValue==newValue)
-            return;
-        ((Layer)layer).setInteraction(applicabilityId, oldValue);
-        monitor.done();
-    }
-
+  public void rollback(IProgressMonitor monitor) throws Exception {
+    monitor.beginTask(Messages.SetApplicabilityCommand_name, 3);
+    monitor.worked(1);
+    if (oldValue == newValue) return;
+    ((Layer) layer).setInteraction(applicabilityId, oldValue);
+    monitor.done();
+  }
 }

@@ -11,55 +11,54 @@ package org.locationtech.udig.project.command;
 
 import java.util.ArrayList;
 import java.util.List;
-
+import org.eclipse.core.runtime.IProgressMonitor;
 import org.locationtech.udig.project.ILayer;
 import org.locationtech.udig.project.internal.Layer;
 
-import org.eclipse.core.runtime.IProgressMonitor;
-
 /**
  * Set the visiblity of the layer
+ *
  * @author Jody
  * @since 1.2.0
  */
 public class SetLayersVisibilityCommand extends AbstractCommand implements UndoableMapCommand {
 
-    private final List<ILayer> layers;
-    private final boolean newValue;
-    private List<Boolean> oldvalues;
+  private final List<ILayer> layers;
+  private final boolean newValue;
+  private List<Boolean> oldvalues;
 
-    public SetLayersVisibilityCommand( final List<ILayer> list, final boolean isVisible ) {
-        this.layers = list;
-        this.newValue = isVisible;
-    }
+  public SetLayersVisibilityCommand(final List<ILayer> list, final boolean isVisible) {
+    this.layers = list;
+    this.newValue = isVisible;
+  }
 
-    public String getName() {
-        return "Set Layer Visibility";
-    }
+  public String getName() {
+    return "Set Layer Visibility";
+  }
 
-    public void run( IProgressMonitor monitor ) throws Exception {
-        if( layers.isEmpty() ){
-            return;
-        }
-        if( oldvalues == null ){
-            oldvalues = new ArrayList<Boolean>( layers.size() );
-            for( ILayer layer : layers ){
-                oldvalues.add( layer.isVisible() );
-            }
-        }
-        for( ILayer layer : layers ){
-            ((Layer)layer).setVisible(  newValue );
-        }
+  public void run(IProgressMonitor monitor) throws Exception {
+    if (layers.isEmpty()) {
+      return;
     }
+    if (oldvalues == null) {
+      oldvalues = new ArrayList<Boolean>(layers.size());
+      for (ILayer layer : layers) {
+        oldvalues.add(layer.isVisible());
+      }
+    }
+    for (ILayer layer : layers) {
+      ((Layer) layer).setVisible(newValue);
+    }
+  }
 
-    public void rollback( IProgressMonitor monitor ) throws Exception {
-        if( layers.isEmpty() ){
-            return;
-        }
-        for( int i=0; i<layers.size();i++){
-            Layer layer = (Layer)layers.get(i);
-            layer.setVisible( oldvalues.get(i));
-        }
-        oldvalues = null;
+  public void rollback(IProgressMonitor monitor) throws Exception {
+    if (layers.isEmpty()) {
+      return;
     }
+    for (int i = 0; i < layers.size(); i++) {
+      Layer layer = (Layer) layers.get(i);
+      layer.setVisible(oldvalues.get(i));
+    }
+    oldvalues = null;
+  }
 }

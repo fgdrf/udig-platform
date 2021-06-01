@@ -9,33 +9,29 @@
  */
 package org.locationtech.udig.mapgraphic.graticule;
 
-import org.locationtech.udig.mapgraphic.AbstractToggleMapGraphicAction;
-
 import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.IWorkbenchWindowActionDelegate;
+import org.locationtech.udig.mapgraphic.AbstractToggleMapGraphicAction;
 
 /**
  * Adds or removes {@link GraticuleGraphic}
- * 
+ *
  * @author kengu
- * 
  * @since 1.3.3
  */
-public class AddGraticuleAction extends AbstractToggleMapGraphicAction implements
-        IWorkbenchWindowActionDelegate {
+public class AddGraticuleAction extends AbstractToggleMapGraphicAction
+    implements IWorkbenchWindowActionDelegate {
 
-    @Override
-    protected Class<GraticuleGraphic> getMapGraphicClass() {
-        return GraticuleGraphic.class;
-    }
+  @Override
+  protected Class<GraticuleGraphic> getMapGraphicClass() {
+    return GraticuleGraphic.class;
+  }
 
-    @Override
-    public void init(IWorkbenchWindow window) {
-    }
+  @Override
+  public void init(IWorkbenchWindow window) {}
 
-    @Override
-    protected String getExtensionID() {
-        return "graticule"; //$NON-NLS-1$
-    }
-
+  @Override
+  protected String getExtensionID() {
+    return "graticule"; //$NON-NLS-1$
+  }
 }

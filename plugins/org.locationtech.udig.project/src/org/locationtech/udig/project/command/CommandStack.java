@@ -10,19 +10,17 @@
 package org.locationtech.udig.project.command;
 
 /**
- * Provides a little introspection into the command stack.  This is the read only interface to a command stack
+ * Provides a little introspection into the command stack. This is the read only interface to a
+ * command stack
+ *
  * @author Jesse
  * @since 0.3
  */
 public interface CommandStack {
 
-    /**
-     * @return <code>true</code> if the last command can be undone.
-     */
-    public boolean canUndo();
+  /** @return <code>true</code> if the last command can be undone. */
+  public boolean canUndo();
 
-    /**
-     * return <code>true</code> if a command is available to be redone.
-     */
-    public boolean canRedo();
+  /** return <code>true</code> if a command is available to be redone. */
+  public boolean canRedo();
 }

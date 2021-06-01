@@ -13,13 +13,13 @@ import org.locationtech.udig.project.IProjectElementFactory;
 
 /**
  * Creates Map Objects
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class MapFactory implements IProjectElementFactory {
 
-    public ProjectElement create() {
-        return ProjectFactory.eINSTANCE.createMap();
-    }
-
+  public ProjectElement create() {
+    return ProjectFactory.eINSTANCE.createMap();
+  }
 }

@@ -23,19 +23,17 @@ import org.locationtech.udig.ui.operations.IOp;
 
 /**
  * Creates a layer that is a view based on the selection of the currently selected layer.
- * 
+ *
  * @author Jesse
  */
 public class CreateLayerView implements IOp {
 
-    public void op(Display display, Object target, IProgressMonitor monitor)
-            throws Exception {
-        ILayer layer = (ILayer) target;
-        IMap map = layer.getMap();
-        Layer view = map.getLayerFactory().createLayer(layer.findGeoResource(FeatureSource.class));
-        view.getStyleBlackboard().put(ProjectBlackboardConstants.LAYER__DATA_QUERY, layer.getFilter());
-        AddLayerCommand command = new AddLayerCommand(view);
-        map.sendCommandASync(command);
-    }
-
+  public void op(Display display, Object target, IProgressMonitor monitor) throws Exception {
+    ILayer layer = (ILayer) target;
+    IMap map = layer.getMap();
+    Layer view = map.getLayerFactory().createLayer(layer.findGeoResource(FeatureSource.class));
+    view.getStyleBlackboard().put(ProjectBlackboardConstants.LAYER__DATA_QUERY, layer.getFilter());
+    AddLayerCommand command = new AddLayerCommand(view);
+    map.sendCommandASync(command);
+  }
 }

@@ -11,15 +11,16 @@ package org.locationtech.udig.project;
 
 /**
  * A listener that is notified when events occur to the map.
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public interface IMapListener {
 
-    /**
-     * Called when a event occurs.
-     *
-     * @param event
-     */
-    public void changed( MapEvent event );
+  /**
+   * Called when a event occurs.
+   *
+   * @param event
+   */
+  public void changed(MapEvent event);
 }

@@ -12,7 +12,6 @@ package org.locationtech.udig.project.internal.render.impl;
 
 import java.util.ArrayList;
 import java.util.List;
-
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IConfigurationElement;
 import org.eclipse.core.runtime.IExtension;
@@ -27,73 +26,75 @@ import org.locationtech.udig.project.render.IMultiLayerRenderer;
 import org.locationtech.udig.project.render.IRenderMetricsFactory;
 
 /**
- * Processes the org.locationtech.udig.project.renderer extension point adding the RendererMetricsFactories that apply to the layer to 
- * a cache of legal RendererMetricsFactories.
- * 
+ * Processes the org.locationtech.udig.project.renderer extension point adding the
+ * RendererMetricsFactories that apply to the layer to a cache of legal RendererMetricsFactories.
+ *
  * @author Jesse
  * @since 1.0.0
  */
 public class RendererExtensionProcessor implements ExtensionPointProcessor {
-    Layer layer;
+  Layer layer;
 
-    List<InternalRenderMetrics> rFactories = new ArrayList<>();
+  List<InternalRenderMetrics> rFactories = new ArrayList<>();
 
-    private org.locationtech.udig.project.internal.Map map;
+  private org.locationtech.udig.project.internal.Map map;
 
-    private RenderManager rm;
+  private RenderManager rm;
 
+  /**
+   * Creates an new instance of Processor
+   *
+   * @param layer The layer which needs to be rendered
+   */
+  public RendererExtensionProcessor(
+      Layer layer, org.locationtech.udig.project.internal.Map map, RenderManager rm) {
+    this.layer = layer;
+    this.rm = rm;
+    this.map = map;
+  }
 
-    /**
-     * Creates an new instance of Processor
-     * 
-     * @param layer The layer which needs to be rendered
-     */
-    public RendererExtensionProcessor( Layer layer, org.locationtech.udig.project.internal.Map map, RenderManager rm ) {
-        this.layer = layer;
-        this.rm=rm;
-        this.map=map;
-    }
+  @Override
+  public void process(IExtension extension, IConfigurationElement element) {
 
-    @Override
-    public void process( IExtension extension, IConfigurationElement element ) {
+    try {
+      IRenderMetricsFactory createExecutableExtension =
+          (IRenderMetricsFactory) element.createExecutableExtension("class"); // $NON-NLS-1$
+      InternalRenderMetricsFactory metricsFactory =
+          new InternalRenderMetricsFactory(createExecutableExtension, element);
+
+      List<IGeoResource> data = layer.getGeoResources();
+      for (IGeoResource resource : data) {
+
+        RenderContext context;
 
         try {
-            IRenderMetricsFactory createExecutableExtension = (IRenderMetricsFactory) element.createExecutableExtension("class"); //$NON-NLS-1$
-            InternalRenderMetricsFactory metricsFactory = new InternalRenderMetricsFactory(
-                    createExecutableExtension, element); 
+          if (IMultiLayerRenderer.class.isAssignableFrom(metricsFactory.getRendererType())) {
+            context = new CompositeRenderContextImpl();
+          } else {
+            context = new RenderContextImpl(layer instanceof SelectionLayer);
+          }
+        } catch (Throwable e) {
+          context = new RenderContextImpl(layer instanceof SelectionLayer);
+        }
 
-            
-            List<IGeoResource> data = layer.getGeoResources();
-            for( IGeoResource resource : data ) {
+        context.setMapInternal(map);
+        context.setRenderManagerInternal(rm);
+        context.setLayerInternal(layer);
+        context.setGeoResourceInternal(resource);
 
-                RenderContext context;
-
-                try{
-                    if (IMultiLayerRenderer.class
-                            .isAssignableFrom(metricsFactory.getRendererType())) {
-                        context = new CompositeRenderContextImpl();
-                    } else {
-                        context = new RenderContextImpl(layer instanceof SelectionLayer);
-                    }
-                }catch(Throwable e){
-                    context = new RenderContextImpl(layer instanceof SelectionLayer);
-                }
-                
-                context.setMapInternal(map);
-                context.setRenderManagerInternal(rm);
-                context.setLayerInternal(layer);
-                context.setGeoResourceInternal(resource);
-                                
-                InternalRenderMetrics metrics = metricsFactory.createMetrics(context);
-                metrics.delegate.setId(element.getNamespaceIdentifier()+"."+element.getAttribute("id")); //$NON-NLS-1$ //$NON-NLS-2$)
-                rFactories.add(metrics);
-            }
-        } catch (CoreException e) {
-            throw (RuntimeException)new RuntimeException().initCause(e);
-        } 
+        InternalRenderMetrics metrics = metricsFactory.createMetrics(context);
+        metrics.delegate.setId(
+            element.getNamespaceIdentifier()
+                + "."
+                + element.getAttribute("id")); // $NON-NLS-1$ //$NON-NLS-2$)
+        rFactories.add(metrics);
+      }
+    } catch (CoreException e) {
+      throw (RuntimeException) new RuntimeException().initCause(e);
     }
+  }
 
-    public List<InternalRenderMetrics> getRFactories() {
-        return rFactories;
-    }
+  public List<InternalRenderMetrics> getRFactories() {
+    return rFactories;
+  }
 }

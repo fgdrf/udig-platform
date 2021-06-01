@@ -11,24 +11,11 @@
 package org.locationtech.udig.project.geoselection;
 
 public enum GeoSelectionContext {
+  FEATURE_MODIFYING {},
 
-    
-    FEATURE_MODIFYING{
-        
-    },
-    
-    /**
-     * 
-     */
-    FEATURE_CREATING{
-        
-    },
+  /** */
+  FEATURE_CREATING {},
 
-    /**
-     * 
-     */
-    FEATURES_SELECTION {
-
-    };
-
+  /** */
+  FEATURES_SELECTION {};
 }

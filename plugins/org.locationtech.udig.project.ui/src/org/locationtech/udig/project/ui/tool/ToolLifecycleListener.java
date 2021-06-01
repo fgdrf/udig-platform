@@ -12,12 +12,10 @@ package org.locationtech.udig.project.ui.tool;
 
 /**
  * Tool lifecycle listener.
- * 
- * @author Vitalus
  *
+ * @author Vitalus
  */
 public interface ToolLifecycleListener {
 
-	
-	public void changed(ToolLifecycleEvent event);
+  public void changed(ToolLifecycleEvent event);
 }

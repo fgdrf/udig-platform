@@ -12,7 +12,6 @@ package org.locationtech.udig.project.ui.internal.tool.display;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.concurrent.atomic.AtomicBoolean;
-
 import org.geotools.data.FeatureStore;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.GeometryCollection;
@@ -34,104 +33,108 @@ import org.opengis.feature.simple.SimpleFeatureType;
 /**
  * Returns true if the value is a subclass of the layer's schema's default geometry. If the layer
  * does not have a schema false is returned.
- * <p>
- * The value must be a Geometry class fully qualified (org.locationtech.jts.geom.Geometry) unless
+ *
+ * <p>The value must be a Geometry class fully qualified (org.locationtech.jts.geom.Geometry) unless
  * it is one of the following abbreviations (case is unimportant):
+ *
  * <ul>
- * <li>Geometry = org.locationtech.jts.geom.Geometry</li>
- * <li>Polygon = org.locationtech.jts.geom.Polygon</li>
- * <li>Point = org.locationtech.jts.geom.Point</li>
- * <li>MultiPolygon = org.locationtech.jts.geom.MultiPolygon</li>
- * <li>MultiPoint = org.locationtech.jts.geom.MultiPoint</li>
- * <li>MultiLineString, MultiLine = org.locationtech.jts.geom.MultiLineString</li>
- * <li>LinearRing = org.locationtech.jts.geom.LinearRing</li>
- * <li>Line, LineString = org.locationtech.jts.geom.LineString</li>
- * <li>GeometryCollection = org.locationtech.jts.geom.GeometryCollection</li>
+ *   <li>Geometry = org.locationtech.jts.geom.Geometry
+ *   <li>Polygon = org.locationtech.jts.geom.Polygon
+ *   <li>Point = org.locationtech.jts.geom.Point
+ *   <li>MultiPolygon = org.locationtech.jts.geom.MultiPolygon
+ *   <li>MultiPoint = org.locationtech.jts.geom.MultiPoint
+ *   <li>MultiLineString, MultiLine = org.locationtech.jts.geom.MultiLineString
+ *   <li>LinearRing = org.locationtech.jts.geom.LinearRing
+ *   <li>Line, LineString = org.locationtech.jts.geom.LineString
+ *   <li>GeometryCollection = org.locationtech.jts.geom.GeometryCollection
  * </ul>
- * </p>
- * 
- * Note: If the object passed into isTrue is not the editLayer, and the editLayer
- * is locked, the editLayer will be used in place of the passed in layer.
- * 
- * TODO change this class name to EditGeometryProperty or something similar
- * 
+ *
+ * Note: If the object passed into isTrue is not the editLayer, and the editLayer is locked, the
+ * editLayer will be used in place of the passed in layer.
+ *
+ * <p>TODO change this class name to EditGeometryProperty or something similar
+ *
  * @author jones
  * @since 1.1.0
  */
-public class GeometryProperty extends AbstractPropertyValue<ILayer> implements PropertyValue<ILayer> {
+public class GeometryProperty extends AbstractPropertyValue<ILayer>
+    implements PropertyValue<ILayer> {
 
-	/*
-	 * if working with Layer based on e.g. Temporary datastores the id's of the
-	 * layers can't be resolved -> blocking operation {@link URL#equals(Object)}
-	 * javadoc : 'Since hosts comparison requires name resolution, this
-	 * operation is a blocking operation.' 
-	 */
-    Set<String> ids=new CopyOnWriteArraySet<String>();
-    private volatile AtomicBoolean isEvaluating=new AtomicBoolean(false);
+  /*
+   * if working with Layer based on e.g. Temporary datastores the id's of the
+   * layers can't be resolved -> blocking operation {@link URL#equals(Object)}
+   * javadoc : 'Since hosts comparison requires name resolution, this
+   * operation is a blocking operation.'
+   */
+  Set<String> ids = new CopyOnWriteArraySet<String>();
+  private volatile AtomicBoolean isEvaluating = new AtomicBoolean(false);
 
-    @SuppressWarnings("unchecked")
-    public synchronized boolean isTrue( ILayer object, String value ) {
-        isEvaluating.set(true);
-        
-        if (object.getMap() != null && object.getMap().getEditManager().isEditLayerLocked()) {
-            object = object.getMap().getEditManager().getEditLayer();
-        }
-        
-        try{
-            if( ids.add( object.getID().toString() ) ){
-                IGeoResource resource = object.findGeoResource(FeatureStore.class);
-                if( resource!=null )
-                    CatalogPlugin.getDefault().getLocalCatalog().addCatalogListener(new ObjectPropertyCatalogListener(object, resource, isEvaluating, this));
-            }
-        SimpleFeatureType schema = object.getSchema();
-        if (schema == null || schema.getGeometryDescriptor() == null)
-            return false;
+  @SuppressWarnings("unchecked")
+  public synchronized boolean isTrue(ILayer object, String value) {
+    isEvaluating.set(true);
 
-        try {
-
-            Class< ? extends Object> declared = parseValue(value);
-            Class< ? extends Object> type = schema.getGeometryDescriptor().getType().getBinding();
-            return type.isAssignableFrom(declared);
-        } catch (ClassNotFoundException e) {
-            return false;
-        }
-        }finally{
-            isEvaluating.set(false);
-        }
+    if (object.getMap() != null && object.getMap().getEditManager().isEditLayerLocked()) {
+      object = object.getMap().getEditManager().getEditLayer();
     }
 
-    private Class< ? extends Object> parseValue( String value ) throws ClassNotFoundException {
-        Class< ? extends Object> result = null;
+    try {
+      if (ids.add(object.getID().toString())) {
+        IGeoResource resource = object.findGeoResource(FeatureStore.class);
+        if (resource != null)
+          CatalogPlugin.getDefault()
+              .getLocalCatalog()
+              .addCatalogListener(
+                  new ObjectPropertyCatalogListener(object, resource, isEvaluating, this));
+      }
+      SimpleFeatureType schema = object.getSchema();
+      if (schema == null || schema.getGeometryDescriptor() == null) return false;
 
-        if (value.equalsIgnoreCase("geometry")) //$NON-NLS-1$
-            result = Geometry.class;
-        else if (value.equalsIgnoreCase("polygon")) //$NON-NLS-1$
-            result = Polygon.class;
-        else if (value.equalsIgnoreCase("line") || value.equalsIgnoreCase("linestring")) //$NON-NLS-1$ //$NON-NLS-2$
-            result = LineString.class;
-        else if (value.equalsIgnoreCase("point")) //$NON-NLS-1$
-            result = Point.class;
-        else if (value.equalsIgnoreCase("multipoint")) //$NON-NLS-1$
-            result = MultiPoint.class;
-        else if (value.equalsIgnoreCase("multipolygon")) //$NON-NLS-1$
-            result = MultiPolygon.class;
-        else if (value.equalsIgnoreCase("linearring")) //$NON-NLS-1$
-            result = LinearRing.class;
-        else if (value.equalsIgnoreCase("multilinestring") || value.equalsIgnoreCase("multiline")) //$NON-NLS-1$ //$NON-NLS-2$
-            result = MultiLineString.class;
-        else if (value.equalsIgnoreCase("geometrycollection")) //$NON-NLS-1$
-            result = GeometryCollection.class;
+      try {
 
-        if (result == null)
-            result = Class.forName(value);
-        return result;
+        Class<? extends Object> declared = parseValue(value);
+        Class<? extends Object> type = schema.getGeometryDescriptor().getType().getBinding();
+        return type.isAssignableFrom(declared);
+      } catch (ClassNotFoundException e) {
+        return false;
+      }
+    } finally {
+      isEvaluating.set(false);
     }
+  }
 
-    public boolean canCacheResult() {
-        return true;
-    }
+  private Class<? extends Object> parseValue(String value) throws ClassNotFoundException {
+    Class<? extends Object> result = null;
 
-    public boolean isBlocking() {
-        return true;
-    }
+    if (value.equalsIgnoreCase("geometry")) // $NON-NLS-1$
+    result = Geometry.class;
+    else if (value.equalsIgnoreCase("polygon")) // $NON-NLS-1$
+    result = Polygon.class;
+    else if (value.equalsIgnoreCase("line")
+        || value.equalsIgnoreCase("linestring")) // $NON-NLS-1$ //$NON-NLS-2$
+    result = LineString.class;
+    else if (value.equalsIgnoreCase("point")) // $NON-NLS-1$
+    result = Point.class;
+    else if (value.equalsIgnoreCase("multipoint")) // $NON-NLS-1$
+    result = MultiPoint.class;
+    else if (value.equalsIgnoreCase("multipolygon")) // $NON-NLS-1$
+    result = MultiPolygon.class;
+    else if (value.equalsIgnoreCase("linearring")) // $NON-NLS-1$
+    result = LinearRing.class;
+    else if (value.equalsIgnoreCase("multilinestring")
+        || value.equalsIgnoreCase("multiline")) // $NON-NLS-1$ //$NON-NLS-2$
+    result = MultiLineString.class;
+    else if (value.equalsIgnoreCase("geometrycollection")) // $NON-NLS-1$
+    result = GeometryCollection.class;
+
+    if (result == null) result = Class.forName(value);
+    return result;
+  }
+
+  public boolean canCacheResult() {
+    return true;
+  }
+
+  public boolean isBlocking() {
+    return true;
+  }
 }

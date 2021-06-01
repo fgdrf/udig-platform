@@ -15,7 +15,7 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-
+import org.eclipse.core.runtime.IProgressMonitor;
 import org.locationtech.udig.catalog.CatalogPlugin;
 import org.locationtech.udig.catalog.ICatalog;
 import org.locationtech.udig.catalog.ID;
@@ -24,56 +24,51 @@ import org.locationtech.udig.catalog.IResolve;
 import org.locationtech.udig.catalog.internal.wms.WMSGeoResourceImpl;
 import org.locationtech.udig.catalog.util.IFriend;
 
-import org.eclipse.core.runtime.IProgressMonitor;
-
 public class GeoServerTileSetFriend extends IFriend {
 
-    public GeoServerTileSetFriend() {
+  public GeoServerTileSetFriend() {}
+
+  @Override
+  public List<IResolve> friendly(IResolve handle, IProgressMonitor monitor) {
+    if (!(handle instanceof IGeoResource)) {
+      return Collections.emptyList();
     }
 
-    @Override
-    public List<IResolve> friendly( IResolve handle, IProgressMonitor monitor ) {
-        if( !(handle instanceof IGeoResource) ) {
-            return Collections.emptyList();
-        }
-        
-        WMSGeoResourceImpl layer = (WMSGeoResourceImpl) handle;
-        URL url = layer.getIdentifier();
-        
-        String uri = url.toString();
-        String file = url.getFile();
-        String host = url.getHost();
-        int port = url.getPort();
-        String ref = url.getRef();
-        String protocol = url.getProtocol();
-        
-        if( !uri.contains("geoserver")) { //$NON-NLS-1$
-            return Collections.emptyList();
-        }
-        String associate;
-        associate = file.replace("wms", "geowebcache/gwc/service"); //$NON-NLS-1$ //$NON-NLS-2$
-        int split = associate.indexOf('?');
-        if( split != -1 ) associate = associate.substring(0,split+1);
-        associate += "Request=GetCapabilities&VERSION=1.1.0"; //$NON-NLS-1$
-        associate += "#"; //$NON-NLS-1$
-        associate += ref;
-        
-        URL target;
-        try {
-            target = new URL( protocol, host, port, associate);
-        } catch (MalformedURLException e) {
-            return Collections.emptyList();         
-        }       
-        ICatalog local = CatalogPlugin.getDefault().getLocalCatalog();
-        
-        // look up frendly wfs entry from local catalog (if present)
-        IGeoResource friend = local.getById( IGeoResource.class, new ID(target), monitor );
-        if( friend == null ) {
-            return Collections.emptyList();
-        }
-        else {
-            return new ArrayList<IResolve>( Collections.singletonList( friend ) );
-        }
-    }
+    WMSGeoResourceImpl layer = (WMSGeoResourceImpl) handle;
+    URL url = layer.getIdentifier();
 
+    String uri = url.toString();
+    String file = url.getFile();
+    String host = url.getHost();
+    int port = url.getPort();
+    String ref = url.getRef();
+    String protocol = url.getProtocol();
+
+    if (!uri.contains("geoserver")) { // $NON-NLS-1$
+      return Collections.emptyList();
+    }
+    String associate;
+    associate = file.replace("wms", "geowebcache/gwc/service"); // $NON-NLS-1$ //$NON-NLS-2$
+    int split = associate.indexOf('?');
+    if (split != -1) associate = associate.substring(0, split + 1);
+    associate += "Request=GetCapabilities&VERSION=1.1.0"; // $NON-NLS-1$
+    associate += "#"; // $NON-NLS-1$
+    associate += ref;
+
+    URL target;
+    try {
+      target = new URL(protocol, host, port, associate);
+    } catch (MalformedURLException e) {
+      return Collections.emptyList();
+    }
+    ICatalog local = CatalogPlugin.getDefault().getLocalCatalog();
+
+    // look up frendly wfs entry from local catalog (if present)
+    IGeoResource friend = local.getById(IGeoResource.class, new ID(target), monitor);
+    if (friend == null) {
+      return Collections.emptyList();
+    } else {
+      return new ArrayList<IResolve>(Collections.singletonList(friend));
+    }
+  }
 }

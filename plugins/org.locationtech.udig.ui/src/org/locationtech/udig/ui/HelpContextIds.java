@@ -15,16 +15,13 @@ import org.eclipse.ui.PlatformUI;
 
 /**
  * Help context ids for the uDig application..
- * <p>
- * This interface contains constants only; it is not intended to be implemented
- * or extended.
- * </p>
- * 
+ *
+ * <p>This interface contains constants only; it is not intended to be implemented or extended.
  */
 public interface HelpContextIds {
-	public static final String PREFIX = PlatformUI.PLUGIN_ID + "."; //$NON-NLS-1$
-	
-    // Wizard pages
-	public static final String DATASOURCE_WIZARD_SELECTION_WIZARD_PAGE = PREFIX + "import_wizard_selection_wizard_page_context"; //$NON-NLS-1$
+  public static final String PREFIX = PlatformUI.PLUGIN_ID + "."; // $NON-NLS-1$
+
+  // Wizard pages
+  public static final String DATASOURCE_WIZARD_SELECTION_WIZARD_PAGE =
+      PREFIX + "import_wizard_selection_wizard_page_context"; // $NON-NLS-1$
 }
-	

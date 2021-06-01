@@ -10,126 +10,125 @@
 package org.locationtech.udig.mapgraphic.grid;
 
 import java.awt.Color;
-
 import org.locationtech.udig.ui.graphics.ViewportGraphics;
 
 /**
  * Style for the {@link GridMapGraphic}.
- * 
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class GridStyle {
 
-    public enum Type {
-        SCREEN, WORLD
-    }
+  public enum Type {
+    SCREEN,
+    WORLD
+  }
 
-    public static final String ID = "org.locationtech.udig.tool.edit.mapgraphic.grid.style"; //$NON-NLS-1$
-    public static final GridStyle DEFAULT_STYLE = new GridStyle(Type.SCREEN, 25, 25, new Color(0,
-            0, 255, 100), ViewportGraphics.LINE_DOT, 1);
+  public static final String ID =
+      "org.locationtech.udig.tool.edit.mapgraphic.grid.style"; //$NON-NLS-1$
+  public static final GridStyle DEFAULT_STYLE =
+      new GridStyle(Type.SCREEN, 25, 25, new Color(0, 0, 255, 100), ViewportGraphics.LINE_DOT, 1);
 
-    private double[] gridSize;
-    private Type type;
-    private Color color;
-    private boolean centerGrid;
-    private boolean showLabels;
-    
-    /**
-     * One of
-     * <ul>
-     * <li>{@link ViewportGraphics#LINE_DASH},</li>
-     * <li>{@link ViewportGraphics#LINE_DASHDOT}, </li>
-     * <li>{@link ViewportGraphics#LINE_DASHDOTDOT}, </li>
-     * <li>{@link ViewportGraphics#LINE_DOT}, </li>
-     * <li>{@link ViewportGraphics#LINE_SOLID} </li>
-     */
-    private int lineStyle;
-    /**
-     * Width of the grid line in pixels
-     */
-    private int lineWidth;
+  private double[] gridSize;
+  private Type type;
+  private Color color;
+  private boolean centerGrid;
+  private boolean showLabels;
 
-    public GridStyle( Type type, double dx, double dy, Color color, int lineStyle, int lineWidth ) {
-        gridSize = new double[]{dx, dy};
-        this.type = type;
-        this.color = color;
-        this.lineStyle = lineStyle;
-        this.lineWidth = lineWidth;
-        this.centerGrid = false;
-        this.showLabels = false;
-    }
+  /**
+   * One of
+   *
+   * <ul>
+   *   <li>{@link ViewportGraphics#LINE_DASH},
+   *   <li>{@link ViewportGraphics#LINE_DASHDOT},
+   *   <li>{@link ViewportGraphics#LINE_DASHDOTDOT},
+   *   <li>{@link ViewportGraphics#LINE_DOT},
+   *   <li>{@link ViewportGraphics#LINE_SOLID}
+   */
+  private int lineStyle;
+  /** Width of the grid line in pixels */
+  private int lineWidth;
 
-    public GridStyle( GridStyle oldStyle ) {
-        gridSize = oldStyle.getGridSize();
-        type = oldStyle.getType();
-        color = oldStyle.getColor();
-        lineStyle = oldStyle.getLineStyle();
-        lineWidth = oldStyle.getLineWidth();
-        centerGrid = oldStyle.isCenterGrid();
-        showLabels = oldStyle.isShowLabels();
-    }
+  public GridStyle(Type type, double dx, double dy, Color color, int lineStyle, int lineWidth) {
+    gridSize = new double[] {dx, dy};
+    this.type = type;
+    this.color = color;
+    this.lineStyle = lineStyle;
+    this.lineWidth = lineWidth;
+    this.centerGrid = false;
+    this.showLabels = false;
+  }
 
-    /**
-     * Returns a copy of the grid size array - use setGridSize to modify
-     *
-     * @return copy of grid size array
-     */
-    public double[] getGridSize() {
-        return new double[]{ gridSize[0], gridSize[1] };
-    }
+  public GridStyle(GridStyle oldStyle) {
+    gridSize = oldStyle.getGridSize();
+    type = oldStyle.getType();
+    color = oldStyle.getColor();
+    lineStyle = oldStyle.getLineStyle();
+    lineWidth = oldStyle.getLineWidth();
+    centerGrid = oldStyle.isCenterGrid();
+    showLabels = oldStyle.isShowLabels();
+  }
 
-    public Type getType() {
-        return type;
-    }
+  /**
+   * Returns a copy of the grid size array - use setGridSize to modify
+   *
+   * @return copy of grid size array
+   */
+  public double[] getGridSize() {
+    return new double[] {gridSize[0], gridSize[1]};
+  }
 
-    public void setType( Type type ) {
-        this.type = type;
-    }
+  public Type getType() {
+    return type;
+  }
 
-    public void setGridSize( double dx, double dy ) {
-        this.gridSize[0] = dx;
-        this.gridSize[1] = dy;
-    }
+  public void setType(Type type) {
+    this.type = type;
+  }
 
-    public Color getColor() {
-        return color;
-    }
+  public void setGridSize(double dx, double dy) {
+    this.gridSize[0] = dx;
+    this.gridSize[1] = dy;
+  }
 
-    public void setColor( Color color ) {
-        this.color = color;
-    }
+  public Color getColor() {
+    return color;
+  }
 
-    public int getLineStyle() {
-        return lineStyle;
-    }
+  public void setColor(Color color) {
+    this.color = color;
+  }
 
-    public void setLineStyle( int lineStyle ) {
-        this.lineStyle = lineStyle;
-    }
+  public int getLineStyle() {
+    return lineStyle;
+  }
 
-    public int getLineWidth() {
-        return lineWidth;
-    }
+  public void setLineStyle(int lineStyle) {
+    this.lineStyle = lineStyle;
+  }
 
-    public void setLineWidth( int lineWidth ) {
-        this.lineWidth = lineWidth;
-    }
+  public int getLineWidth() {
+    return lineWidth;
+  }
 
-	public boolean isCenterGrid() {
-		return centerGrid;
-	}
+  public void setLineWidth(int lineWidth) {
+    this.lineWidth = lineWidth;
+  }
 
-	public void setCenterGrid(boolean centerGrid) {
-		this.centerGrid = centerGrid;
-	}
+  public boolean isCenterGrid() {
+    return centerGrid;
+  }
 
-	public boolean isShowLabels() {
-		return showLabels;
-	}
+  public void setCenterGrid(boolean centerGrid) {
+    this.centerGrid = centerGrid;
+  }
 
-	public void setShowLabels(boolean showLabels) {
-		this.showLabels = showLabels;
-	}
+  public boolean isShowLabels() {
+    return showLabels;
+  }
 
+  public void setShowLabels(boolean showLabels) {
+    this.showLabels = showLabels;
+  }
 }

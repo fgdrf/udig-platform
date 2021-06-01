@@ -26,100 +26,99 @@ import org.locationtech.udig.project.internal.provider.LoadingPlaceHolder;
 
 /**
  * Connects Layers with the usual workbench decorators.
- * <p>
- * Similar to the usual eclipse boilerplate code:<pre><code>
+ *
+ * <p>Similar to the usual eclipse boilerplate code:
+ *
+ * <pre><code>
  * new DecoratingLabelProvider(
  *     ProjectExplorer.getProjectExplorer().getAdapterFactory(),
  *     PlatformUI.getWorkbench().getDecoratorManager()
  * )
  * </code></pre>
- * 
+ *
  * @author jones
  * @since 0.6.0
  */
-public class AdapterFactoryLabelProviderDecorator extends DecoratingLabelProvider  {
+public class AdapterFactoryLabelProviderDecorator extends DecoratingLabelProvider {
 
-    StructuredViewer viewer;
+  StructuredViewer viewer;
 
-    public AdapterFactoryLabelProviderDecorator( AdapterFactory factory, StructuredViewer viewer ) {
-        super(new LabelProvider(factory), getWorkbenchDecorators() );
-        this.viewer=viewer;
+  public AdapterFactoryLabelProviderDecorator(AdapterFactory factory, StructuredViewer viewer) {
+    super(new LabelProvider(factory), getWorkbenchDecorators());
+    this.viewer = viewer;
+  }
+
+  /** Check to see that our lightweight decorators make it into the mix */
+  static final ILabelDecorator getWorkbenchDecorators() {
+    IDecoratorManager manager = PlatformUI.getWorkbench().getDecoratorManager();
+    ILabelDecorator decorator = manager.getLabelDecorator();
+    return decorator;
+  }
+
+  /** @see org.eclipse.jface.viewers.DecoratingLabelProvider#getText(java.lang.Object) */
+  public String getText(Object element) {
+    if (element instanceof LoadingPlaceHolder) {
+      return ((LoadingPlaceHolder) element).getText();
+    }
+    if (!viewer.getControl().isDisposed()) return super.getText(element);
+    return null;
+  }
+
+  @Override
+  public Image getImage(Object element) {
+    if (element instanceof LoadingPlaceHolder) {
+      return ((LoadingPlaceHolder) element).getImage();
+    }
+    if (!viewer.getControl().isDisposed()) return super.getImage(element);
+    return null;
+  }
+
+  @Override
+  public void dispose() {
+    getLabelProvider().dispose();
+    super.dispose();
+  }
+
+  private static class LabelProvider extends AdapterFactoryLabelProvider implements IColorProvider {
+
+    public LabelProvider(AdapterFactory adapterFactory) {
+      super(adapterFactory);
     }
 
-    /** Check to see that our lightweight decorators make it into the mix */
-    static final ILabelDecorator getWorkbenchDecorators(){
-        IDecoratorManager manager = PlatformUI.getWorkbench().getDecoratorManager();
-        ILabelDecorator decorator = manager.getLabelDecorator();
-        return decorator;
+    public Color getForeground(Object object) {
+      // Get the adapter from the factory.
+      //
+      IColorProvider colorProvider =
+          (IColorProvider) adapterFactory.adapt(object, IColorProvider.class);
+      if (colorProvider != null) {
+        return colorProvider.getForeground(object);
+      }
+
+      IItemLabelProvider itemLabelProvider =
+          (IItemLabelProvider) adapterFactory.adapt(object, IItemLabelProvider.class);
+      if (itemLabelProvider instanceof IColorProvider) {
+        colorProvider = (IColorProvider) itemLabelProvider;
+        return colorProvider.getForeground(object);
+      }
+      return null;
     }
 
-    /**
-     * @see org.eclipse.jface.viewers.DecoratingLabelProvider#getText(java.lang.Object)
-     */
-    public String getText( Object element ) {
-        if( element instanceof LoadingPlaceHolder ){
-            return ((LoadingPlaceHolder)element).getText();
-        }
-        if( !viewer.getControl().isDisposed() )
-            return super.getText(element);
-        return null;
+    public Color getBackground(Object object) {
+      // Get the adapter from the factory.
+      //
+      IColorProvider colorProvider =
+          (IColorProvider) adapterFactory.adapt(object, IColorProvider.class);
+      if (colorProvider != null) {
+        return colorProvider.getBackground(object);
+      }
+
+      IItemLabelProvider itemLabelProvider =
+          (IItemLabelProvider) adapterFactory.adapt(object, IItemLabelProvider.class);
+      if (itemLabelProvider instanceof IColorProvider) {
+        colorProvider = (IColorProvider) itemLabelProvider;
+        return colorProvider.getBackground(object);
+      }
+      return null;
     }
-    @Override
-    public Image getImage( Object element ) {
-        if( element instanceof LoadingPlaceHolder ){
-            return ((LoadingPlaceHolder)element).getImage();
-        }
-        if( !viewer.getControl().isDisposed() )
-            return super.getImage(element);
-        return null;
-    }
-    
-    @Override
-    public void dispose() {
-        getLabelProvider().dispose();
-        super.dispose();
-    }
-
-    private static class LabelProvider extends AdapterFactoryLabelProvider implements IColorProvider{
-
-        public LabelProvider(AdapterFactory adapterFactory) {
-            super(adapterFactory);
-        }
-
-        public Color getForeground(Object object) {
-             // Get the adapter from the factory.
-            //
-            IColorProvider colorProvider = (IColorProvider)adapterFactory.adapt(object, IColorProvider.class);
-            if( colorProvider!=null ){
-                return colorProvider.getForeground(object);
-            }
-
-            IItemLabelProvider itemLabelProvider = (IItemLabelProvider)adapterFactory.adapt(object, IItemLabelProvider.class);
-            if( itemLabelProvider instanceof IColorProvider ){
-                colorProvider=(IColorProvider) itemLabelProvider;
-                return colorProvider.getForeground(object);
-            }
-            return null;
-        }
-
-        public Color getBackground(Object object) {
-             // Get the adapter from the factory.
-            //
-            IColorProvider colorProvider = (IColorProvider)adapterFactory.adapt(object, IColorProvider.class);
-            if( colorProvider!=null ){
-                return colorProvider.getBackground(object);
-            }
-
-            IItemLabelProvider itemLabelProvider = (IItemLabelProvider)adapterFactory.adapt(object, IItemLabelProvider.class);
-            if( itemLabelProvider instanceof IColorProvider ){
-                colorProvider=(IColorProvider) itemLabelProvider;
-                return colorProvider.getBackground(object);
-            }
-            return null;
-        }
-        
-        
-        
-    }
-    
+  }
 }

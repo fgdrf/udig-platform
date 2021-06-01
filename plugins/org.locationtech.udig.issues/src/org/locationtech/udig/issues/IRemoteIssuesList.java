@@ -11,21 +11,19 @@ package org.locationtech.udig.issues;
 
 import java.io.IOException;
 
-
 /**
- * Indicates a subtype of issues list that is backed onto a (probably) remote source that does not notify when it is changed and therefore must
- * be manually refreshed().
- * 
+ * Indicates a subtype of issues list that is backed onto a (probably) remote source that does not
+ * notify when it is changed and therefore must be manually refreshed().
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public interface IRemoteIssuesList extends IIssuesList {
-    /**
-     * Queries the data source to ensure that the list accurately reflects the state of the backend store
-     */
-    void refresh() throws IOException;
-    /**
-     * Writes the state of the {@link IIssue} out to the store.
-     */
-    void save(IIssue issue) throws IOException;
+  /**
+   * Queries the data source to ensure that the list accurately reflects the state of the backend
+   * store
+   */
+  void refresh() throws IOException;
+  /** Writes the state of the {@link IIssue} out to the store. */
+  void save(IIssue issue) throws IOException;
 }

@@ -16,194 +16,174 @@
 package org.locationtech.udig.feature.panel;
 
 import java.text.MessageFormat;
-
-import org.locationtech.udig.project.ui.feature.FeaturePanelEntry;
-
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.ui.views.properties.tabbed.ITabItem;
+import org.locationtech.udig.project.ui.feature.FeaturePanelEntry;
 
-/**
- * Represents a feature panel as a tab descriptor.
- */
+/** Represents a feature panel as a tab descriptor. */
 public class FeaturePanelTabDescriptor implements ITabItem {
-    /**
-     * If afterTab is not specified in the descriptor, we default to be the top
-     * tab.
-     */
-    public static final String TOP = "top";
-    
-	private final static String TAB_ERROR = "Tab in {0} must provide an id, label and category.";
+  /** If afterTab is not specified in the descriptor, we default to be the top tab. */
+  public static final String TOP = "top";
 
-	private String id;
+  private static final String TAB_ERROR = "Tab in {0} must provide an id, label and category.";
 
-	private String label;
+  private String id;
 
-	private Image image;
+  private String label;
 
-	private boolean selected;
+  private Image image;
 
-	private boolean indented;
+  private boolean selected;
 
-	private String category;
+  private boolean indented;
 
-	private String afterTab;
+  private String category;
 
-	FeaturePanelEntry entry;
-	
-	/**
-	 * Constructor for TabDescriptor.
-	 * 
-	 * @param configurationElement
-	 *            the configuration element for the tab descriptor.
-	 */
-	public FeaturePanelTabDescriptor(FeaturePanelEntry entry) {
-		if (entry == null) {
-		    throw new NullPointerException("Feature Panel Entry required");
-		}
-		id = entry.getId(); 
-		label = entry.getName();
-		image = entry.getImage();			
-		indented = entry.isIndented();
-		category = entry.getCategory();
-		afterTab = entry.getAfterPanel();
-		if (id == null || label == null || category == null) {
-			// the tab id, label and category are mandatory - log error
-		    String message = MessageFormat.format(TAB_ERROR,
-	                new Object[] { entry.getId() });
-		    entry.log( message, null );
-		}
-		this.entry = entry;
-		selected = false;
-	}
+  private String afterTab;
 
-	public FeaturePanelEntry getEntry() {
-        return entry;
+  FeaturePanelEntry entry;
+
+  /**
+   * Constructor for TabDescriptor.
+   *
+   * @param configurationElement the configuration element for the tab descriptor.
+   */
+  public FeaturePanelTabDescriptor(FeaturePanelEntry entry) {
+    if (entry == null) {
+      throw new NullPointerException("Feature Panel Entry required");
     }
-	/**
-	 * Get the unique identifier for the tab.
-	 * 
-	 * @return the unique identifier for the tab.
-	 */
-	public String getId() {
-		return id;
-	}
+    id = entry.getId();
+    label = entry.getName();
+    image = entry.getImage();
+    indented = entry.isIndented();
+    category = entry.getCategory();
+    afterTab = entry.getAfterPanel();
+    if (id == null || label == null || category == null) {
+      // the tab id, label and category are mandatory - log error
+      String message = MessageFormat.format(TAB_ERROR, new Object[] {entry.getId()});
+      entry.log(message, null);
+    }
+    this.entry = entry;
+    selected = false;
+  }
 
-	/**
-	 * Get the text label for the tab.
-	 * 
-	 * @return the text label for the tab.
-	 */
-	public String getLabel() {
-		return label;
-	}
+  public FeaturePanelEntry getEntry() {
+    return entry;
+  }
+  /**
+   * Get the unique identifier for the tab.
+   *
+   * @return the unique identifier for the tab.
+   */
+  public String getId() {
+    return id;
+  }
 
-	/**
-	 * Get the identifier of the tab after which this tab should be displayed.
-	 * When two or more tabs belong to the same category, they are sorted by the
-	 * after tab values.
-	 * 
-	 * @return the identifier of the tab.
-	 */
-	public String getAfterTab() {
-		if (afterTab == null) {
-			return TOP;
-		}
-		return afterTab;
-	}
+  /**
+   * Get the text label for the tab.
+   *
+   * @return the text label for the tab.
+   */
+  public String getLabel() {
+    return label;
+  }
 
-	/**
-	 * Get the category this tab belongs to.
-	 * 
-	 * @return Get the category this tab belongs to.
-	 */
-	public String getCategory() {
-		return category;
-	}
+  /**
+   * Get the identifier of the tab after which this tab should be displayed. When two or more tabs
+   * belong to the same category, they are sorted by the after tab values.
+   *
+   * @return the identifier of the tab.
+   */
+  public String getAfterTab() {
+    if (afterTab == null) {
+      return TOP;
+    }
+    return afterTab;
+  }
 
-	/**
-	 * @see java.lang.Object#toString()
-	 */
-	public String toString() {
-		return getId();
-	}
+  /**
+   * Get the category this tab belongs to.
+   *
+   * @return Get the category this tab belongs to.
+   */
+  public String getCategory() {
+    return category;
+  }
 
-	/**
-	 * Set the image for the tab.
-	 * 
-	 * @param image
-	 *            the image for the tab.
-	 */
-	protected void setImage(Image image) {
-		this.image = image;
-	}
+  /** @see java.lang.Object#toString() */
+  public String toString() {
+    return getId();
+  }
 
-	/**
-	 * Set the indicator to determine if the tab should be displayed as
-	 * indented.
-	 * 
-	 * @param indented
-	 *            <code>true</code> if the tab should be displayed as
-	 *            indented.
-	 */
-	protected void setIndented(boolean indented) {
-		this.indented = indented;
-	}
+  /**
+   * Set the image for the tab.
+   *
+   * @param image the image for the tab.
+   */
+  protected void setImage(Image image) {
+    this.image = image;
+  }
 
-	/**
-	 * Set the indicator to determine if the tab should be the selected tab in
-	 * the list.
-	 * 
-	 * @param selected
-	 *            <code>true</code> if the tab should be the selected tab in
-	 *            the list.
-	 */
-	protected void setSelected(boolean selected) {
-		this.selected = selected;
-	}
+  /**
+   * Set the indicator to determine if the tab should be displayed as indented.
+   *
+   * @param indented <code>true</code> if the tab should be displayed as indented.
+   */
+  protected void setIndented(boolean indented) {
+    this.indented = indented;
+  }
 
-	/**
-	 * Set the text label for the tab.
-	 * 
-	 * @param label
-	 *            the text label for the tab.
-	 */
-	protected void setLabel(String label) {
-		this.label = label;
-	}
+  /**
+   * Set the indicator to determine if the tab should be the selected tab in the list.
+   *
+   * @param selected <code>true</code> if the tab should be the selected tab in the list.
+   */
+  protected void setSelected(boolean selected) {
+    this.selected = selected;
+  }
 
-	/**
-	 * Get the image for the tab.
-	 * 
-	 * @return the image for the tab.
-	 */
-	public Image getImage() {
-		return image;
-	}
+  /**
+   * Set the text label for the tab.
+   *
+   * @param label the text label for the tab.
+   */
+  protected void setLabel(String label) {
+    this.label = label;
+  }
 
-	/**
-	 * Determine if the tab is selected.
-	 * 
-	 * @return <code>true</code> if the tab is selected.
-	 */
-	public boolean isSelected() {
-		return selected;
-	}
+  /**
+   * Get the image for the tab.
+   *
+   * @return the image for the tab.
+   */
+  public Image getImage() {
+    return image;
+  }
 
-	/**
-	 * Determine if the tab should be displayed as indented.
-	 * 
-	 * @return <code>true</code> if the tab should be displayed as indented.
-	 */
-	public boolean isIndented() {
-		return indented;
-	}
+  /**
+   * Determine if the tab is selected.
+   *
+   * @return <code>true</code> if the tab is selected.
+   */
+  public boolean isSelected() {
+    return selected;
+  }
 
-	/**
-	 * Get the text label for the tab.
-	 * 
-	 * @return the text label for the tab.
-	 */
-	public String getText() {
-		return label;
-	}
+  /**
+   * Determine if the tab should be displayed as indented.
+   *
+   * @return <code>true</code> if the tab should be displayed as indented.
+   */
+  public boolean isIndented() {
+    return indented;
+  }
+
+  /**
+   * Get the text label for the tab.
+   *
+   * @return the text label for the tab.
+   */
+  public String getText() {
+    return label;
+  }
 }

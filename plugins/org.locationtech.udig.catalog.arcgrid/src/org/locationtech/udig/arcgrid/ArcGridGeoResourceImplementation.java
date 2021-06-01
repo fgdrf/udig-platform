@@ -11,35 +11,31 @@
 package org.locationtech.udig.arcgrid;
 
 import java.io.IOException;
-
+import org.eclipse.core.runtime.IProgressMonitor;
+import org.eclipse.core.runtime.NullProgressMonitor;
 import org.locationtech.udig.arcgrid.internal.Messages;
 import org.locationtech.udig.catalog.rasterings.AbstractRasterGeoResource;
 import org.locationtech.udig.catalog.rasterings.AbstractRasterGeoResourceInfo;
 import org.locationtech.udig.catalog.rasterings.AbstractRasterService;
 
-import org.eclipse.core.runtime.IProgressMonitor;
-import org.eclipse.core.runtime.NullProgressMonitor;
-
-
 public class ArcGridGeoResourceImplementation extends AbstractRasterGeoResource {
-	public ArcGridGeoResourceImplementation(AbstractRasterService service, String name) {
-		super(service, name);
-	}
+  public ArcGridGeoResourceImplementation(AbstractRasterService service, String name) {
+    super(service, name);
+  }
 
-	protected AbstractRasterGeoResourceInfo createInfo(IProgressMonitor monitor) throws IOException {
-	    if( monitor == null ) monitor = new NullProgressMonitor();
-	    
-		monitor.beginTask(Messages.ArcGridGeoResourceImplementation_Connecting, 2);
-		try {
-		    monitor.worked(1);	
-		    return new AbstractRasterGeoResourceInfo(this, "asc", "grd");  //$NON-NLS-1$//$NON-NLS-2$
-		}
-		finally {
-            monitor.done();
-		}
-	}
-	
-	public ArcGridServiceImplementation getService(){
-	    return (ArcGridServiceImplementation) service;
-	}
+  protected AbstractRasterGeoResourceInfo createInfo(IProgressMonitor monitor) throws IOException {
+    if (monitor == null) monitor = new NullProgressMonitor();
+
+    monitor.beginTask(Messages.ArcGridGeoResourceImplementation_Connecting, 2);
+    try {
+      monitor.worked(1);
+      return new AbstractRasterGeoResourceInfo(this, "asc", "grd"); // $NON-NLS-1$//$NON-NLS-2$
+    } finally {
+      monitor.done();
+    }
+  }
+
+  public ArcGridServiceImplementation getService() {
+    return (ArcGridServiceImplementation) service;
+  }
 }

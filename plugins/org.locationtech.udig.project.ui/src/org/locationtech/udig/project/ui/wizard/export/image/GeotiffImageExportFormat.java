@@ -12,7 +12,6 @@ package org.locationtech.udig.project.ui.wizard.export.image;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
-
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Composite;
 import org.geotools.coverage.grid.GridCoverage2D;
@@ -25,42 +24,40 @@ import org.opengis.coverage.grid.GridCoverage;
 
 /**
  * A strategy for exporting to Geotiff.
- * 
+ *
  * @author jesse
  * @since 1.1.0
  */
 public class GeotiffImageExportFormat extends ImageExportFormat {
 
-    @Override
-    public String getExtension() {
-        return "tif"; //$NON-NLS-1$
-    }
+  @Override
+  public String getExtension() {
+    return "tif"; //$NON-NLS-1$
+  }
 
-    @Override
-    public String getName() {
-        return "Geotiff";
-    }
+  @Override
+  public String getName() {
+    return "Geotiff";
+  }
 
-    @Override
-    public void createControl( Composite parent ) {
-        setControl(new Composite(parent, SWT.NONE));
-    }
-    
-    @Override
-    public void write( IMap map, BufferedImage image, File destination ) throws IOException {
-        GeoTiffWriter writer = new GeoTiffWriter(destination);
-        GridCoverage coverage = convertToGridCoverage(map.getViewportModel(), image);
-        writer.write(coverage, null);
-    }
+  @Override
+  public void createControl(Composite parent) {
+    setControl(new Composite(parent, SWT.NONE));
+  }
 
-    private GridCoverage convertToGridCoverage( IViewportModel viewportModel, BufferedImage image ) {
-        ReferencedEnvelope env = viewportModel.getBounds();
+  @Override
+  public void write(IMap map, BufferedImage image, File destination) throws IOException {
+    GeoTiffWriter writer = new GeoTiffWriter(destination);
+    GridCoverage coverage = convertToGridCoverage(map.getViewportModel(), image);
+    writer.write(coverage, null);
+  }
 
-        GridCoverageFactory factory = new GridCoverageFactory();
+  private GridCoverage convertToGridCoverage(IViewportModel viewportModel, BufferedImage image) {
+    ReferencedEnvelope env = viewportModel.getBounds();
 
-        GridCoverage2D gc = (GridCoverage2D) factory.create("GridCoverage", image, env); //$NON-NLS-1$
-        return gc;
-    }
+    GridCoverageFactory factory = new GridCoverageFactory();
 
-
+    GridCoverage2D gc = (GridCoverage2D) factory.create("GridCoverage", image, env); // $NON-NLS-1$
+    return gc;
+  }
 }

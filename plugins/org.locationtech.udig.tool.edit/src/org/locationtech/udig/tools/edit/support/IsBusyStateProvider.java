@@ -15,19 +15,19 @@ import org.locationtech.udig.tools.edit.EditToolHandler;
 
 /**
  * Returns true if the current state is busy
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class IsBusyStateProvider implements IProvider<Boolean> {
 
-    private EditToolHandler handler;
+  private EditToolHandler handler;
 
-    public IsBusyStateProvider( EditToolHandler handler ) {
-        this.handler=handler;
-    }
+  public IsBusyStateProvider(EditToolHandler handler) {
+    this.handler = handler;
+  }
 
-    public Boolean get(Object... params) {
-        return handler.getCurrentState()==EditState.BUSY;
-    }
-
+  public Boolean get(Object... params) {
+    return handler.getCurrentState() == EditState.BUSY;
+  }
 }

@@ -16,22 +16,21 @@ import org.eclipse.ui.actions.ActionDelegate;
 
 /**
  * Shows the dialog for sending the error log to the development team.
+ *
  * @author chorner
  */
-public class ShowSendLogAction extends ActionDelegate implements
-		IWorkbenchWindowActionDelegate {
+public class ShowSendLogAction extends ActionDelegate implements IWorkbenchWindowActionDelegate {
 
-	private IWorkbenchWindow window;
+  private IWorkbenchWindow window;
 
-	@Override
-	public void run(IAction action) {
-		SendLogDialog dialog = new SendLogDialog(window.getShell());
-		dialog.setBlockOnOpen(true);
-		dialog.open();
-	}
-	
-	public void init(IWorkbenchWindow window) {
-		this.window=window;
-	}
+  @Override
+  public void run(IAction action) {
+    SendLogDialog dialog = new SendLogDialog(window.getShell());
+    dialog.setBlockOnOpen(true);
+    dialog.open();
+  }
 
+  public void init(IWorkbenchWindow window) {
+    this.window = window;
+  }
 }

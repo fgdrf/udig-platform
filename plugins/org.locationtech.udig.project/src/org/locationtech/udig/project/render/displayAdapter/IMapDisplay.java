@@ -13,40 +13,40 @@ import java.awt.Dimension;
 
 /**
  * The display area of a map.
- * 
+ *
  * @author jeichar
  * @since 0.3
  */
 public interface IMapDisplay {
-    /**
-     * The size of the display area.
-     * 
-     * @return the size of the display area.
-     * @see Dimension
-     */
-    public Dimension getDisplaySize();
+  /**
+   * The size of the display area.
+   *
+   * @return the size of the display area.
+   * @see Dimension
+   */
+  public Dimension getDisplaySize();
 
-    /**
-     * Returns the width of the display area.
-     * 
-     * @return the width of the display area.
-     */
-    public int getWidth();
+  /**
+   * Returns the width of the display area.
+   *
+   * @return the width of the display area.
+   */
+  public int getWidth();
 
-    /**
-     * Returns the height of the display area.
-     * 
-     * @return the height of the display area.
-     */
-    public int getHeight();
+  /**
+   * Returns the height of the display area.
+   *
+   * @return the height of the display area.
+   */
+  public int getHeight();
 
-	/**
-	 * Returns the dots per inch of the display.
-	 * 
-	 * DPI is defined as the number of points per per linear inch. The DPI may be different in
-	 * horizonal and vertical direction, in this case the average DPI will be returned  
-	 * 
-	 * @return the dots per inch of the display.
-	 */
-	public int getDPI();
+  /**
+   * Returns the dots per inch of the display.
+   *
+   * <p>DPI is defined as the number of points per per linear inch. The DPI may be different in
+   * horizonal and vertical direction, in this case the average DPI will be returned
+   *
+   * @return the dots per inch of the display.
+   */
+  public int getDPI();
 }

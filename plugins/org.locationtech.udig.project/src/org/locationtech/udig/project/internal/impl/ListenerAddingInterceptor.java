@@ -9,34 +9,32 @@
  */
 package org.locationtech.udig.project.internal.impl;
 
+import org.geotools.data.FeatureSource;
 import org.locationtech.udig.project.ILayer;
 import org.locationtech.udig.project.IResourceInterceptor;
-
-import org.geotools.data.FeatureSource;
 import org.opengis.feature.simple.SimpleFeature;
 import org.opengis.feature.simple.SimpleFeatureType;
 
 /**
  * Each Layer is able to listen for feature events; this interceptor hooks them up.
- * <p>
- * This is not really an scalable solution; and should be replaced with an extension point that
+ *
+ * <p>This is not really an scalable solution; and should be replaced with an extension point that
  * allows layers to listen to content changing in a generic way.
- * 
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class ListenerAddingInterceptor
-        implements
-            IResourceInterceptor<FeatureSource<SimpleFeatureType, SimpleFeature>> {
+    implements IResourceInterceptor<FeatureSource<SimpleFeatureType, SimpleFeature>> {
 
-    public FeatureSource<SimpleFeatureType, SimpleFeature> run( ILayer layer,
-            FeatureSource<SimpleFeatureType, SimpleFeature> resource,
-            Class< ? super FeatureSource<SimpleFeatureType, SimpleFeature>> requestedType ) {
-        if (layer instanceof LayerImpl) {
-            LayerImpl layerInternal = (LayerImpl) layer;
-            resource.addFeatureListener( layerInternal.featureListener);
-        }
-        return resource;
+  public FeatureSource<SimpleFeatureType, SimpleFeature> run(
+      ILayer layer,
+      FeatureSource<SimpleFeatureType, SimpleFeature> resource,
+      Class<? super FeatureSource<SimpleFeatureType, SimpleFeature>> requestedType) {
+    if (layer instanceof LayerImpl) {
+      LayerImpl layerInternal = (LayerImpl) layer;
+      resource.addFeatureListener(layerInternal.featureListener);
     }
-
+    return resource;
+  }
 }

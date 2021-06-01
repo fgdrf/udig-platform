@@ -10,28 +10,27 @@
  */
 package org.locationtech.udig.internal.ui.operations;
 
-import org.locationtech.udig.internal.ui.UiPlugin;
-import org.locationtech.udig.ui.operations.OpAction;
-
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.window.Window;
 import org.eclipse.swt.widgets.Display;
+import org.locationtech.udig.internal.ui.UiPlugin;
+import org.locationtech.udig.ui.operations.OpAction;
 
 public class RunOperationsAction extends Action {
 
-    @Override
-    public void run() {
-        RunOperationDialog dialog = new RunOperationDialog(Display.getDefault().getActiveShell(), 
-                UiPlugin.getDefault().getOperationMenuFactory());
-               
-        dialog.open();
-        
-        if (dialog.getReturnCode() == Window.CANCEL)
-            return;
-        
-        final OpAction[] actions = dialog.getSelection();
-        for (OpAction action : actions) {
-            action.run();
-        }
+  @Override
+  public void run() {
+    RunOperationDialog dialog =
+        new RunOperationDialog(
+            Display.getDefault().getActiveShell(), UiPlugin.getDefault().getOperationMenuFactory());
+
+    dialog.open();
+
+    if (dialog.getReturnCode() == Window.CANCEL) return;
+
+    final OpAction[] actions = dialog.getSelection();
+    for (OpAction action : actions) {
+      action.run();
     }
+  }
 }

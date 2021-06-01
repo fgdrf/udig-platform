@@ -11,38 +11,36 @@
  */
 package org.locationtech.udig.project.internal.commands.edit;
 
+import org.eclipse.core.runtime.IProgressMonitor;
 import org.locationtech.udig.project.command.MapCommand;
 import org.locationtech.udig.project.internal.Messages;
 
-import org.eclipse.core.runtime.IProgressMonitor;
-
 /**
  * A command that rollsback current changes.
- * 
+ *
  * @author jgarnett
  * @since 0.6.0
  */
 public class RollbackCommand extends AbstractEditCommand {
 
-    /*
-     * @see org.locationtech.udig.project.command.MapCommand#run()
-     */
-    public void run( IProgressMonitor monitor ) throws Exception {
-        map.getEditManagerInternal().rollbackTransaction();
-    }
+  /*
+   * @see org.locationtech.udig.project.command.MapCommand#run()
+   */
+  public void run(IProgressMonitor monitor) throws Exception {
+    map.getEditManagerInternal().rollbackTransaction();
+  }
 
-    /*
-     * @see org.locationtech.udig.project.command.MapCommand#copy()
-     */
-    public MapCommand copy() {
-        return new RollbackCommand();
-    }
+  /*
+   * @see org.locationtech.udig.project.command.MapCommand#copy()
+   */
+  public MapCommand copy() {
+    return new RollbackCommand();
+  }
 
-    /*
-     * @see org.locationtech.udig.project.command.MapCommand#getName()
-     */
-    public String getName() {
-        return Messages.RollbackCommand_name; 
-    }
-
+  /*
+   * @see org.locationtech.udig.project.command.MapCommand#getName()
+   */
+  public String getName() {
+    return Messages.RollbackCommand_name;
+  }
 }

@@ -13,39 +13,33 @@ import org.locationtech.udig.project.UDIGEvent;
 
 /**
  * Encapsulates a ViewportModelEvent
+ *
  * @author Jesse
  * @since 1.1.0
  */
-public class ViewportModelEvent extends UDIGEvent{
+public class ViewportModelEvent extends UDIGEvent {
 
-    public static enum EventType{
-        /**
-         * Indicates the CoordinateReferenceSystem of the ViewportModel has changed.
-         */
-        CRS,
-        /**
-         * Indicates the Bounds of the ViewportModel has changed.
-         */
-        BOUNDS
-    }
+  public static enum EventType {
+    /** Indicates the CoordinateReferenceSystem of the ViewportModel has changed. */
+    CRS,
+    /** Indicates the Bounds of the ViewportModel has changed. */
+    BOUNDS
+  }
 
-    private final EventType type;
-    
-    public ViewportModelEvent( Object source2, EventType type, Object newValue2, Object oldValue2 ) {
-        super(source2, newValue2, oldValue2);
-        this.type=type;
-    }
+  private final EventType type;
 
-    @Override
-    public IViewportModel getSource() {
-        return (IViewportModel) source;
-    }
+  public ViewportModelEvent(Object source2, EventType type, Object newValue2, Object oldValue2) {
+    super(source2, newValue2, oldValue2);
+    this.type = type;
+  }
 
-    /**
-     * @return Returns the type of the event.
-     */
-    public EventType getType() {
-        return type;
-    }
+  @Override
+  public IViewportModel getSource() {
+    return (IViewportModel) source;
+  }
 
+  /** @return Returns the type of the event. */
+  public EventType getType() {
+    return type;
+  }
 }

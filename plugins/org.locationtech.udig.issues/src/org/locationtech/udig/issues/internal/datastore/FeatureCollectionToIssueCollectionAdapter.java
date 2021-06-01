@@ -13,7 +13,6 @@ import java.io.StringReader;
 import java.util.AbstractCollection;
 import java.util.Collection;
 import java.util.Iterator;
-
 import org.eclipse.ui.WorkbenchException;
 import org.eclipse.ui.XMLMemento;
 import org.geotools.feature.FeatureCollection;
@@ -29,115 +28,113 @@ import org.opengis.feature.simple.SimpleFeature;
 import org.opengis.feature.simple.SimpleFeatureType;
 
 /**
- * Converts a features collection(issues that have been saved as features) to a collection of issues.
- * 
- * Note a DefaultFeatureCollection is explicitly used in order to force the contents
- * into memory (allowing us to use an iterator through memory).
- * 
+ * Converts a features collection(issues that have been saved as features) to a collection of
+ * issues.
+ *
+ * <p>Note a DefaultFeatureCollection is explicitly used in order to force the contents into memory
+ * (allowing us to use an iterator through memory).
+ *
  * @author Jesse
  * @since 1.1.0
  */
-public class FeatureCollectionToIssueCollectionAdapter extends AbstractCollection<IIssue> implements Collection<IIssue> {
+public class FeatureCollectionToIssueCollectionAdapter extends AbstractCollection<IIssue>
+    implements Collection<IIssue> {
 
-    private final FeatureCollection<SimpleFeatureType, SimpleFeature> features;
-    private FeatureTypeAttributeMapper mapper;
+  private final FeatureCollection<SimpleFeatureType, SimpleFeature> features;
+  private FeatureTypeAttributeMapper mapper;
 
-    public FeatureCollectionToIssueCollectionAdapter( FeatureCollection<SimpleFeatureType, SimpleFeature> featureCollection, FeatureTypeAttributeMapper mapper ) {
-        this.features=featureCollection;
-        this.mapper=mapper;
-    }
+  public FeatureCollectionToIssueCollectionAdapter(
+      FeatureCollection<SimpleFeatureType, SimpleFeature> featureCollection,
+      FeatureTypeAttributeMapper mapper) {
+    this.features = featureCollection;
+    this.mapper = mapper;
+  }
 
-    @Override
-    public Iterator<IIssue> iterator() {
-        final FeatureIterator<SimpleFeature> iter = features.features();
-        
-        return new Iterator<IIssue>(){
-            
-            public boolean hasNext() {
-                return iter.hasNext();
-            }
+  @Override
+  public Iterator<IIssue> iterator() {
+    final FeatureIterator<SimpleFeature> iter = features.features();
 
-            public IIssue next() {
-                SimpleFeature feature = iter.next();
-                String extensionPointID=(String) feature.getAttribute(mapper.getExtensionId());
-                try{
-                	IIssue issue = IssuesListUtil.createIssue(extensionPointID);
-                
-                	if( issue==null ){
-                		return createPlaceHolder(feature, extensionPointID);
-                	}
-                	
-                    initIssue(feature,issue);
-                    
-                    return issue;
-                } catch (Throwable e) {
-                    IssuesActivator.log("", e); //$NON-NLS-1$
-                    return createPlaceHolder(feature, extensionPointID);
-                }
-                
-            }
+    return new Iterator<IIssue>() {
 
-            public void remove() {
-                iter.close();
-            }
+      public boolean hasNext() {
+        return iter.hasNext();
+      }
 
-            protected void initIssue( SimpleFeature feature, IIssue issue ) {
-                String mementoData=(String) feature.getAttribute(mapper.getMemento());
-                String viewData=(String) feature.getAttribute(mapper.getViewMemento());
-                String groupId=(String) feature.getAttribute(mapper.getGroupId());
-                String id=(String) feature.getAttribute(mapper.getId());
-                
-                String resolutionInt=(String) feature.getAttribute(mapper.getResolution());
-                String priorityInt=(String) feature.getAttribute(mapper.getPriority());
-                String description=(String) feature.getAttribute(mapper.getDescription());
+      public IIssue next() {
+        SimpleFeature feature = iter.next();
+        String extensionPointID = (String) feature.getAttribute(mapper.getExtensionId());
+        try {
+          IIssue issue = IssuesListUtil.createIssue(extensionPointID);
 
-                Resolution resolution=Resolution.valueOf(resolutionInt);
-                if( resolution==null )
-                    resolution=Resolution.UNRESOLVED;
-                Priority priority=Priority.valueOf(priorityInt);
-                if( priority==null )
-                    priority=Priority.WARNING;
-                
+          if (issue == null) {
+            return createPlaceHolder(feature, extensionPointID);
+          }
 
-                issue.setDescription(description);
-                issue.setResolution(resolution);
-                issue.setPriority(priority);
-                
-                XMLMemento issueMemento=null;
-                if (mementoData != null) {
-                    try {
-                        issueMemento = XMLMemento.createReadRoot(new StringReader(mementoData));
-                    } catch (WorkbenchException e) {
-                        issueMemento = null;
-                    }
-                }
-                XMLMemento viewMemento=null;
-                if (viewData != null){
-                    try {
-                        viewMemento = XMLMemento.createReadRoot(new StringReader(viewData));
-                    } catch (WorkbenchException e) {
-                        viewMemento = null;
-                    }
-                }
-                
-                ReferencedEnvelope env = new ReferencedEnvelope(feature.getBounds());
+          initIssue(feature, issue);
 
-                issue.init(issueMemento, viewMemento, id, groupId, env);
-            }
-            
-            protected IIssue createPlaceHolder( SimpleFeature feature, String extensionId ) {
-                PlaceholderIssue issue=new PlaceholderIssue();
-                issue.setExtensionID(extensionId);
-                initIssue(feature, issue);
-                return issue;
-            }
+          return issue;
+        } catch (Throwable e) {
+          IssuesActivator.log("", e); // $NON-NLS-1$
+          return createPlaceHolder(feature, extensionPointID);
+        }
+      }
 
-        };
-    }
+      public void remove() {
+        iter.close();
+      }
 
-	@Override
-    public int size() {
-        return features.size();
-    }
+      protected void initIssue(SimpleFeature feature, IIssue issue) {
+        String mementoData = (String) feature.getAttribute(mapper.getMemento());
+        String viewData = (String) feature.getAttribute(mapper.getViewMemento());
+        String groupId = (String) feature.getAttribute(mapper.getGroupId());
+        String id = (String) feature.getAttribute(mapper.getId());
 
+        String resolutionInt = (String) feature.getAttribute(mapper.getResolution());
+        String priorityInt = (String) feature.getAttribute(mapper.getPriority());
+        String description = (String) feature.getAttribute(mapper.getDescription());
+
+        Resolution resolution = Resolution.valueOf(resolutionInt);
+        if (resolution == null) resolution = Resolution.UNRESOLVED;
+        Priority priority = Priority.valueOf(priorityInt);
+        if (priority == null) priority = Priority.WARNING;
+
+        issue.setDescription(description);
+        issue.setResolution(resolution);
+        issue.setPriority(priority);
+
+        XMLMemento issueMemento = null;
+        if (mementoData != null) {
+          try {
+            issueMemento = XMLMemento.createReadRoot(new StringReader(mementoData));
+          } catch (WorkbenchException e) {
+            issueMemento = null;
+          }
+        }
+        XMLMemento viewMemento = null;
+        if (viewData != null) {
+          try {
+            viewMemento = XMLMemento.createReadRoot(new StringReader(viewData));
+          } catch (WorkbenchException e) {
+            viewMemento = null;
+          }
+        }
+
+        ReferencedEnvelope env = new ReferencedEnvelope(feature.getBounds());
+
+        issue.init(issueMemento, viewMemento, id, groupId, env);
+      }
+
+      protected IIssue createPlaceHolder(SimpleFeature feature, String extensionId) {
+        PlaceholderIssue issue = new PlaceholderIssue();
+        issue.setExtensionID(extensionId);
+        initIssue(feature, issue);
+        return issue;
+      }
+    };
+  }
+
+  @Override
+  public int size() {
+    return features.size();
+  }
 }

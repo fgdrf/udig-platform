@@ -11,46 +11,48 @@
  */
 package org.locationtech.udig.printing.ui.internal.editor.parts;
 
-import org.locationtech.udig.printing.ui.internal.editor.figures.BoxFigure;
-
 import org.eclipse.draw2d.geometry.Rectangle;
 import org.eclipse.gef.tools.CellEditorLocator;
 import org.eclipse.jface.viewers.CellEditor;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.widgets.Text;
+import org.locationtech.udig.printing.ui.internal.editor.figures.BoxFigure;
 
 /**
  * Provides ...TODO summary sentence
- * <p>
- * TODO Description
- * </p><p>
- * Responsibilities:
+ *
+ * <p>TODO Description
+ *
+ * <p>Responsibilities:
+ *
  * <ul>
- * <li>
- * <li>
+ *   <li>
+ *   <li>
  * </ul>
- * </p><p>
- * Example Use:<pre><code>
+ *
+ * <p>Example Use:
+ *
+ * <pre><code>
  * NodeCellEditorLocator x = new NodeCellEditorLocator( ... );
  * TODO code example
  * </code></pre>
- * </p>
+ *
  * @author Richard Gould
  * @since 0.3
  */
 public class LabelCellEditorLocator implements CellEditorLocator {
 
-    private BoxFigure nodeFigure;
-    
-    public LabelCellEditorLocator(BoxFigure nodeFigure) {
-        this.nodeFigure = nodeFigure;
-    }
-    
-    public void relocate(CellEditor celleditor) {
-        Text text = (Text) celleditor.getControl();
-        Point pref = text.computeSize(SWT.DEFAULT, SWT.DEFAULT);
-        Rectangle rect = this.nodeFigure.getTextBounds();
-        text.setBounds(rect.x -1, rect.y -1, pref.x +1, pref.y+1);
-    }
+  private BoxFigure nodeFigure;
+
+  public LabelCellEditorLocator(BoxFigure nodeFigure) {
+    this.nodeFigure = nodeFigure;
+  }
+
+  public void relocate(CellEditor celleditor) {
+    Text text = (Text) celleditor.getControl();
+    Point pref = text.computeSize(SWT.DEFAULT, SWT.DEFAULT);
+    Rectangle rect = this.nodeFigure.getTextBounds();
+    text.setBounds(rect.x - 1, rect.y - 1, pref.x + 1, pref.y + 1);
+  }
 }

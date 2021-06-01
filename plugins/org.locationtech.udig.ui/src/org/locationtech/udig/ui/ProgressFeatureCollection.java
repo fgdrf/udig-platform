@@ -16,50 +16,51 @@ import org.geotools.feature.collection.DecoratingSimpleFeatureCollection;
 import org.opengis.feature.simple.SimpleFeature;
 
 /**
- * This is a single use collection because the monitor is used by the iterators and
- * since iterator doesn't take one then it can only be used once.
- * 
+ * This is a single use collection because the monitor is used by the iterators and since iterator
+ * doesn't take one then it can only be used once.
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class ProgressFeatureCollection extends DecoratingSimpleFeatureCollection {
 
-    protected IProgressMonitor monitor;
-    protected int progress = -1;
-    protected int size = -1;    
-    
-    
-    public ProgressFeatureCollection( SimpleFeatureCollection delegate, IProgressMonitor monitor ) {
-    	super(delegate);
-        this.monitor = monitor;
-    }
+  protected IProgressMonitor monitor;
+  protected int progress = -1;
+  protected int size = -1;
 
-    @Override
-    public SimpleFeatureIterator features() {
-        final SimpleFeatureIterator iterator = delegate.features();
-        
-        if( size == -1 ){
-            size = delegate.size();
-            monitor.beginTask(delegate.getID(), size );
+  public ProgressFeatureCollection(SimpleFeatureCollection delegate, IProgressMonitor monitor) {
+    super(delegate);
+    this.monitor = monitor;
+  }
+
+  @Override
+  public SimpleFeatureIterator features() {
+    final SimpleFeatureIterator iterator = delegate.features();
+
+    if (size == -1) {
+      size = delegate.size();
+      monitor.beginTask(delegate.getID(), size);
+    }
+    return new SimpleFeatureIterator() {
+      int index = 0;
+
+      public boolean hasNext() {
+        return iterator.hasNext();
+      }
+
+      public SimpleFeature next() {
+        index++;
+        if (index > progress) {
+          progress = index;
+          monitor.worked(1);
         }
-        return new SimpleFeatureIterator(){
-            int index = 0;
-            public boolean hasNext() {
-                return iterator.hasNext();
-            }
-            public SimpleFeature next() {
-                index++;
-                if( index > progress){
-                    progress = index;
-                    monitor.worked(1);
-                }
-                return iterator.next();
-            }
-            public void close() {
-                monitor.done();
-                iterator.close();                
-            }            
-        };
-    }
+        return iterator.next();
+      }
 
+      public void close() {
+        monitor.done();
+        iterator.close();
+      }
+    };
+  }
 }

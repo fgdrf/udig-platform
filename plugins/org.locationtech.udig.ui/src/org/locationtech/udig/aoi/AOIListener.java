@@ -10,36 +10,38 @@
 package org.locationtech.udig.aoi;
 
 import java.util.EventObject;
-
 import org.geotools.geometry.jts.ReferencedEnvelope;
-
 import org.locationtech.jts.geom.Geometry;
 
 /**
- * Quick listener to <code>AOIService</code> (Area of Interest) providing notification
- * of changes to the extent represented (bounds, geometry, crs).
+ * Quick listener to <code>AOIService</code> (Area of Interest) providing notification of changes to
+ * the extent represented (bounds, geometry, crs).
+ *
  * <p>
+ *
  * @see java.util.EventListener
  */
 public interface AOIListener {
-    /**
-     * Captures a change to the bounds published by AOIService.
-     * @author paul.pfeiffer
-     */
-    public static class Event extends EventObject{
-        private static final long serialVersionUID = -3438046080794276022L;
-        public IAOIStrategy source;
-        public Geometry geometry;
-        public ReferencedEnvelope bounds;
-        public Event( IAOIStrategy source ){
-            super(source);
-        }
+  /**
+   * Captures a change to the bounds published by AOIService.
+   *
+   * @author paul.pfeiffer
+   */
+  public static class Event extends EventObject {
+    private static final long serialVersionUID = -3438046080794276022L;
+    public IAOIStrategy source;
+    public Geometry geometry;
+    public ReferencedEnvelope bounds;
+
+    public Event(IAOIStrategy source) {
+      super(source);
     }
-    
-    /**
-     * AOIListener event notification.
-     * 
-     * @param event the event which occurred
-     */
-    void handleEvent( Event event );
+  }
+
+  /**
+   * AOIListener event notification.
+   *
+   * @param event the event which occurred
+   */
+  void handleEvent(Event event);
 }

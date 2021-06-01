@@ -18,23 +18,22 @@ import org.opengis.filter.Filter;
 
 /**
  * Checks if a layer has a selection
- * 
+ *
  * @author Jesse
  */
 public class LayerSelectionProperty extends AbstractPropertyValue<ILayer>
-        implements PropertyValue<ILayer> {
+    implements PropertyValue<ILayer> {
 
-    public boolean canCacheResult() {
-        return false;
-    }
+  public boolean canCacheResult() {
+    return false;
+  }
 
-    public boolean isBlocking() {
-        return false;
-    }
+  public boolean isBlocking() {
+    return false;
+  }
 
-    public boolean isTrue(ILayer object, String value) {
-        Boolean hasSelection = object.getFilter() != Filter.INCLUDE;
-        return hasSelection.toString().equalsIgnoreCase(value);
-    }
-
+  public boolean isTrue(ILayer object, String value) {
+    Boolean hasSelection = object.getFilter() != Filter.INCLUDE;
+    return hasSelection.toString().equalsIgnoreCase(value);
+  }
 }

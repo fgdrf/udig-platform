@@ -20,33 +20,33 @@ import org.locationtech.udig.project.ui.internal.Messages;
 
 /**
  * Preferences for Project elements
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class ProjectPreferencePage extends FieldEditorPreferencePage
-        implements
-            IWorkbenchPreferencePage {
+    implements IWorkbenchPreferencePage {
 
-    public ProjectPreferencePage(){
-        super(GRID);
-        setPreferenceStore(ProjectPlugin.getPlugin().getPreferenceStore());
-    }
-    
-    @Override
-    protected void createFieldEditors() {
-        BooleanFieldEditor deleteProjectFiles = new BooleanFieldEditor(
-                PreferenceConstants.P_PROJECT_DELETE_FILES, 
-                Messages.ProjectPreferencePage_deleteFiles,
-                getFieldEditorParent());
-        addField(deleteProjectFiles);
-        IntegerFieldEditor maxUndo = new IntegerFieldEditor(
-                PreferenceConstants.P_MAX_UNDO, 
-                Messages.ProjectPreferencePage_maxundo,
-                getFieldEditorParent());
-        addField(maxUndo);
-    }
+  public ProjectPreferencePage() {
+    super(GRID);
+    setPreferenceStore(ProjectPlugin.getPlugin().getPreferenceStore());
+  }
 
-    public void init( IWorkbench workbench ) {
-    }
+  @Override
+  protected void createFieldEditors() {
+    BooleanFieldEditor deleteProjectFiles =
+        new BooleanFieldEditor(
+            PreferenceConstants.P_PROJECT_DELETE_FILES,
+            Messages.ProjectPreferencePage_deleteFiles,
+            getFieldEditorParent());
+    addField(deleteProjectFiles);
+    IntegerFieldEditor maxUndo =
+        new IntegerFieldEditor(
+            PreferenceConstants.P_MAX_UNDO,
+            Messages.ProjectPreferencePage_maxundo,
+            getFieldEditorParent());
+    addField(maxUndo);
+  }
 
+  public void init(IWorkbench workbench) {}
 }

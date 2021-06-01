@@ -14,12 +14,12 @@ import org.locationtech.udig.ui.properties.ProperitesCommandHandler;
 
 /**
  * A command hander to display an IGeoResource properties page.
- * 
+ *
  * @author Jody Garnett (LISAsoft)
  * @since 1.3.2
  */
 public class IGeoResourcePropertiesCommandHandler extends ProperitesCommandHandler {
-    public IGeoResourcePropertiesCommandHandler() {
-        super(IGeoResource.class);
-    }
+  public IGeoResourcePropertiesCommandHandler() {
+    super(IGeoResource.class);
+  }
 }

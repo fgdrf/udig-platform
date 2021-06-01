@@ -12,20 +12,20 @@ package org.locationtech.udig.project.command;
 import org.locationtech.udig.project.internal.render.ViewportModel;
 
 /**
- * All implementations of NavCommand are used to manipulate the viewport model of the map.  
- * In addition they are send to the Navigation Command Stack rather than the normal command stack
- * for execution.
- * 
+ * All implementations of NavCommand are used to manipulate the viewport model of the map. In
+ * addition they are send to the Navigation Command Stack rather than the normal command stack for
+ * execution.
+ *
  * @author Jesse
  * @since 0.5
  */
 public interface NavCommand extends UndoableMapCommand, MapCommand {
 
-    /**
-     * Set the viewport model that the command operates on.
-     * 
-     * @param model
-     * @see ViewportModel
-     */
-    public void setViewportModel( ViewportModel model );
+  /**
+   * Set the viewport model that the command operates on.
+   *
+   * @param model
+   * @see ViewportModel
+   */
+  public void setViewportModel(ViewportModel model);
 }

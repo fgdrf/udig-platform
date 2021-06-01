@@ -13,61 +13,56 @@ import java.awt.Color;
 
 /**
  * A style that represents the background color for the map scale.
- * 
+ *
  * @author Emily
  * @since 1.1.0
  */
 public class ScaleDenomStyle {
-    
-    private Color backgroundColor;
-    private String label;
 
-    /**
-     * Create new Style with the provided color
-     * @param color
-     */
-    public ScaleDenomStyle( Color color ) {
-        label = ""; //$NON-NLS-1$
-        this.backgroundColor = color;
-    }
-    
-    /**
-     * Creates a new Style with no background color
-     */
-    public ScaleDenomStyle(){
-        label = ""; //$NON-NLS-1$
-    	backgroundColor = Color.WHITE;
-    }
-    
-    /**
-     * 
-     * @return the background color; can be null if no background to be displayed
-     */
-    public Color getColor(){
-    	return backgroundColor;
-    }
-    
-    /**
-     * Sets the background color; can be null if no background color 
-     * to be displayed
-     * @param color
-     */
-    public void setColor(Color color){
-    	this.backgroundColor = color;
-    }
+  private Color backgroundColor;
+  private String label;
 
-    /**
-     * @return the label
-     */
-    public String getLabel() {
-        return label;
-    }
+  /**
+   * Create new Style with the provided color
+   *
+   * @param color
+   */
+  public ScaleDenomStyle(Color color) {
+    label = ""; // $NON-NLS-1$
+    this.backgroundColor = color;
+  }
 
-    /**
-     * Sets a text prefix to be displayed prior to the scale value. 
-     * @param label the label to set
-     */
-    public void setLabel(String label) {
-        this.label = label;
-    }
+  /** Creates a new Style with no background color */
+  public ScaleDenomStyle() {
+    label = ""; // $NON-NLS-1$
+    backgroundColor = Color.WHITE;
+  }
+
+  /** @return the background color; can be null if no background to be displayed */
+  public Color getColor() {
+    return backgroundColor;
+  }
+
+  /**
+   * Sets the background color; can be null if no background color to be displayed
+   *
+   * @param color
+   */
+  public void setColor(Color color) {
+    this.backgroundColor = color;
+  }
+
+  /** @return the label */
+  public String getLabel() {
+    return label;
+  }
+
+  /**
+   * Sets a text prefix to be displayed prior to the scale value.
+   *
+   * @param label the label to set
+   */
+  public void setLabel(String label) {
+    this.label = label;
+  }
 }

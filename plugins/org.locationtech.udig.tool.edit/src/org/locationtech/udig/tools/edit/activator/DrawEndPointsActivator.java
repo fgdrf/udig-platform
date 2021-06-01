@@ -17,47 +17,46 @@ import org.locationtech.udig.tools.edit.commands.DrawEndPointsCommand;
 import org.locationtech.udig.tools.edit.support.PrimitiveShape;
 
 /**
- * Adds a draw command to the viewport model that will draw the end points of the 
- * current shape if the current shape is a LINE
- * 
+ * Adds a draw command to the viewport model that will draw the end points of the current shape if
+ * the current shape is a LINE
+ *
  * @author jones
  * @since 1.1.0
  */
 public class DrawEndPointsActivator implements Activator {
 
-    
-    private DrawEndPointsCommand drawEndPoints;
+  private DrawEndPointsCommand drawEndPoints;
 
-    public void activate( final EditToolHandler handler ) {
-        
-        drawEndPoints=new DrawEndPointsCommand( handler.getMouseTracker(), new CurrentProvider(handler) );
-        handler.getDrawCommands().add(drawEndPoints);
-        handler.getContext().sendASyncCommand(drawEndPoints);    }
+  public void activate(final EditToolHandler handler) {
 
-    public void deactivate( EditToolHandler handler ) {
-        drawEndPoints.setValid(false);
-        drawEndPoints=null;
+    drawEndPoints =
+        new DrawEndPointsCommand(handler.getMouseTracker(), new CurrentProvider(handler));
+    handler.getDrawCommands().add(drawEndPoints);
+    handler.getContext().sendASyncCommand(drawEndPoints);
+  }
+
+  public void deactivate(EditToolHandler handler) {
+    drawEndPoints.setValid(false);
+    drawEndPoints = null;
+  }
+
+  public void handleActivateError(EditToolHandler handler, Throwable error) {
+    EditPlugin.log("", error); // $NON-NLS-1$
+  }
+
+  public void handleDeactivateError(EditToolHandler handler, Throwable error) {
+    EditPlugin.log("", error); // $NON-NLS-1$
+  }
+
+  private static class CurrentProvider implements IProvider<PrimitiveShape> {
+    private final EditToolHandler handler;
+
+    public CurrentProvider(final EditToolHandler handler) {
+      this.handler = handler;
     }
 
-    public void handleActivateError( EditToolHandler handler, Throwable error ) {
-        EditPlugin.log("", error); //$NON-NLS-1$
+    public PrimitiveShape get(Object... params) {
+      return handler.getCurrentShape();
     }
-
-    public void handleDeactivateError( EditToolHandler handler, Throwable error ) {
-        EditPlugin.log("", error); //$NON-NLS-1$
-    }
-    
-    private static class CurrentProvider implements IProvider<PrimitiveShape>{
-        private final EditToolHandler handler;
-        
-        public CurrentProvider( final EditToolHandler handler ) {
-            this.handler = handler;
-        }
-
-        public PrimitiveShape get(Object... params) {
-            return handler.getCurrentShape();
-        }
-        
-    }
-
+  }
 }

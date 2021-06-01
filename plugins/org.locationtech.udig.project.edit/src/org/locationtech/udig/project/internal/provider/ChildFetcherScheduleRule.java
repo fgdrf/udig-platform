@@ -11,18 +11,15 @@ package org.locationtech.udig.project.internal.provider;
 
 import org.eclipse.core.runtime.jobs.ISchedulingRule;
 
-class ChildFetcherScheduleRule implements ISchedulingRule{
+class ChildFetcherScheduleRule implements ISchedulingRule {
 
-    public boolean contains( ISchedulingRule rule ) {
-        if( rule instanceof ChildFetcherScheduleRule )
-            return true;
-        return false;
-    }
+  public boolean contains(ISchedulingRule rule) {
+    if (rule instanceof ChildFetcherScheduleRule) return true;
+    return false;
+  }
 
-    public boolean isConflicting( ISchedulingRule rule ) {
-        if( rule instanceof ChildFetcherScheduleRule )
-            return true;
-        return false;
-    }
-    
+  public boolean isConflicting(ISchedulingRule rule) {
+    if (rule instanceof ChildFetcherScheduleRule) return true;
+    return false;
+  }
 }

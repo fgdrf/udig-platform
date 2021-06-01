@@ -16,22 +16,21 @@ import org.eclipse.ui.actions.ActionDelegate;
 
 /**
  * Shows the Tips dialog.
+ *
  * @author Jones
  */
-public class ShowTipsAction extends ActionDelegate implements
-		IWorkbenchWindowActionDelegate {
+public class ShowTipsAction extends ActionDelegate implements IWorkbenchWindowActionDelegate {
 
-	private IWorkbenchWindow window;
+  private IWorkbenchWindow window;
 
-	@Override
-	public void run(IAction action) {
-		TipDialog dialog=new TipDialog(window.getShell());
-		dialog.setBlockOnOpen(true);
-		dialog.open();
-	}
-	
-	public void init(IWorkbenchWindow window) {
-		this.window=window;
-	}
+  @Override
+  public void run(IAction action) {
+    TipDialog dialog = new TipDialog(window.getShell());
+    dialog.setBlockOnOpen(true);
+    dialog.open();
+  }
 
+  public void init(IWorkbenchWindow window) {
+    this.window = window;
+  }
 }

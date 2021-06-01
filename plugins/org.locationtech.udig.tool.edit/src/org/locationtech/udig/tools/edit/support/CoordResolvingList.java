@@ -11,34 +11,31 @@ package org.locationtech.udig.tools.edit.support;
 
 import java.util.AbstractList;
 import java.util.List;
-
 import org.locationtech.jts.geom.Coordinate;
 
 /**
  * A list that will wraps a List<LazyCoord> and resolves the LazyCoords into coordinate when
  * requested.
- * 
+ *
  * @author jones
  * @since 1.1.0
  */
 public class CoordResolvingList extends AbstractList<Coordinate> {
-    final List<LazyCoord> wrapped;
-    private final Point current;
+  final List<LazyCoord> wrapped;
+  private final Point current;
 
-    public CoordResolvingList( List<LazyCoord> list2, Point current2 ) {
-        this.wrapped = list2;
-        this.current = current2;
-    }
+  public CoordResolvingList(List<LazyCoord> list2, Point current2) {
+    this.wrapped = list2;
+    this.current = current2;
+  }
 
-    @Override
-    public Coordinate get( int index ) {
-        return this.wrapped.get(index).get(current);
-    }
+  @Override
+  public Coordinate get(int index) {
+    return this.wrapped.get(index).get(current);
+  }
 
-    @Override
-    public int size() {
-        return this.wrapped.size();
-    }
-    
-    
+  @Override
+  public int size() {
+    return this.wrapped.size();
+  }
 }

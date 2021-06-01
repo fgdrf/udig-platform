@@ -11,7 +11,6 @@
 package org.locationtech.udig.mapgraphic.internal;
 
 import java.io.IOException;
-
 import org.locationtech.udig.mapgraphic.MapGraphic;
 import org.locationtech.udig.project.render.AbstractRenderMetrics;
 import org.locationtech.udig.project.render.IRenderContext;
@@ -19,19 +18,16 @@ import org.locationtech.udig.project.render.IRenderMetricsFactory;
 
 public class MapGraphicRenderMetricsFactory implements IRenderMetricsFactory {
 
-    public boolean canRender( IRenderContext context ) throws IOException {
-		return context.getLayer().hasResource(MapGraphic.class);
-	}
+  public boolean canRender(IRenderContext context) throws IOException {
+    return context.getLayer().hasResource(MapGraphic.class);
+  }
 
-    public AbstractRenderMetrics createMetrics(IRenderContext context) {
-        return new MapGraphicRenderMetrics(context, this);
-    }
+  public AbstractRenderMetrics createMetrics(IRenderContext context) {
+    return new MapGraphicRenderMetrics(context, this);
+  }
 
-    /**
-     * @see org.locationtech.udig.project.render.IRenderMetricsFactory#getRendererType()
-     */
-    public Class<MapGraphicRenderer> getRendererType() {
-        return MapGraphicRenderer.class;
-    }
-    
+  /** @see org.locationtech.udig.project.render.IRenderMetricsFactory#getRendererType() */
+  public Class<MapGraphicRenderer> getRendererType() {
+    return MapGraphicRenderer.class;
+  }
 }

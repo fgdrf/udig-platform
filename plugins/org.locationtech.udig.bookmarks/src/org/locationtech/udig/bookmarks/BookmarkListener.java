@@ -12,30 +12,30 @@ package org.locationtech.udig.bookmarks;
 import java.util.Collection;
 
 /**
- * Quick listener to <code>BookmarkService</code> providing notification of changes to 
- * the list of bookmarks
- * 
+ * Quick listener to <code>BookmarkService</code> providing notification of changes to the list of
+ * bookmarks
+ *
  * @see java.util.EventListener
  */
 public interface BookmarkListener {
-    /**
-     * Captures a change to the bookmarks
-     * 
-     * @author paul.pfeiffer
-     * @version 1.3.0
-     */
-    public static class Event {
-        public Collection<IBookmark> source;
-        public Event( Collection<IBookmark> source ) {
-            this.source = source;
-        }
+  /**
+   * Captures a change to the bookmarks
+   *
+   * @author paul.pfeiffer
+   * @version 1.3.0
+   */
+  public static class Event {
+    public Collection<IBookmark> source;
+
+    public Event(Collection<IBookmark> source) {
+      this.source = source;
     }
+  }
 
-    /**
-     * BookmarkListener event notification.
-     * 
-     * @param event the event which occurred
-     */
-    void handleEvent( Event event );
-
+  /**
+   * BookmarkListener event notification.
+   *
+   * @param event the event which occurred
+   */
+  void handleEvent(Event event);
 }

@@ -11,23 +11,20 @@ package org.locationtech.udig.project.internal.impl;
 
 /**
  * @param <E> the generic type hold by this list
- * 
  * @author Frank Gasdorf
  * @author Erdal Karaca
- *
  * @since 2.0.0
  */
 public interface ISynchronizedEListIteration<E> {
 
-    /**
-     * Iterates over the elements of this list and calls the visit method of the provided visitor
-     * implementation for each element. While this list is iterated over, the internal lock is used
-     * to sync concurrent access.
-     *
-     * @param visitor callback to the visitor to handle the element of this list
-     * @param <T> the generic type hold by this list, the caller is responsible for making sure that
-     *        no class cast exceptions are caused while traversing this list
-     */
-    void syncedIteration(IEListVisitor<E> visitor);
-
+  /**
+   * Iterates over the elements of this list and calls the visit method of the provided visitor
+   * implementation for each element. While this list is iterated over, the internal lock is used to
+   * sync concurrent access.
+   *
+   * @param visitor callback to the visitor to handle the element of this list
+   * @param <T> the generic type hold by this list, the caller is responsible for making sure that
+   *     no class cast exceptions are caused while traversing this list
+   */
+  void syncedIteration(IEListVisitor<E> visitor);
 }

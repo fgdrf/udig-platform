@@ -1,16 +1,12 @@
 /**
- * <copyright>
- * </copyright>
+ * <copyright> </copyright>
  *
- * $Id$
+ * <p>$Id$
  */
 package org.locationtech.udig.project.internal.render.provider;
 
 import java.util.Collection;
 import java.util.List;
-
-import org.locationtech.udig.project.internal.provider.ProjectEditPlugin;
-
 import org.eclipse.emf.common.notify.AdapterFactory;
 import org.eclipse.emf.common.notify.Notification;
 import org.eclipse.emf.common.util.ResourceLocator;
@@ -20,28 +16,32 @@ import org.eclipse.emf.edit.provider.IItemPropertySource;
 import org.eclipse.emf.edit.provider.IStructuredItemContentProvider;
 import org.eclipse.emf.edit.provider.ITreeItemContentProvider;
 import org.eclipse.emf.edit.provider.ItemProviderAdapter;
+import org.locationtech.udig.project.internal.provider.ProjectEditPlugin;
 
 /**
- * This is the item provider adapter for a
- * {@link org.locationtech.udig.project.internal.render.Style} object. <!-- begin-user-doc --> <!--
+ * This is the item provider adapter for a {@link
+ * org.locationtech.udig.project.internal.render.Style} object.
+ * <!-- begin-user-doc -->
+ * <!--
  * end-user-doc -->
- * 
+ *
  * @generated
  */
 public class StyleItemProvider extends ItemProviderAdapter
-        implements
-            IEditingDomainItemProvider,
-            IStructuredItemContentProvider,
-            ITreeItemContentProvider,
-            IItemLabelProvider,
-            IItemPropertySource {
-    /**
-     * <!-- begin-user-doc --> <!-- end-user-doc -->
-     * 
-     * @generated
-     */
-    public static final String copyright = 
-            "uDig - User Friendly Desktop Internet GIS client\n"
+    implements IEditingDomainItemProvider,
+        IStructuredItemContentProvider,
+        ITreeItemContentProvider,
+        IItemLabelProvider,
+        IItemPropertySource {
+  /**
+   *
+   * <!-- begin-user-doc -->
+   * <!-- end-user-doc -->
+   *
+   * @generated
+   */
+  public static final String copyright =
+      "uDig - User Friendly Desktop Internet GIS client\n"
           + "http://udig.refractions.net\n"
           + "(C) 2004-2012, Refractions Research Inc.\n"
           + "\n\n"
@@ -50,80 +50,90 @@ public class StyleItemProvider extends ItemProviderAdapter
           + "(http://www.eclipse.org/legal/epl-v10.html), and the Refractions BSD\n"
           + "License v1.0 (http://udig.refractions.net/files/bsd3-v10.html).\n";
 
-    /**
-     * This constructs an instance from a factory and a notifier. <!-- begin-user-doc --> <!--
-     * end-user-doc -->
-     * 
-     * @generated
-     */
-    public StyleItemProvider( AdapterFactory adapterFactory ) {
-        super(adapterFactory);
+  /**
+   * This constructs an instance from a factory and a notifier.
+   * <!-- begin-user-doc -->
+   * <!--
+   * end-user-doc -->
+   *
+   * @generated
+   */
+  public StyleItemProvider(AdapterFactory adapterFactory) {
+    super(adapterFactory);
+  }
+
+  /**
+   * This returns the property descriptors for the adapted class.
+   * <!-- begin-user-doc -->
+   * <!--
+   * end-user-doc -->
+   *
+   * @generated
+   */
+  public List getPropertyDescriptors(Object object) {
+    if (itemPropertyDescriptors == null) {
+      super.getPropertyDescriptors(object);
     }
+    return itemPropertyDescriptors;
+  }
 
-    /**
-     * This returns the property descriptors for the adapted class. <!-- begin-user-doc --> <!--
-     * end-user-doc -->
-     * 
-     * @generated
-     */
-    public List getPropertyDescriptors( Object object ) {
-        if (itemPropertyDescriptors == null) {
-            super.getPropertyDescriptors(object);
+  /**
+   * This returns Style.gif.
+   * <!-- begin-user-doc -->
+   * <!-- end-user-doc -->
+   *
+   * @generated
+   */
+  public Object getImage(Object object) {
+    return getResourceLocator().getImage("full/obj16/Style"); // $NON-NLS-1$
+  }
 
-        }
-        return itemPropertyDescriptors;
-    }
+  /**
+   * This returns the label text for the adapted class.
+   * <!-- begin-user-doc -->
+   * <!-- end-user-doc
+   * -->
+   *
+   * @generated NOT
+   */
+  public String getText(Object object) {
+    return "Style";
+  }
 
-    /**
-     * This returns Style.gif. <!-- begin-user-doc --> <!-- end-user-doc -->
-     * 
-     * @generated
-     */
-    public Object getImage( Object object ) {
-        return getResourceLocator().getImage("full/obj16/Style"); //$NON-NLS-1$
-    }
+  /**
+   * This handles model notifications by calling {@link #updateChildren} to update any cached
+   * children and by creating a viewer notification, which it passes to {@link #fireNotifyChanged}.
+   * <!-- begin-user-doc -->
+   * <!-- end-user-doc -->
+   *
+   * @generated
+   */
+  public void notifyChanged(Notification notification) {
+    updateChildren(notification);
+    super.notifyChanged(notification);
+  }
 
-    /**
-     * This returns the label text for the adapted class. <!-- begin-user-doc --> <!-- end-user-doc
-     * -->
-     * 
-     * @generated NOT
-     */
-    public String getText( Object object ) {
-        return "Style";
-    }
+  /**
+   * This adds to the collection of {@link org.eclipse.emf.edit.command.CommandParameter}s
+   * describing all of the children that can be created under this object.
+   * <!-- begin-user-doc -->
+   * <!-- end-user-doc -->
+   *
+   * @generated
+   */
+  protected void collectNewChildDescriptors(Collection newChildDescriptors, Object object) {
+    super.collectNewChildDescriptors(newChildDescriptors, object);
+  }
 
-    /**
-     * This handles model notifications by calling {@link #updateChildren} to update any cached
-     * children and by creating a viewer notification, which it passes to {@link #fireNotifyChanged}.
-     * <!-- begin-user-doc --> <!-- end-user-doc -->
-     * 
-     * @generated
-     */
-    public void notifyChanged( Notification notification ) {
-        updateChildren(notification);
-        super.notifyChanged(notification);
-    }
-
-    /**
-     * This adds to the collection of {@link org.eclipse.emf.edit.command.CommandParameter}s
-     * describing all of the children that can be created under this object. <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
-     * 
-     * @generated
-     */
-    protected void collectNewChildDescriptors( Collection newChildDescriptors, Object object ) {
-        super.collectNewChildDescriptors(newChildDescriptors, object);
-    }
-
-    /**
-     * Return the resource locator for this item provider's resources. <!-- begin-user-doc --> <!--
-     * end-user-doc -->
-     * 
-     * @generated
-     */
-    public ResourceLocator getResourceLocator() {
-        return ProjectEditPlugin.INSTANCE;
-    }
-
+  /**
+   * Return the resource locator for this item provider's resources.
+   * <!-- begin-user-doc -->
+   * <!--
+   * end-user-doc -->
+   *
+   * @generated
+   */
+  public ResourceLocator getResourceLocator() {
+    return ProjectEditPlugin.INSTANCE;
+  }
 }

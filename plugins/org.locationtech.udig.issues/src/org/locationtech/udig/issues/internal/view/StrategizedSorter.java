@@ -9,70 +9,67 @@
  */
 package org.locationtech.udig.issues.internal.view;
 
+import org.eclipse.jface.viewers.Viewer;
+import org.eclipse.jface.viewers.ViewerSorter;
 import org.locationtech.udig.issues.Column;
 import org.locationtech.udig.issues.IIssuesViewSorter;
 
-import org.eclipse.jface.viewers.Viewer;
-import org.eclipse.jface.viewers.ViewerSorter;
-
 /**
  * Delegates sorting to a {@link IIssuesViewSorter} object
- * 
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class StrategizedSorter extends ViewerSorter {
 
-    private IIssuesViewSorter strategy;
-    private Column column = Column.PRIORITY;
-    private boolean reverse = false;
-    private ViewerSorter defaultSorter=new ViewerSorter();
-    /**
-     * Gets the current strategy being used.
-     *
-     * @return strategy being used.
-     */
-    public IIssuesViewSorter getStrategy() {
-        return strategy;
-    }
+  private IIssuesViewSorter strategy;
+  private Column column = Column.PRIORITY;
+  private boolean reverse = false;
+  private ViewerSorter defaultSorter = new ViewerSorter();
+  /**
+   * Gets the current strategy being used.
+   *
+   * @return strategy being used.
+   */
+  public IIssuesViewSorter getStrategy() {
+    return strategy;
+  }
 
-    /**
-     * Sets the strategy being used.
-     *
-     * @param newStrategy the new strategy to use.
-     */
-    public void setStrategy( IIssuesViewSorter newStrategy ) {
-        strategy=newStrategy;
-    }
-    
-    @Override
-    public int compare( Viewer viewer, Object e1, Object e2 ) {
-        return strategy.compare(viewer, defaultSorter, column, !reverse, e1, e2);
-    }
-    
+  /**
+   * Sets the strategy being used.
+   *
+   * @param newStrategy the new strategy to use.
+   */
+  public void setStrategy(IIssuesViewSorter newStrategy) {
+    strategy = newStrategy;
+  }
 
-    public Column getColumn() {
-        return column;
-    }
-    public void setColumn( Column column ) {
-        this.column = column;
-    }
+  @Override
+  public int compare(Viewer viewer, Object e1, Object e2) {
+    return strategy.compare(viewer, defaultSorter, column, !reverse, e1, e2);
+  }
 
-    public boolean isReverse() {
-        return reverse;
-    }
+  public Column getColumn() {
+    return column;
+  }
 
-    public void setReverse( boolean reverse ) {
-        this.reverse = reverse;
-    }
+  public void setColumn(Column column) {
+    this.column = column;
+  }
 
-    public int category( Object element ) {
-        return strategy.category(defaultSorter, element);
-    }
+  public boolean isReverse() {
+    return reverse;
+  }
 
-    public boolean isSorterProperty( Object element, String property ) {
-        return strategy.isSorterProperty(defaultSorter, element, property);
-    }
+  public void setReverse(boolean reverse) {
+    this.reverse = reverse;
+  }
 
-    
+  public int category(Object element) {
+    return strategy.category(defaultSorter, element);
+  }
+
+  public boolean isSorterProperty(Object element, String property) {
+    return strategy.isSorterProperty(defaultSorter, element, property);
+  }
 }

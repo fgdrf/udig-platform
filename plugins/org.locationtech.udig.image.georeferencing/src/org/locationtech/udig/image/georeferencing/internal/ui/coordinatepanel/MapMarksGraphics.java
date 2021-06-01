@@ -1,10 +1,10 @@
 /* Image Georeferencing
- * 
- * Axios Engineering 
- *      http://www.axios.es 
+ *
+ * Axios Engineering
+ *      http://www.axios.es
  *
  * (C) 2011, Axios Engineering S.L. (Axios)
- * 
+ *
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License v1.0
  * (http://www.eclipse.org/legal/epl-v10.html), and the Axios BSD
@@ -20,348 +20,321 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
-
+import org.locationtech.jts.geom.Coordinate;
+import org.locationtech.udig.image.georeferencing.internal.process.MarkModel;
+import org.locationtech.udig.image.georeferencing.internal.ui.InputEvent;
+import org.locationtech.udig.image.georeferencing.internal.ui.MouseSelectionListener;
+import org.locationtech.udig.image.georeferencing.internal.ui.imagepanel.ImageComposite;
 import org.locationtech.udig.mapgraphic.MapGraphic;
 import org.locationtech.udig.mapgraphic.MapGraphicContext;
 import org.locationtech.udig.project.IMap;
 import org.locationtech.udig.project.ui.ApplicationGIS;
 
-import org.locationtech.jts.geom.Coordinate;
-
-import org.locationtech.udig.image.georeferencing.internal.process.MarkModel;
-import org.locationtech.udig.image.georeferencing.internal.ui.InputEvent;
-import org.locationtech.udig.image.georeferencing.internal.ui.MouseSelectionListener;
-import org.locationtech.udig.image.georeferencing.internal.ui.imagepanel.ImageComposite;
-
 /**
  * Responsible of drawing the mark collection on the map.
- * 
- * It contains a list of {@link MarkMapPresenterImp}.
- * 
+ *
+ * <p>It contains a list of {@link MarkMapPresenterImp}.
+ *
  * @author Mauricio Pazos (www.axios.es)
  * @author Aritz Davila (www.axios.es)
  * @since 1.3.3
- * 
  */
 public final class MapMarksGraphics implements MapGraphic {
 
-	private Map<String, MarkMapPresenter>	markMapPresenterList				= Collections.synchronizedMap(new Hashtable<String, MarkMapPresenter>());
+  private Map<String, MarkMapPresenter> markMapPresenterList =
+      Collections.synchronizedMap(new Hashtable<String, MarkMapPresenter>());
 
-	private MarkMapPreview						preview								= null;
-	private Set<MouseSelectionListener>			listeners							= new HashSet<MouseSelectionListener>();
+  private MarkMapPreview preview = null;
+  private Set<MouseSelectionListener> listeners = new HashSet<MouseSelectionListener>();
 
-	private MouseSelectionListener				coordinatePanelSelectionListener	= null;
-	private MouseSelectionListener				imageSelectionListener				= null;
+  private MouseSelectionListener coordinatePanelSelectionListener = null;
+  private MouseSelectionListener imageSelectionListener = null;
 
-	/**
-	 * Constructor. Creates its listeners.
-	 */
-	public MapMarksGraphics() {
+  /** Constructor. Creates its listeners. */
+  public MapMarksGraphics() {
 
-		this.coordinatePanelSelectionListener = new MouseSelectionListener() {
+    this.coordinatePanelSelectionListener =
+        new MouseSelectionListener() {
 
-			public void inEvent(MarkModel mark) {
+          public void inEvent(MarkModel mark) {
 
-				showFeedback(mark);
-			}
+            showFeedback(mark);
+          }
 
-			public void outEvent(MarkModel mark) {
+          public void outEvent(MarkModel mark) {
 
-				hideFeedback(mark);
-			}
-		};
+            hideFeedback(mark);
+          }
+        };
 
-		this.imageSelectionListener = new MouseSelectionListener() {
+    this.imageSelectionListener =
+        new MouseSelectionListener() {
 
-			public void inEvent(MarkModel mark) {
+          public void inEvent(MarkModel mark) {
 
-				showFeedback(mark);
-			}
+            showFeedback(mark);
+          }
 
-			public void outEvent(MarkModel mark) {
+          public void outEvent(MarkModel mark) {
 
-				hideFeedback(mark);
-			}
-		};
-	}
+            hideFeedback(mark);
+          }
+        };
+  }
 
-	/**
-	 * Adds his listeners to the given composites.
-	 * 
-	 * @param coordComposite
-	 *            {@link CoordinateTableComposite}.
-	 * @param imageComposite
-	 *            {@link ImageComposite}.
-	 */
-	public void associateListeners(CoordinateTableComposite coordComposite, ImageComposite imageComposite) {
+  /**
+   * Adds his listeners to the given composites.
+   *
+   * @param coordComposite {@link CoordinateTableComposite}.
+   * @param imageComposite {@link ImageComposite}.
+   */
+  public void associateListeners(
+      CoordinateTableComposite coordComposite, ImageComposite imageComposite) {
 
-		coordComposite.addMouseSelectionListener(coordinatePanelSelectionListener);
-		imageComposite.addMouseSelectionListener(imageSelectionListener);
-	}
+    coordComposite.addMouseSelectionListener(coordinatePanelSelectionListener);
+    imageComposite.addMouseSelectionListener(imageSelectionListener);
+  }
 
-	/**
-	 * Removes his listeners from the given composites.
-	 * 
-	 * @param coordComposite
-	 *            {@link CoordinateTableComposite}.
-	 * @param imageComposite
-	 *            {@link ImageComposite}.
-	 */
-	public void deleteAssociatedListeners(CoordinateTableComposite coordComposite, ImageComposite imageComposite) {
+  /**
+   * Removes his listeners from the given composites.
+   *
+   * @param coordComposite {@link CoordinateTableComposite}.
+   * @param imageComposite {@link ImageComposite}.
+   */
+  public void deleteAssociatedListeners(
+      CoordinateTableComposite coordComposite, ImageComposite imageComposite) {
 
-		coordComposite.deleteMouseSelectionListener(coordinatePanelSelectionListener);
-		imageComposite.deleteMouseSelectionListener(imageSelectionListener);
-	}
+    coordComposite.deleteMouseSelectionListener(coordinatePanelSelectionListener);
+    imageComposite.deleteMouseSelectionListener(imageSelectionListener);
+  }
 
-	/*
-	 * (non-Javadoc)
-	 * 
-	 * @see
-	 * org.locationtech.udig.mapgraphic.MapGraphic#draw(org.locationtech.udig.
-	 * mapgraphic.MapGraphicContext)
-	 */
-	public void draw(MapGraphicContext context) {
+  /*
+   * (non-Javadoc)
+   *
+   * @see
+   * org.locationtech.udig.mapgraphic.MapGraphic#draw(org.locationtech.udig.
+   * mapgraphic.MapGraphicContext)
+   */
+  public void draw(MapGraphicContext context) {
 
-		Set<Entry<String, MarkMapPresenter>> entrySet = markMapPresenterList.entrySet();
-		Iterator<Entry<String, MarkMapPresenter>> iter = entrySet.iterator();
-		while (iter.hasNext()) {
+    Set<Entry<String, MarkMapPresenter>> entrySet = markMapPresenterList.entrySet();
+    Iterator<Entry<String, MarkMapPresenter>> iter = entrySet.iterator();
+    while (iter.hasNext()) {
 
-			Entry<String, MarkMapPresenter> entry = iter.next();
-			MarkMapPresenter presenter = entry.getValue();
-			presenter.setContext(context);
-			presenter.draw();
-		}
+      Entry<String, MarkMapPresenter> entry = iter.next();
+      MarkMapPresenter presenter = entry.getValue();
+      presenter.setContext(context);
+      presenter.draw();
+    }
 
-		if (preview != null) {
-			preview.setContext(context);
-			preview.draw();
-		}
+    if (preview != null) {
+      preview.setContext(context);
+      preview.draw();
+    }
+  }
 
-	}
+  /**
+   * Add a {@link MarkMapPresenterImp} to the list.
+   *
+   * @param markPresenter A map presenter.
+   */
+  public void addMarkMapPresenter(MarkMapPresenter markPresenter) {
 
-	/**
-	 * Add a {@link MarkMapPresenterImp} to the list.
-	 * 
-	 * @param markPresenter
-	 *            A map presenter.
-	 */
-	public void addMarkMapPresenter(MarkMapPresenter markPresenter) {
+    markMapPresenterList.put(markPresenter.getMarkModel().getID(), markPresenter);
+  }
 
-		markMapPresenterList.put(markPresenter.getMarkModel().getID(), markPresenter);
-	}
+  /** Clear all the presenters. */
+  public void clear() {
 
-	/**
-	 * Clear all the presenters.
-	 */
-	public void clear() {
+    markMapPresenterList.clear();
+  }
 
-		markMapPresenterList.clear();
-	}
+  /**
+   * Get the {@link MarkMapPresenterImp} list.
+   *
+   * @return The map list containing the presenters.
+   */
+  public Map<String, MarkMapPresenter> getPresenters() {
 
-	/**
-	 * Get the {@link MarkMapPresenterImp} list.
-	 * 
-	 * @return The map list containing the presenters.
-	 */
-	public Map<String, MarkMapPresenter> getPresenters() {
+    return markMapPresenterList;
+  }
 
-		return markMapPresenterList;
-	}
+  /**
+   *
+   *
+   * <pre>
+   * Manages the D&D event which is divided into 3 parts:
+   *
+   * -Mouse_down: Find the presenter that is under the given point and creates a preview.
+   * -Mouse_drag: Updates the preview with the current point position.
+   * -Mouse_up: Deletes the preview and update the coordinate of the mark model that has been moved.
+   *
+   * This method also manages when to show or not the feedback of the presenters.
+   * </pre>
+   *
+   * @param event Input event.
+   * @param point Point related to the map.
+   */
+  public void eventhandler(InputEvent event, Point point) {
 
-	/**
-	 * <p>
-	 * 
-	 * <pre>
-	 * Manages the D&D event which is divided into 3 parts:
-	 * 
-	 * -Mouse_down: Find the presenter that is under the given point and creates a preview.
-	 * -Mouse_drag: Updates the preview with the current point position.
-	 * -Mouse_up: Deletes the preview and update the coordinate of the mark model that has been moved.
-	 * 
-	 * This method also manages when to show or not the feedback of the presenters.
-	 * </pre>
-	 * 
-	 * </p>
-	 * 
-	 * @param event
-	 *            Input event.
-	 * @param point
-	 *            Point related to the map.
-	 */
-	public void eventhandler(InputEvent event, Point point) {
+    switch (event) {
+      case MOUSE_DOWN:
 
-		switch (event) {
-		case MOUSE_DOWN:
+        // see if this event affect any of the presenters
+        Set<Entry<String, MarkMapPresenter>> entrySet = markMapPresenterList.entrySet();
+        Iterator<Entry<String, MarkMapPresenter>> iter = entrySet.iterator();
+        while (iter.hasNext()) {
 
-			// see if this event affect any of the presenters
-			Set<Entry<String, MarkMapPresenter>> entrySet = markMapPresenterList.entrySet();
-			Iterator<Entry<String, MarkMapPresenter>> iter = entrySet.iterator();
-			while (iter.hasNext()) {
+          Entry<String, MarkMapPresenter> entry = iter.next();
+          MarkMapPresenter presenter = entry.getValue();
 
-				Entry<String, MarkMapPresenter> entry = iter.next();
-				MarkMapPresenter presenter = entry.getValue();
+          if (presenter.eventHandler(event, point.x, point.y)) {
+            // create the preview
+            this.preview = new MarkMapPreview(presenter);
+          }
+        }
 
-				if (presenter.eventHandler(event, point.x, point.y)) {
-					// create the preview
-					this.preview = new MarkMapPreview(presenter);
-				}
-			}
+        break;
+      case MOUSE_DRAG:
+        if (this.preview != null) {
+          this.preview.eventHandler(event, point.x, point.y);
+        } else {
+          showFeedback(event, point.x, point.y);
+        }
 
-			break;
-		case MOUSE_DRAG:
+        break;
+      case MOUSE_UP:
+        if (this.preview != null) {
 
-			if (this.preview != null) {
-				this.preview.eventHandler(event, point.x, point.y);
-			} else {
-				showFeedback(event, point.x, point.y);
-			}
+          // TODO do we need to validate?
 
-			break;
-		case MOUSE_UP:
+          IMap map = ApplicationGIS.getActiveMap();
+          Coordinate newCoord = map.getViewportModel().pixelToWorld(point.x, point.y);
 
-			if (this.preview != null) {
+          this.preview.getMarkModel().updateCoordinatePosition(newCoord);
+          this.preview.delete();
+          this.preview = null;
+        }
+        break;
+      default:
+        break;
+    }
+  }
 
-				// TODO do we need to validate?
+  /**
+   * Shows the feedback and broadcast which mark is getting affected by the feedback to the
+   * listeners.
+   *
+   * @param inputEvent Input event.
+   * @param x Map position.
+   * @param y Map position.
+   */
+  public void showFeedback(InputEvent inputEvent, int x, int y) {
 
-				IMap map = ApplicationGIS.getActiveMap();
-				Coordinate newCoord = map.getViewportModel().pixelToWorld(point.x, point.y);
+    // see if this event affect any of the presenters
+    Set<Entry<String, MarkMapPresenter>> entrySet = markMapPresenterList.entrySet();
+    Iterator<Entry<String, MarkMapPresenter>> iter = entrySet.iterator();
+    while (iter.hasNext()) {
 
-				this.preview.getMarkModel().updateCoordinatePosition(newCoord);
-				this.preview.delete();
-				this.preview = null;
-			}
-			break;
-		default:
-			break;
-		}
-	}
+      Entry<String, MarkMapPresenter> entry = iter.next();
+      MarkMapPresenter presenter = entry.getValue();
 
-	/**
-	 * Shows the feedback and broadcast which mark is getting affected by the
-	 * feedback to the listeners.
-	 * 
-	 * @param inputEvent
-	 *            Input event.
-	 * @param x
-	 *            Map position.
-	 * @param y
-	 *            Map position.
-	 */
-	public void showFeedback(InputEvent inputEvent, int x, int y) {
+      if (presenter.eventHandler(inputEvent, x, y)) {
+        presenter.showSelectedFeedback(true);
+        broadcastMouseInEvent(presenter.getMarkModel());
+      } else {
+        presenter.showSelectedFeedback(false);
+        broadcastMouseOutEvent(presenter.getMarkModel());
+      }
+    }
+  }
 
-		// see if this event affect any of the presenters
-		Set<Entry<String, MarkMapPresenter>> entrySet = markMapPresenterList.entrySet();
-		Iterator<Entry<String, MarkMapPresenter>> iter = entrySet.iterator();
-		while (iter.hasNext()) {
+  /**
+   * Adds a {@link MouseSelectionListener}.
+   *
+   * @param listener The listener.
+   */
+  public void addMouseSelectionListener(MouseSelectionListener listener) {
 
-			Entry<String, MarkMapPresenter> entry = iter.next();
-			MarkMapPresenter presenter = entry.getValue();
+    listeners.add(listener);
+  }
 
-			if (presenter.eventHandler(inputEvent, x, y)) {
-				presenter.showSelectedFeedback(true);
-				broadcastMouseInEvent(presenter.getMarkModel());
-			} else {
-				presenter.showSelectedFeedback(false);
-				broadcastMouseOutEvent(presenter.getMarkModel());
-			}
-		}
-	}
+  /**
+   * Delete a {@link MouseSelectionListener}.
+   *
+   * @param listener The listener.
+   */
+  public void deleteMouseSelectionListener(MouseSelectionListener listener) {
 
-	/**
-	 * Adds a {@link MouseSelectionListener}.
-	 * 
-	 * @param listener
-	 *            The listener.
-	 */
-	public void addMouseSelectionListener(MouseSelectionListener listener) {
+    listeners.remove(listener);
+  }
 
-		listeners.add(listener);
-	}
+  /**
+   * Broadcast to all the listeners that the given mark is under the mouse position.
+   *
+   * @param mark The mark model.
+   */
+  private void broadcastMouseInEvent(MarkModel mark) {
 
-	/**
-	 * Delete a {@link MouseSelectionListener}.
-	 * 
-	 * @param listener
-	 *            The listener.
-	 */
-	public void deleteMouseSelectionListener(MouseSelectionListener listener) {
+    for (MouseSelectionListener listener : listeners) {
+      listener.inEvent(mark);
+    }
+  }
 
-		listeners.remove(listener);
-	}
+  /**
+   * Broadcast to all the listeners that the given mark is not under the mouse position.
+   *
+   * @param mark The mark model.
+   */
+  private void broadcastMouseOutEvent(MarkModel mark) {
 
-	/**
-	 * Broadcast to all the listeners that the given mark is under the mouse
-	 * position.
-	 * 
-	 * @param mark
-	 *            The mark model.
-	 */
-	private void broadcastMouseInEvent(MarkModel mark) {
+    for (MouseSelectionListener listener : listeners) {
+      listener.outEvent(mark);
+    }
+  }
 
-		for (MouseSelectionListener listener : listeners) {
-			listener.inEvent(mark);
-		}
-	}
+  /**
+   * Find the given mark inside the list of {@link MarkMapPresenterImp}s and shows the feedback.
+   *
+   * @param mark The mark model.
+   */
+  private void showFeedback(MarkModel mark) {
 
-	/**
-	 * Broadcast to all the listeners that the given mark is not under the mouse
-	 * position.
-	 * 
-	 * @param mark
-	 *            The mark model.
-	 */
-	private void broadcastMouseOutEvent(MarkModel mark) {
+    // find the presenter that contains the given mark.
+    Set<Entry<String, MarkMapPresenter>> entrySet = markMapPresenterList.entrySet();
+    Iterator<Entry<String, MarkMapPresenter>> iter = entrySet.iterator();
+    while (iter.hasNext()) {
 
-		for (MouseSelectionListener listener : listeners) {
-			listener.outEvent(mark);
-		}
-	}
+      Entry<String, MarkMapPresenter> entry = iter.next();
+      MarkMapPresenter presenter = entry.getValue();
 
-	/**
-	 * Find the given mark inside the list of {@link MarkMapPresenterImp}s and
-	 * shows the feedback.
-	 * 
-	 * @param mark
-	 *            The mark model.
-	 */
-	private void showFeedback(MarkModel mark) {
+      if (presenter.getMarkModel().getID().equals(mark.getID())) {
+        presenter.showSelectedFeedback(true);
+      } else {
+        presenter.showSelectedFeedback(false);
+      }
+    }
+  }
 
-		// find the presenter that contains the given mark.
-		Set<Entry<String, MarkMapPresenter>> entrySet = markMapPresenterList.entrySet();
-		Iterator<Entry<String, MarkMapPresenter>> iter = entrySet.iterator();
-		while (iter.hasNext()) {
+  /**
+   * Find the given mark inside the list of {@link MarkMapPresenterImp}s and establish to not show
+   * the feedback.
+   *
+   * @param mark The mark model.
+   */
+  private void hideFeedback(MarkModel mark) {
 
-			Entry<String, MarkMapPresenter> entry = iter.next();
-			MarkMapPresenter presenter = entry.getValue();
+    // find the presenter that contains the given mark.
+    Set<Entry<String, MarkMapPresenter>> entrySet = markMapPresenterList.entrySet();
+    Iterator<Entry<String, MarkMapPresenter>> iter = entrySet.iterator();
+    while (iter.hasNext()) {
 
-			if (presenter.getMarkModel().getID().equals(mark.getID())) {
-				presenter.showSelectedFeedback(true);
-			} else {
-				presenter.showSelectedFeedback(false);
-			}
-		}
-	}
+      Entry<String, MarkMapPresenter> entry = iter.next();
+      MarkMapPresenter presenter = entry.getValue();
 
-	/**
-	 * Find the given mark inside the list of {@link MarkMapPresenterImp}s and
-	 * establish to not show the feedback.
-	 * 
-	 * @param mark
-	 *            The mark model.
-	 */
-	private void hideFeedback(MarkModel mark) {
-
-		// find the presenter that contains the given mark.
-		Set<Entry<String, MarkMapPresenter>> entrySet = markMapPresenterList.entrySet();
-		Iterator<Entry<String, MarkMapPresenter>> iter = entrySet.iterator();
-		while (iter.hasNext()) {
-
-			Entry<String, MarkMapPresenter> entry = iter.next();
-			MarkMapPresenter presenter = entry.getValue();
-
-			if (presenter.getMarkModel().getID().equals(mark.getID())) {
-				presenter.showSelectedFeedback(false);
-			}
-		}
-	}
+      if (presenter.getMarkModel().getID().equals(mark.getID())) {
+        presenter.showSelectedFeedback(false);
+      }
+    }
+  }
 }

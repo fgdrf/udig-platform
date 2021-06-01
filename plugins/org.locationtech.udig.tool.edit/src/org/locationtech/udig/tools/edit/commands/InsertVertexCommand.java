@@ -9,6 +9,9 @@
  */
 package org.locationtech.udig.tools.edit.commands;
 
+import org.eclipse.core.runtime.IProgressMonitor;
+import org.eclipse.core.runtime.SubProgressMonitor;
+import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.udig.core.IBlockingProvider;
 import org.locationtech.udig.project.command.AbstractCommand;
 import org.locationtech.udig.project.command.UndoableMapCommand;
@@ -26,93 +29,96 @@ import org.locationtech.udig.tools.edit.support.Point;
 import org.locationtech.udig.tools.edit.support.PrimitiveShape;
 import org.locationtech.udig.tools.edit.support.Selection;
 
-import org.eclipse.core.runtime.IProgressMonitor;
-import org.eclipse.core.runtime.SubProgressMonitor;
-
-import org.locationtech.jts.geom.Coordinate;
-
 /**
  * Command for inserting a Vertex to a {@link org.locationtech.udig.tools.edit.support.EditGeom}
- * 
+ *
  * @author jones
  * @since 1.1.0
  */
 public class InsertVertexCommand extends AbstractCommand implements UndoableMapCommand {
 
-    private final Coordinate toAdd;
-    private final IBlockingProvider<PrimitiveShape> shape;
-    private final EditBlackboard board;
-    private int index;
-    private final IMapDisplay mapDisplay;
-    private EditToolHandler handler;
-    private Selection oldSelection;
-    private Point point;
+  private final Coordinate toAdd;
+  private final IBlockingProvider<PrimitiveShape> shape;
+  private final EditBlackboard board;
+  private int index;
+  private final IMapDisplay mapDisplay;
+  private EditToolHandler handler;
+  private Selection oldSelection;
+  private Point point;
 
-    public InsertVertexCommand(EditToolHandler handler, EditBlackboard board, IMapDisplay display, IBlockingProvider<PrimitiveShape> shape, Point toAdd, int index, boolean useSnapping ) {
-        this.board=board;
-        this.shape=shape;
-        this.index=index;
-        this.mapDisplay=display;
-        this.handler=handler;
-        this.point = toAdd;
-        this.toAdd=performSnapCalculation(toAdd, useSnapping);
-    }
-    
+  public InsertVertexCommand(
+      EditToolHandler handler,
+      EditBlackboard board,
+      IMapDisplay display,
+      IBlockingProvider<PrimitiveShape> shape,
+      Point toAdd,
+      int index,
+      boolean useSnapping) {
+    this.board = board;
+    this.shape = shape;
+    this.index = index;
+    this.mapDisplay = display;
+    this.handler = handler;
+    this.point = toAdd;
+    this.toAdd = performSnapCalculation(toAdd, useSnapping);
+  }
 
-    private Coordinate performSnapCalculation(Point point, boolean useSnapping) {
-        Coordinate toCoord = board.toCoord(point);
-        if( useSnapping ){
-        Coordinate newCoord = EditUtils.instance.getClosestSnapPoint(handler, board,point,false,
-                PreferenceUtil.instance().getSnapBehaviour(), handler.getCurrentState());
-        if( newCoord!=null ){
-            this.point = board.toPoint(newCoord);
-            return newCoord;
-        }
-        return toCoord;
-        }
-        
-        return toCoord;
-    }
-    
-    public void rollback( IProgressMonitor monitor ) throws Exception {
-        board.startBatchingEvents();
-
-        if (handler.getContext().getMapDisplay() != null) {
-            IAnimation animation = new DeleteVertexAnimation(point);
-            AnimationUpdater.runTimer(handler.getContext().getMapDisplay(), animation);
-        }
-        
-        board.removeCoordinate(index, toAdd, shape.get(new SubProgressMonitor(monitor, 1)));
-        board.selectionClear();
-        board.selectionAddAll(oldSelection);
-        board.fireBatchedEvents();
-        
-        if ( getMap()!=null )
-            handler.repaint();
-
+  private Coordinate performSnapCalculation(Point point, boolean useSnapping) {
+    Coordinate toCoord = board.toCoord(point);
+    if (useSnapping) {
+      Coordinate newCoord =
+          EditUtils.instance.getClosestSnapPoint(
+              handler,
+              board,
+              point,
+              false,
+              PreferenceUtil.instance().getSnapBehaviour(),
+              handler.getCurrentState());
+      if (newCoord != null) {
+        this.point = board.toPoint(newCoord);
+        return newCoord;
+      }
+      return toCoord;
     }
 
-    public void run( IProgressMonitor monitor ) throws Exception {
-        board.startBatchingEvents();
-        PrimitiveShape primitiveShape = shape.get(new SubProgressMonitor(monitor, 1));
-        board.insertCoordinate( toAdd, index, primitiveShape);
-        oldSelection=new Selection(board.getSelection());
-        oldSelection.disconnect();
-        board.selectionClear();
-        board.selectionAdd(point);
-        board.fireBatchedEvents();
-        if ( getMap()!=null )
-            handler.repaint();
-        
-        if( mapDisplay!=null ){
-            IAnimation animation=new AddVertexAnimation(point.getX(), point.getY());
-            AnimationUpdater.runTimer(mapDisplay, animation);
-            handler.repaint();                
-        }
+    return toCoord;
+  }
+
+  public void rollback(IProgressMonitor monitor) throws Exception {
+    board.startBatchingEvents();
+
+    if (handler.getContext().getMapDisplay() != null) {
+      IAnimation animation = new DeleteVertexAnimation(point);
+      AnimationUpdater.runTimer(handler.getContext().getMapDisplay(), animation);
     }
 
-    public String getName() {
-        return Messages.InsertVertexCommand_name1+toAdd+Messages.InsertVertexCommand_name2+index;
-    }
+    board.removeCoordinate(index, toAdd, shape.get(new SubProgressMonitor(monitor, 1)));
+    board.selectionClear();
+    board.selectionAddAll(oldSelection);
+    board.fireBatchedEvents();
 
+    if (getMap() != null) handler.repaint();
+  }
+
+  public void run(IProgressMonitor monitor) throws Exception {
+    board.startBatchingEvents();
+    PrimitiveShape primitiveShape = shape.get(new SubProgressMonitor(monitor, 1));
+    board.insertCoordinate(toAdd, index, primitiveShape);
+    oldSelection = new Selection(board.getSelection());
+    oldSelection.disconnect();
+    board.selectionClear();
+    board.selectionAdd(point);
+    board.fireBatchedEvents();
+    if (getMap() != null) handler.repaint();
+
+    if (mapDisplay != null) {
+      IAnimation animation = new AddVertexAnimation(point.getX(), point.getY());
+      AnimationUpdater.runTimer(mapDisplay, animation);
+      handler.repaint();
+    }
+  }
+
+  public String getName() {
+    return Messages.InsertVertexCommand_name1 + toAdd + Messages.InsertVertexCommand_name2 + index;
+  }
 }

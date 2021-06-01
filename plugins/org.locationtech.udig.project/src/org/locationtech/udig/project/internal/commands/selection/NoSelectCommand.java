@@ -12,52 +12,43 @@ package org.locationtech.udig.project.internal.commands.selection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.Map.Entry;
-
+import java.util.Set;
+import org.eclipse.core.runtime.IProgressMonitor;
 import org.locationtech.udig.project.command.AbstractCommand;
 import org.locationtech.udig.project.command.UndoableMapCommand;
 import org.locationtech.udig.project.internal.Layer;
 import org.locationtech.udig.project.internal.Messages;
-
-import org.eclipse.core.runtime.IProgressMonitor;
 import org.opengis.filter.Filter;
 
 /**
  * A command that removes all selection.
- * 
+ *
  * @author jeichar
  * @since 0.2
  */
 public class NoSelectCommand extends AbstractCommand implements UndoableMapCommand {
 
-    private Map<Layer, Filter> undoState=new HashMap<Layer, Filter>();
-    /**
-     * @see org.locationtech.udig.project.internal.command.MapCommand#run()
-     */
-    public void run( IProgressMonitor monitor ) {
-        List<Layer> layers = getMap().getLayersInternal();
-        for( Layer layer : layers ) {
-            undoState.put(layer, layer.getFilter());
-        }
-        getMap().select(Filter.EXCLUDE);
+  private Map<Layer, Filter> undoState = new HashMap<Layer, Filter>();
+  /** @see org.locationtech.udig.project.internal.command.MapCommand#run() */
+  public void run(IProgressMonitor monitor) {
+    List<Layer> layers = getMap().getLayersInternal();
+    for (Layer layer : layers) {
+      undoState.put(layer, layer.getFilter());
     }
+    getMap().select(Filter.EXCLUDE);
+  }
 
-    /**
-     * @see org.locationtech.udig.project.command.UndoableCommand#rollback()
-     */
-    public void rollback( IProgressMonitor monitor ) throws Exception {
-        Set<Entry<Layer, Filter>> state = undoState.entrySet();
-        for( Entry<Layer, Filter> entry : state ) {
-            entry.getKey().setFilter(entry.getValue());
-        }
+  /** @see org.locationtech.udig.project.command.UndoableCommand#rollback() */
+  public void rollback(IProgressMonitor monitor) throws Exception {
+    Set<Entry<Layer, Filter>> state = undoState.entrySet();
+    for (Entry<Layer, Filter> entry : state) {
+      entry.getKey().setFilter(entry.getValue());
     }
+  }
 
-    /**
-     * @see org.locationtech.udig.project.command.MapCommand#getName()
-     */
-    public String getName() {
-        return Messages.NoSelectCommand_cancelSelections; 
-    }
-
+  /** @see org.locationtech.udig.project.command.MapCommand#getName() */
+  public String getName() {
+    return Messages.NoSelectCommand_cancelSelections;
+  }
 }

@@ -11,44 +11,43 @@ package org.locationtech.udig.catalog.document;
 
 /**
  * Base interface for document sources that support attachments and document linking.
- * 
+ *
  * @author Naz Chan
  */
 public interface IAbstractAttachmentSource extends IAbstractDocumentSource {
 
-    /**
-     * Checks if the source allows attaching new documents.
-     * 
-     * @return true if allowed, otherwise false
-     */
-    public boolean canAttach();
+  /**
+   * Checks if the source allows attaching new documents.
+   *
+   * @return true if allowed, otherwise false
+   */
+  public boolean canAttach();
 
-    /**
-     * Checks if the source allows linking file documents.
-     * 
-     * @return true if allowed, otherwise false
-     */
-    public boolean canLinkFile();
+  /**
+   * Checks if the source allows linking file documents.
+   *
+   * @return true if allowed, otherwise false
+   */
+  public boolean canLinkFile();
 
-    /**
-     * Checks if the source allows linking web documents.
-     * 
-     * @return true if allowed, otherwise false
-     */
-    public boolean canLinkWeb();
+  /**
+   * Checks if the source allows linking web documents.
+   *
+   * @return true if allowed, otherwise false
+   */
+  public boolean canLinkWeb();
 
-    /**
-     * Checks if the source allows updating documents.
-     * 
-     * @return true if allowed, otherwise false
-     */
-    public boolean canUpdate();
+  /**
+   * Checks if the source allows updating documents.
+   *
+   * @return true if allowed, otherwise false
+   */
+  public boolean canUpdate();
 
-    /**
-     * Checks if the source allows removing documents.
-     * 
-     * @return true if allowed, otherwise false
-     */
-    public boolean canRemove();
-
+  /**
+   * Checks if the source allows removing documents.
+   *
+   * @return true if allowed, otherwise false
+   */
+  public boolean canRemove();
 }

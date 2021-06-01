@@ -16,129 +16,123 @@ import org.locationtech.udig.project.render.ViewportModelEvent.EventType;
 import org.locationtech.udig.ui.CRSChooserDialog;
 import org.opengis.referencing.crs.CoordinateReferenceSystem;
 
-/**
- * Displays a the current CRS and allows to change it
- */
+/** Displays a the current CRS and allows to change it */
 public final class CRSContributionItem extends ContributionItem {
 
-    private static final int MINIMUM_WIDTH = 120;
+  private static final int MINIMUM_WIDTH = 120;
 
-    private static final String CRS_ITEM_ID = "CRS Display"; //$NON-NLS-1$
+  private static final String CRS_ITEM_ID = "CRS Display"; // $NON-NLS-1$
 
-    private static final int MAX_LENGTH = 12;
+  private static final int MAX_LENGTH = 12;
 
-    private final MapEditorPart mapEditor;
+  private final MapEditorPart mapEditor;
 
-    private Button button;
+  private Button button;
 
-    private IViewportModelListener viewportModelListener = event -> {
+  private IViewportModelListener viewportModelListener =
+      event -> {
         if (event.getType() == EventType.CRS) {
-            Display display = PlatformUI.getWorkbench().getDisplay();
-            if (display != null && !display.isDisposed()) {
-                display.asyncExec(this::update);
-            }
+          Display display = PlatformUI.getWorkbench().getDisplay();
+          if (display != null && !display.isDisposed()) {
+            display.asyncExec(this::update);
+          }
         }
-    };
+      };
 
-    /**
-     * Create new StatusBarLabel object
-     */
-    public CRSContributionItem(MapEditorPart mapEditor) {
-        super(CRS_ITEM_ID);
-        this.mapEditor = mapEditor;
-        this.mapEditor.getMap().getViewportModel().addViewportModelListener(viewportModelListener);
+  /** Create new StatusBarLabel object */
+  public CRSContributionItem(MapEditorPart mapEditor) {
+    super(CRS_ITEM_ID);
+    this.mapEditor = mapEditor;
+    this.mapEditor.getMap().getViewportModel().addViewportModelListener(viewportModelListener);
+  }
+
+  @Override
+  public boolean isDynamic() {
+    return true;
+  }
+
+  @Override
+  public void dispose() {
+    this.mapEditor.getMap().getViewportModel().removeViewportModelListener(viewportModelListener);
+  }
+
+  /** Updates the crs label in the statusbar. */
+  @Override
+  public void update() {
+    if (mapEditor == null) {
+      return;
+    }
+    final Map map = mapEditor.getMap();
+    if (map == null) {
+      mapEditor.getSite().getPage().closeEditor(mapEditor, false);
+      return;
     }
 
-    @Override
-    public boolean isDynamic() {
-        return true;
+    final CoordinateReferenceSystem crs = map.getViewportModel().getCRS();
+    if (crs == null || crs.getName() == null) {
+      return;
     }
 
-    @Override
-    public void dispose() {
-        this.mapEditor.getMap().getViewportModel()
-                .removeViewportModelListener(viewportModelListener);
-    }
+    setCRS(crs);
+  }
 
-    /**
-     * Updates the crs label in the statusbar.
-     */
-    @Override
-    public void update() {
-        if (mapEditor == null) {
-            return;
-        }
-        final Map map = mapEditor.getMap();
-        if (map == null) {
-            mapEditor.getSite().getPage().closeEditor(mapEditor, false);
-            return;
-        }
+  @Override
+  public void fill(Composite parent) {
+    new Label(parent, SWT.SEPARATOR);
 
-        final CoordinateReferenceSystem crs = map.getViewportModel().getCRS();
-        if (crs == null || crs.getName() == null) {
-            return;
-        }
+    button = new Button(parent, SWT.PUSH | SWT.FLAT);
 
-        setCRS(crs);
-    }
+    StatusLineLayoutData data = new StatusLineLayoutData();
+    data.widthHint = MINIMUM_WIDTH;
+    button.setLayoutData(data);
 
-    @Override
-    public void fill(Composite parent) {
-        new Label(parent, SWT.SEPARATOR);
+    button.addListener(SWT.Selection, (listener -> promptForCRS()));
 
-        button = new Button(parent, SWT.PUSH | SWT.FLAT);
+    update();
+  }
 
-        StatusLineLayoutData data = new StatusLineLayoutData();
-        data.widthHint = MINIMUM_WIDTH;
-        button.setLayoutData(data);
-
-        button.addListener(SWT.Selection, (listener -> promptForCRS()));
-
+  private void promptForCRS() {
+    final CoordinateReferenceSystem crs = this.mapEditor.getMap().getViewportModel().getCRS();
+    final CRSChooserDialog dialog = new CRSChooserDialog(this.mapEditor.getSite().getShell(), crs);
+    final int code = dialog.open();
+    if (Window.OK == code) {
+      final CoordinateReferenceSystem result = dialog.getResult();
+      if (!result.equals(crs)) {
         update();
+        this.mapEditor.getMap().sendCommandSync(new ChangeCRSCommand(result));
+      }
+    }
+  }
+
+  private void setCRS(CoordinateReferenceSystem crs) {
+    if (crs == null || crs.getName() == null) {
+      return;
     }
 
-    private void promptForCRS() {
-        final CoordinateReferenceSystem crs = this.mapEditor.getMap().getViewportModel().getCRS();
-        final CRSChooserDialog dialog = new CRSChooserDialog(this.mapEditor.getSite().getShell(),
-                crs);
-        final int code = dialog.open();
-        if (Window.OK == code) {
-            final CoordinateReferenceSystem result = dialog.getResult();
-            if (!result.equals(crs)) {
-                update();
-                this.mapEditor.getMap().sendCommandSync(new ChangeCRSCommand(result));
-            }
-        }
+    final String crsCode = crs.getName().getCode();
+    if (crsCode == null) {
+      return;
     }
 
-    private void setCRS(CoordinateReferenceSystem crs) {
-        if (crs == null || crs.getName() == null) {
-            return;
-        }
-
-        final String crsCode = crs.getName().getCode();
-        if (crsCode == null) {
-            return;
-        }
-
-        if (button == null || button.isDisposed()) {
-            return;
-        }
-        String buttonLabel = crsCode;
-
-        if (buttonLabel.length() > MAX_LENGTH) {
-            final int start2 = buttonLabel.length() - MAX_LENGTH / 2;
-            buttonLabel = buttonLabel.substring(0, MAX_LENGTH / 2)
-                    + "..." //$NON-NLS-1$
-                    + buttonLabel.substring(start2, buttonLabel.length());
-        }
-        button.setText(buttonLabel);
-        button.update();
-        try {
-            button.setToolTipText(crs.toWKT());
-        } catch (Exception e) {
-            // ignore any exception creating readable string for CRS
-            button.setToolTipText("");
-        }
+    if (button == null || button.isDisposed()) {
+      return;
     }
+    String buttonLabel = crsCode;
+
+    if (buttonLabel.length() > MAX_LENGTH) {
+      final int start2 = buttonLabel.length() - MAX_LENGTH / 2;
+      buttonLabel =
+          buttonLabel.substring(0, MAX_LENGTH / 2)
+              + "..." //$NON-NLS-1$
+              + buttonLabel.substring(start2, buttonLabel.length());
+    }
+    button.setText(buttonLabel);
+    button.update();
+    try {
+      button.setToolTipText(crs.toWKT());
+    } catch (Exception e) {
+      // ignore any exception creating readable string for CRS
+      button.setToolTipText("");
+    }
+  }
 }

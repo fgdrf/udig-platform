@@ -18,37 +18,33 @@ import org.eclipse.swt.widgets.Label;
 import org.locationtech.udig.filter.ComboExpressionViewer;
 
 public class FillEditorComponent {
-    private ComboExpressionViewer fillTypeViewer;
-    private ComboExpressionViewer colourViewer;
-    private ComboExpressionViewer opacityViewer;
-    
-    public void createControl(Composite parent) {
-        parent.setLayout(new GridLayout(2, false));
-        
-        Label label = new Label(parent, SWT.NONE);
-        label.setText("Fill Type");
-        label.setToolTipText("Select the type of fill");
-        label.setLayoutData(new GridData(SWT.LEFT, SWT.FILL, false, true));
-        fillTypeViewer = new ComboExpressionViewer(parent, SWT.SINGLE);
-        fillTypeViewer.getControl().setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
-        fillTypeViewer.getControl().setToolTipText("Select the type of fill");
-        
-        label = new Label(parent, SWT.NONE);
-        label.setText("Colour");
-        label.setToolTipText("Select fill colour");
-        label.setLayoutData(new GridData(SWT.LEFT, SWT.FILL, false, true));
-        colourViewer = new ComboExpressionViewer(parent, SWT.SINGLE);
-        colourViewer.getControl().setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
-        
-        label = new Label(parent, SWT.NONE);
-        label.setText("Opacity");
-        label.setToolTipText("Select the opacity");
-        label.setLayoutData(new GridData(SWT.LEFT, SWT.FILL, false, true));
-        opacityViewer = new ComboExpressionViewer(parent, SWT.SINGLE);
-        opacityViewer.getControl().setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
-            
-        
-        
-    }
+  private ComboExpressionViewer fillTypeViewer;
+  private ComboExpressionViewer colourViewer;
+  private ComboExpressionViewer opacityViewer;
 
+  public void createControl(Composite parent) {
+    parent.setLayout(new GridLayout(2, false));
+
+    Label label = new Label(parent, SWT.NONE);
+    label.setText("Fill Type");
+    label.setToolTipText("Select the type of fill");
+    label.setLayoutData(new GridData(SWT.LEFT, SWT.FILL, false, true));
+    fillTypeViewer = new ComboExpressionViewer(parent, SWT.SINGLE);
+    fillTypeViewer.getControl().setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
+    fillTypeViewer.getControl().setToolTipText("Select the type of fill");
+
+    label = new Label(parent, SWT.NONE);
+    label.setText("Colour");
+    label.setToolTipText("Select fill colour");
+    label.setLayoutData(new GridData(SWT.LEFT, SWT.FILL, false, true));
+    colourViewer = new ComboExpressionViewer(parent, SWT.SINGLE);
+    colourViewer.getControl().setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
+
+    label = new Label(parent, SWT.NONE);
+    label.setText("Opacity");
+    label.setToolTipText("Select the opacity");
+    label.setLayoutData(new GridData(SWT.LEFT, SWT.FILL, false, true));
+    opacityViewer = new ComboExpressionViewer(parent, SWT.SINGLE);
+    opacityViewer.getControl().setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
+  }
 }

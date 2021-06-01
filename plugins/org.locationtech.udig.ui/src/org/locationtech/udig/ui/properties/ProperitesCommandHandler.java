@@ -10,8 +10,6 @@
  */
 package org.locationtech.udig.ui.properties;
 
-import org.locationtech.udig.core.SelectionProviderForwarder;
-
 import org.eclipse.core.commands.AbstractHandler;
 import org.eclipse.core.commands.ExecutionEvent;
 import org.eclipse.core.commands.ExecutionException;
@@ -23,6 +21,7 @@ import org.eclipse.ui.IWorkbenchPart;
 import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.dialogs.PropertyDialogAction;
 import org.eclipse.ui.handlers.HandlerUtil;
+import org.locationtech.udig.core.SelectionProviderForwarder;
 
 /**
  * Used to pop open a {@link PreferenceDialog} taking care to filter the
@@ -42,31 +41,32 @@ import org.eclipse.ui.handlers.HandlerUtil;
  * @since 1.2.0
  */
 public class ProperitesCommandHandler extends AbstractHandler {
-    private Class<?> forwardType;
+  private Class<?> forwardType;
 
-    public ProperitesCommandHandler(Class<?> fowardType) {
-        this.forwardType = fowardType;
-    }
-    public Object execute(final ExecutionEvent event) throws ExecutionException {
+  public ProperitesCommandHandler(Class<?> fowardType) {
+    this.forwardType = fowardType;
+  }
 
-        final IWorkbenchWindow activeWorkbenchWindow = HandlerUtil.getActiveWorkbenchWindow(event);
-        
-        IShellProvider shellProvider = new IShellProvider() {
-            public Shell getShell() {
-            	return HandlerUtil.getActiveShell(event);
-            }
+  public Object execute(final ExecutionEvent event) throws ExecutionException {
+
+    final IWorkbenchWindow activeWorkbenchWindow = HandlerUtil.getActiveWorkbenchWindow(event);
+
+    IShellProvider shellProvider =
+        new IShellProvider() {
+          public Shell getShell() {
+            return HandlerUtil.getActiveShell(event);
+          }
         };
 
-        IWorkbenchPart activePart = activeWorkbenchWindow.getActivePage().getActivePart();
-        ISelectionProvider provider = activePart.getSite().getSelectionProvider();
+    IWorkbenchPart activePart = activeWorkbenchWindow.getActivePage().getActivePart();
+    ISelectionProvider provider = activePart.getSite().getSelectionProvider();
 
-        ISelectionProvider selectionProvider = new SelectionProviderForwarder(provider,forwardType);
+    ISelectionProvider selectionProvider = new SelectionProviderForwarder(provider, forwardType);
 
-        PropertyDialogAction action = new PropertyDialogAction(shellProvider, selectionProvider);
-        PreferenceDialog dialog = action.createDialog();
-        dialog.open();
+    PropertyDialogAction action = new PropertyDialogAction(shellProvider, selectionProvider);
+    PreferenceDialog dialog = action.createDialog();
+    dialog.open();
 
-        return null;
-    }
-
+    return null;
+  }
 }

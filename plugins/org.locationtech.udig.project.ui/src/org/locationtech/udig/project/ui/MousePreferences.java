@@ -20,43 +20,45 @@ import org.locationtech.udig.project.ui.preferences.PreferenceConstants;
 
 /**
  * Preference page to set mouse preferences.
- * 
+ *
  * @author Andrea Antonello (www.hydrologis.com)
  */
-public class MousePreferences extends FieldEditorPreferencePage implements IWorkbenchPreferencePage {
+public class MousePreferences extends FieldEditorPreferencePage
+    implements IWorkbenchPreferencePage {
 
-    private IntegerFieldEditor clickSpeedEditor;
+  private IntegerFieldEditor clickSpeedEditor;
 
-    public MousePreferences() {
-        super(GRID);
-        IPreferenceStore store = ProjectUIPlugin.getDefault().getPreferenceStore();
-        setPreferenceStore(store);
+  public MousePreferences() {
+    super(GRID);
+    IPreferenceStore store = ProjectUIPlugin.getDefault().getPreferenceStore();
+    setPreferenceStore(store);
 
-        setDescription(Messages.mousePreferences_title);
+    setDescription(Messages.mousePreferences_title);
+  }
+
+  protected void createFieldEditors() {
+    clickSpeedEditor =
+        new IntegerFieldEditor(
+            PreferenceConstants.MOUSE_SPEED,
+            Messages.mousePreferences_setvalue,
+            getFieldEditorParent());
+    addField(clickSpeedEditor);
+  }
+
+  @Override
+  public boolean performOk() {
+    boolean performOk = super.performOk();
+    if (performOk) {
+      String stringValue = clickSpeedEditor.getStringValue();
+      try {
+        int milliseconds = Integer.parseInt(stringValue);
+        getPreferenceStore().setValue(ProjectUIPlugin.MOUSE_SPEED_KEY, milliseconds);
+      } catch (NumberFormatException e) {
+        return false;
+      }
     }
+    return performOk;
+  }
 
-    protected void createFieldEditors() {
-        clickSpeedEditor = new IntegerFieldEditor(PreferenceConstants.MOUSE_SPEED,
-                Messages.mousePreferences_setvalue, getFieldEditorParent());
-        addField(clickSpeedEditor);
-    }
-
-    @Override
-    public boolean performOk() {
-        boolean performOk = super.performOk();
-        if (performOk) {
-            String stringValue = clickSpeedEditor.getStringValue();
-            try {
-                int milliseconds = Integer.parseInt(stringValue);
-                getPreferenceStore().setValue(ProjectUIPlugin.MOUSE_SPEED_KEY, milliseconds);
-            } catch (NumberFormatException e) {
-                return false;
-            }
-        }
-        return performOk;
-    }
-
-    public void init( IWorkbench workbench ) {
-    }
-
+  public void init(IWorkbench workbench) {}
 }

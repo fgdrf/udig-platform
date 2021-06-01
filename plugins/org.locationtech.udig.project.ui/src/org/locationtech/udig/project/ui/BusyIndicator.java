@@ -15,28 +15,26 @@ import org.locationtech.udig.project.ui.render.displayAdapter.ViewportPane;
 import org.locationtech.udig.ui.PlatformGIS;
 
 /**
- * 
  * @author jones
  * @since 1.1.0
  */
 public class BusyIndicator {
-    public static void showWhile(ViewportPane pane, Runnable runnable) {
-        Display display=Display.getCurrent();
-        if( display==null)
-            display=Display.getDefault();
-        showWhile(pane, display, runnable);
-    }
-    
-    public static void showWhile(final ViewportPane pane, final Display display, final Runnable runnable) {
-        
-        PlatformGIS.syncInDisplayThread(new Runnable(){
-            public void run() {
-                pane.setCursor( display.getSystemCursor(SWT.CURSOR_WAIT) );
-                org.eclipse.swt.custom.BusyIndicator.showWhile(display, runnable);
-                pane.setCursor(null);
-            }
+  public static void showWhile(ViewportPane pane, Runnable runnable) {
+    Display display = Display.getCurrent();
+    if (display == null) display = Display.getDefault();
+    showWhile(pane, display, runnable);
+  }
+
+  public static void showWhile(
+      final ViewportPane pane, final Display display, final Runnable runnable) {
+
+    PlatformGIS.syncInDisplayThread(
+        new Runnable() {
+          public void run() {
+            pane.setCursor(display.getSystemCursor(SWT.CURSOR_WAIT));
+            org.eclipse.swt.custom.BusyIndicator.showWhile(display, runnable);
+            pane.setCursor(null);
+          }
         });
-        
-        
-    }
+  }
 }

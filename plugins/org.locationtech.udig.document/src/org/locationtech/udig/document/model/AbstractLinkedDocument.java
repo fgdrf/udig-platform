@@ -13,43 +13,42 @@ import org.locationtech.udig.catalog.document.IDocumentSource.DocumentInfo;
 
 /**
  * Abstract model for basic (non-hotlink) documents.
- * 
+ *
  * @author Naz Chan
  */
 public abstract class AbstractLinkedDocument extends AbstractDocument {
 
-    private DocumentInfo info;
+  private DocumentInfo info;
 
-    public AbstractLinkedDocument(DocumentInfo info) {
-        setInfo(info);
-    }
-    
-    public DocumentInfo getInfo() {
-        return info;
-    }
+  public AbstractLinkedDocument(DocumentInfo info) {
+    setInfo(info);
+  }
 
-    public void setInfo(DocumentInfo info) {
-        this.info = info;
-    }
+  public DocumentInfo getInfo() {
+    return info;
+  }
 
-    @Override
-    public String getLabel() {
-        return info.getLabel();
-    }
+  public void setInfo(DocumentInfo info) {
+    this.info = info;
+  }
 
-    @Override
-    public String getDescription() {
-        return info.getDescription();
-    }
+  @Override
+  public String getLabel() {
+    return info.getLabel();
+  }
 
-    @Override
-    public ContentType getContentType() {
-        return info.getContentType();
-    }
+  @Override
+  public String getDescription() {
+    return info.getDescription();
+  }
 
-    @Override
-    public Type getType() {
-        return info.getType();
-    }
-    
+  @Override
+  public ContentType getContentType() {
+    return info.getContentType();
+  }
+
+  @Override
+  public Type getType() {
+    return info.getType();
+  }
 }

@@ -10,25 +10,22 @@
  *******************************************************************************/
 package org.locationtech.udig.jconsole.util;
 
-
 import org.eclipse.jface.text.rules.IWordDetector;
 
-/**
- * A Java aware word detector.
- */
+/** A Java aware word detector. */
 public class JavaWordDetector implements IWordDetector {
 
-	/* (non-Javadoc)
-	 * Method declared on IWordDetector.
-	 */
-	public boolean isWordPart(char character) {
-		return Character.isJavaIdentifierPart(character);
-	}
+  /* (non-Javadoc)
+   * Method declared on IWordDetector.
+   */
+  public boolean isWordPart(char character) {
+    return Character.isJavaIdentifierPart(character);
+  }
 
-	/* (non-Javadoc)
-	 * Method declared on IWordDetector.
-	 */
-	public boolean isWordStart(char character) {
-		return Character.isJavaIdentifierStart(character);
-	}
+  /* (non-Javadoc)
+   * Method declared on IWordDetector.
+   */
+  public boolean isWordStart(char character) {
+    return Character.isJavaIdentifierStart(character);
+  }
 }

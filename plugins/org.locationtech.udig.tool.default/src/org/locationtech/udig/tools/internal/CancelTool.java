@@ -15,25 +15,23 @@ import org.locationtech.udig.project.ui.tool.AbstractActionTool;
 
 /**
  * Cancel all currently running jobs.
- * 
+ *
  * @author jgarnett
  * @since 0.6.0
  */
-public class CancelTool  extends AbstractActionTool {
+public class CancelTool extends AbstractActionTool {
 
+  /*
+   * @see org.locationtech.udig.project.ui.tool.ActionTool#run()
+   */
+  public void run() {
+    getContext().getRenderManager().stopRendering();
+  }
 
-    /*
-     * @see org.locationtech.udig.project.ui.tool.ActionTool#run()
-     */
-    public void run() {
-       getContext().getRenderManager().stopRendering();
-    }
-
-    /*
-     * @see org.locationtech.udig.project.ui.tool.Tool#dispose()
-     */
-    public void dispose() {
-        //do nothing.
-    }
-
+  /*
+   * @see org.locationtech.udig.project.ui.tool.Tool#dispose()
+   */
+  public void dispose() {
+    // do nothing.
+  }
 }

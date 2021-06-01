@@ -9,28 +9,27 @@
  */
 package org.locationtech.udig.legend.ui.actions;
 
+import org.eclipse.ui.IWorkbenchWindow;
+import org.eclipse.ui.IWorkbenchWindowActionDelegate;
 import org.locationtech.udig.legend.ui.LegendGraphic;
 import org.locationtech.udig.mapgraphic.AbstractToggleMapGraphicAction;
 
-import org.eclipse.ui.IWorkbenchWindow;
-import org.eclipse.ui.IWorkbenchWindowActionDelegate;
-
 /**
  * Adds or removes legend layers to/from a map
+ *
  * @author Jesse
  * @since 1.1.0
  */
-public class LegendAction extends AbstractToggleMapGraphicAction implements IWorkbenchWindowActionDelegate {
+public class LegendAction extends AbstractToggleMapGraphicAction
+    implements IWorkbenchWindowActionDelegate {
 
-    protected Class<LegendGraphic> getMapGraphicClass() {
-        return LegendGraphic.class;
-    }
+  protected Class<LegendGraphic> getMapGraphicClass() {
+    return LegendGraphic.class;
+  }
 
-    protected String getExtensionID() {
-        return "legend"; //$NON-NLS-1$
-    }
-    
-    public void init( IWorkbenchWindow window ) {
-    }
+  protected String getExtensionID() {
+    return "legend"; //$NON-NLS-1$
+  }
 
+  public void init(IWorkbenchWindow window) {}
 }

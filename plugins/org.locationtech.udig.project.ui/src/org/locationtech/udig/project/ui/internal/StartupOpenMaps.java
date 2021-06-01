@@ -7,7 +7,6 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
-
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.Platform;
 import org.eclipse.emf.common.util.URI;
@@ -39,301 +38,296 @@ import org.opengis.referencing.NoSuchAuthorityCodeException;
 
 /**
  * Loads the maps from the previous session and processes the command line arguments.
- * <p>
- * If the DND extension point will be called so that it will act as if the url/string whatever was
- * dropped on the application. So if a url to shapefile is on the commandline a new map will be
+ *
+ * <p>If the DND extension point will be called so that it will act as if the url/string whatever
+ * was dropped on the application. So if a url to shapefile is on the commandline a new map will be
  * openned and will display the shapefile.
- * 
+ *
  * @author jones
  */
 public class StartupOpenMaps implements IStartup {
 
-    private String[] args;
-    public StartupOpenMaps() {
-        args = Platform.getApplicationArgs();
-    }
+  private String[] args;
 
-    /**
-     * @see org.eclipse.ui.IStartup#earlyStartup()
-     */
-    public void earlyStartup() {
+  public StartupOpenMaps() {
+    args = Platform.getApplicationArgs();
+  }
 
-        List<URL> urls = new ArrayList<URL>(args.length);
+  /** @see org.eclipse.ui.IStartup#earlyStartup() */
+  public void earlyStartup() {
 
-        for( String string : args ) {
-            String urlString = string;
-            try {
-                if (urlString.startsWith("-")) { //$NON-NLS-1$
-                    continue;
-                }
-                // try to make string a url
-                if (!urlString.contains(":/")) { //$NON-NLS-1$
-                    File file = new File(urlString);
-                    if (!file.exists())
-                        continue;
-                    urlString = file.toURL().toString();
-                }
-                if (urlString.startsWith("file:/")) {//$NON-NLS-1$
-                    try {
-                        new URL(urlString);
-                    } catch (IOException ie) {
-                        String tmp = urlString.substring(5);
-                        if (tmp.contains(":")) { //$NON-NLS-1$
-                            tmp = tmp.substring(tmp.indexOf(":")); //$NON-NLS-1$
-                        }
-                        File file = new File(tmp);
-                        if (!file.exists())
-                            continue;
-                    }
-                }
+    List<URL> urls = new ArrayList<URL>(args.length);
 
-                urls.add(new URL(urlString));
-
-            } catch (MalformedURLException e) {
-                // ignore
+    for (String string : args) {
+      String urlString = string;
+      try {
+        if (urlString.startsWith("-")) { // $NON-NLS-1$
+          continue;
+        }
+        // try to make string a url
+        if (!urlString.contains(":/")) { // $NON-NLS-1$
+          File file = new File(urlString);
+          if (!file.exists()) continue;
+          urlString = file.toURL().toString();
+        }
+        if (urlString.startsWith("file:/")) { // $NON-NLS-1$
+          try {
+            new URL(urlString);
+          } catch (IOException ie) {
+            String tmp = urlString.substring(5);
+            if (tmp.contains(":")) { // $NON-NLS-1$
+              tmp = tmp.substring(tmp.indexOf(":")); // $NON-NLS-1$
             }
+            File file = new File(tmp);
+            if (!file.exists()) continue;
+          }
         }
 
-        if (!urls.isEmpty()) {
-            final List<URL> finalurls = urls;
-            final String title = Messages.StartupOpenMaps_openURLDialogTitle;
-            final IRunnableWithProgress openMapRunnable = new IRunnableWithProgress(){
+        urls.add(new URL(urlString));
 
-                public void run( IProgressMonitor monitor ) throws InvocationTargetException,
-                        InterruptedException {
-                    dropURLS(finalurls, monitor);
-                }
-
-            };
-            PlatformGIS.runInProgressDialog(title, true, openMapRunnable, true);
-        } else {
-            IPreferenceStore p = ProjectUIPlugin.getDefault().getPreferenceStore();
-            boolean proceed = p.getBoolean(PreferenceConstants.P_OPEN_MAPS_ON_STARTUP);
-            if (!proceed) {
-                return;
-            }
-            int numEditors = p.getInt(MapEditorWithPalette.ID);
-            if (numEditors == 0)
-                return;
-            final String title = Messages.StartupOpenMaps_openMapDialogTitle;
-            final IRunnableWithProgress openMapRunnable = new IRunnableWithProgress(){
-
-                public void run( IProgressMonitor monitor ) throws InvocationTargetException,
-                        InterruptedException {
-                    openLastOpenMaps(monitor);
-                }
-
-            };
-
-            PlatformGIS.runInProgressDialog(title, true, openMapRunnable, true);
-        }
+      } catch (MalformedURLException e) {
+        // ignore
+      }
     }
 
-    /**
-     * Opens maps from previous section. Only opens if there are no maps in the arguments, IE no
-     * maps dropped onto uDig icon or udig was not started by clicking on an associated file.
-     */
-    private void openLastOpenMaps( IProgressMonitor monitor ) {
-        IPreferenceStore p = ProjectUIPlugin.getDefault().getPreferenceStore();
-        int numEditors = p.getInt(MapEditorWithPalette.ID);
-        monitor.beginTask(Messages.StartupOpenMaps_openMapDialogTitle, numEditors * 2 + 2);
-        p.setValue(MapEditorWithPalette.ID, 0);
+    if (!urls.isEmpty()) {
+      final List<URL> finalurls = urls;
+      final String title = Messages.StartupOpenMaps_openURLDialogTitle;
+      final IRunnableWithProgress openMapRunnable =
+          new IRunnableWithProgress() {
 
-        for( int i = 0; i < numEditors; i++ ) {
-            monitor.worked(1);
-            String id = MapEditorWithPalette.ID + ":" + i; //$NON-NLS-1$
-            String name = p.getString(id);
-            if (name == null || name.equals("")) //$NON-NLS-1$
-                continue;
-            p.setValue(id, ""); //$NON-NLS-1$
-            if (!monitor.isCanceled()) {
-                monitor.setTaskName(Messages.StartupOpenMaps_loadingTask + name);
-                URI mapResourceURI = URI.createURI(name);
-                Resource resource = ProjectPlugin.getPlugin().getProjectRegistry().eResource()
-                        .getResourceSet().getResource(mapResourceURI, true);
-
-                monitor.worked(1);
-                // kick the classloader so that the CRS plug-ins are loaded correctly.
-                try {
-                    CRS.decode("EPSG:4326"); //$NON-NLS-1$
-                } catch (NoSuchAuthorityCodeException e) {
-                    throw (RuntimeException) new RuntimeException().initCause(e);
-                } catch (FactoryException e) {
-                    throw (RuntimeException) new RuntimeException( ).initCause( e );
-                }
-                final Object object = resource.getContents().get(0);
-                if (object instanceof IProjectElement) {
-                    OpenProjectElementCommand command = new OpenProjectElementCommand(
-                            (IProjectElement) object);
-                    monitor.setTaskName(Messages.StartupOpenMaps_OpenTask + ": " //$NON-NLS-1$
-                            + ((IProjectElement) object).getName());
-                    ApplicationGIS.getActiveProject().sendASync(command);
-                }
+            public void run(IProgressMonitor monitor)
+                throws InvocationTargetException, InterruptedException {
+              dropURLS(finalurls, monitor);
             }
-        }
-    }
+          };
+      PlatformGIS.runInProgressDialog(title, true, openMapRunnable, true);
+    } else {
+      IPreferenceStore p = ProjectUIPlugin.getDefault().getPreferenceStore();
+      boolean proceed = p.getBoolean(PreferenceConstants.P_OPEN_MAPS_ON_STARTUP);
+      if (!proceed) {
+        return;
+      }
+      int numEditors = p.getInt(MapEditorWithPalette.ID);
+      if (numEditors == 0) return;
+      final String title = Messages.StartupOpenMaps_openMapDialogTitle;
+      final IRunnableWithProgress openMapRunnable =
+          new IRunnableWithProgress() {
 
-    private void dropURLS( List<URL> urls, IProgressMonitor monitor ) {
-        monitor.beginTask(Messages.StartupOpenMaps_openURLDialogTitle, urls.size() * 1 + 2);
+            public void run(IProgressMonitor monitor)
+                throws InvocationTargetException, InterruptedException {
+              openLastOpenMaps(monitor);
+            }
+          };
+
+      PlatformGIS.runInProgressDialog(title, true, openMapRunnable, true);
+    }
+  }
+
+  /**
+   * Opens maps from previous section. Only opens if there are no maps in the arguments, IE no maps
+   * dropped onto uDig icon or udig was not started by clicking on an associated file.
+   */
+  private void openLastOpenMaps(IProgressMonitor monitor) {
+    IPreferenceStore p = ProjectUIPlugin.getDefault().getPreferenceStore();
+    int numEditors = p.getInt(MapEditorWithPalette.ID);
+    monitor.beginTask(Messages.StartupOpenMaps_openMapDialogTitle, numEditors * 2 + 2);
+    p.setValue(MapEditorWithPalette.ID, 0);
+
+    for (int i = 0; i < numEditors; i++) {
+      monitor.worked(1);
+      String id = MapEditorWithPalette.ID + ":" + i; // $NON-NLS-1$
+      String name = p.getString(id);
+      if (name == null || name.equals("")) // $NON-NLS-1$
+      continue;
+      p.setValue(id, ""); // $NON-NLS-1$
+      if (!monitor.isCanceled()) {
+        monitor.setTaskName(Messages.StartupOpenMaps_loadingTask + name);
+        URI mapResourceURI = URI.createURI(name);
+        Resource resource =
+            ProjectPlugin.getPlugin()
+                .getProjectRegistry()
+                .eResource()
+                .getResourceSet()
+                .getResource(mapResourceURI, true);
+
         monitor.worked(1);
-        Viewer viewer = LayersView.getViewer();
-        if (viewer == null)
-            ProjectUIPlugin.trace(getClass(), "Layers View is not available", (Exception) null); //$NON-NLS-1$
+        // kick the classloader so that the CRS plug-ins are loaded correctly.
+        try {
+          CRS.decode("EPSG:4326"); // $NON-NLS-1$
+        } catch (NoSuchAuthorityCodeException e) {
+          throw (RuntimeException) new RuntimeException().initCause(e);
+        } catch (FactoryException e) {
+          throw (RuntimeException) new RuntimeException().initCause(e);
+        }
+        final Object object = resource.getContents().get(0);
+        if (object instanceof IProjectElement) {
+          OpenProjectElementCommand command =
+              new OpenProjectElementCommand((IProjectElement) object);
+          monitor.setTaskName(
+              Messages.StartupOpenMaps_OpenTask
+                  + ": " //$NON-NLS-1$
+                  + ((IProjectElement) object).getName());
+          ApplicationGIS.getActiveProject().sendASync(command);
+        }
+      }
+    }
+  }
 
-        UDIGDropHandler dropHandler = new UDIGDropHandler();
-        dropHandler.setTarget(new EditorPart(){
+  private void dropURLS(List<URL> urls, IProgressMonitor monitor) {
+    monitor.beginTask(Messages.StartupOpenMaps_openURLDialogTitle, urls.size() * 1 + 2);
+    monitor.worked(1);
+    Viewer viewer = LayersView.getViewer();
+    if (viewer == null)
+      ProjectUIPlugin.trace(
+          getClass(), "Layers View is not available", (Exception) null); // $NON-NLS-1$
 
-            @Override
-            public void doSave( IProgressMonitor monitor ) {
-            }
+    UDIGDropHandler dropHandler = new UDIGDropHandler();
+    dropHandler.setTarget(
+        new EditorPart() {
 
-            @Override
-            public void doSaveAs() {
-            }
+          @Override
+          public void doSave(IProgressMonitor monitor) {}
 
-            @Override
-            public void init( IEditorSite site, IEditorInput input ) throws PartInitException {
-            }
+          @Override
+          public void doSaveAs() {}
 
-            @Override
-            public boolean isDirty() {
-                return false;
-            }
+          @Override
+          public void init(IEditorSite site, IEditorInput input) throws PartInitException {}
 
-            @Override
-            public boolean isSaveAsAllowed() {
-                return false;
-            }
+          @Override
+          public boolean isDirty() {
+            return false;
+          }
 
-            @Override
-            public void createPartControl( Composite parent ) {
-            }
+          @Override
+          public boolean isSaveAsAllowed() {
+            return false;
+          }
 
-            @Override
-            public void setFocus() {
-            }
+          @Override
+          public void createPartControl(Composite parent) {}
 
+          @Override
+          public void setFocus() {}
         });
 
-        closeIntro();
+    closeIntro();
 
-        for( URL url : urls ) {
-            monitor.worked(1);
-            monitor.setTaskName(Messages.StartupOpenMaps_processingTask + ": " + url); //$NON-NLS-1$
-            if (monitor.isCanceled())
-                break;
-            ProcessingURLSListener listener = new ProcessingURLSListener(this);
+    for (URL url : urls) {
+      monitor.worked(1);
+      monitor.setTaskName(Messages.StartupOpenMaps_processingTask + ": " + url); // $NON-NLS-1$
+      if (monitor.isCanceled()) break;
+      ProcessingURLSListener listener = new ProcessingURLSListener(this);
+      try {
+        dropHandler.addListener(listener);
+        dropHandler.performDrop(url, null);
+        while (!listener.processed && !monitor.isCanceled()) {
+          synchronized (this) {
             try {
-                dropHandler.addListener(listener);
-                dropHandler.performDrop(url, null);
-                while( !listener.processed && !monitor.isCanceled() ) {
-                    synchronized (this) {
-                        try {
-                            wait(500);
-                        } catch (InterruptedException e) {
-                            return;
-                        }
-                    }
-                }
-            } finally {
-                dropHandler.removeListener(listener);
+              wait(500);
+            } catch (InterruptedException e) {
+              return;
             }
+          }
         }
+      } finally {
+        dropHandler.removeListener(listener);
+      }
     }
+  }
 
-    private void closeIntro() {
-        PlatformGIS.syncInDisplayThread(new Runnable(){
+  private void closeIntro() {
+    PlatformGIS.syncInDisplayThread(
+        new Runnable() {
 
-            public void run() {
-                IIntroManager introManager = PlatformUI.getWorkbench().getIntroManager();
-                IIntroPart intro = introManager.getIntro();
-                if (intro != null)
-                    introManager.closeIntro(intro);
-            }
-
+          public void run() {
+            IIntroManager introManager = PlatformUI.getWorkbench().getIntroManager();
+            IIntroPart intro = introManager.getIntro();
+            if (intro != null) introManager.closeIntro(intro);
+          }
         });
+  }
+
+  public void testingSetArgs(String[] strings) {
+    if (strings == null) this.args = new String[0];
+    else {
+
+      this.args = new String[strings.length];
+      System.arraycopy(strings, 0, this.args, 0, args.length);
     }
-    public void testingSetArgs( String[] strings ) {
-        if (strings == null)
-            this.args = new String[0];
-        else {
+  }
 
-            this.args = new String[strings.length];
-            System.arraycopy(strings, 0, this.args, 0, args.length);
-        }
-    }
+  private static class ProcessingURLSListener implements IDropHandlerListener {
+    volatile boolean processed = false;
+    StartupOpenMaps lock;
 
-    private static class ProcessingURLSListener implements IDropHandlerListener {
-        volatile boolean processed = false;
-        StartupOpenMaps lock;
-        public ProcessingURLSListener( StartupOpenMaps maps ) {
-            lock = maps;
-        }
-
-        public void done( IDropAction action, Throwable t ) {
-            processed = true;
-
-            synchronized (lock) {
-                lock.notify();
-            }
-        }
-
-        public void starting( IDropAction action ) {
-        }
-
-        public void noAction( Object data ) {
-            processed = true;
-            synchronized (lock) {
-                lock.notify();
-            }
-        }
+    public ProcessingURLSListener(StartupOpenMaps maps) {
+      lock = maps;
     }
 
-    /**
-     * Stores open maps as references in preferences store. This allows the Startup implementation
-     * to restore Maps if {@link PreferenceConstants#P_OPEN_MAPS_ON_STARTUP} is true.
-     *
-     * @param mapResourceURIToStore URI of map resource
-     */
-    public static void persistInfoForOpenMap(URI mapResourceURIToStore) {
-        persistInfoForOpenMap(ProjectUIPlugin.getDefault().getPreferenceStore(),
-                mapResourceURIToStore);
+    public void done(IDropAction action, Throwable t) {
+      processed = true;
+
+      synchronized (lock) {
+        lock.notify();
+      }
     }
 
-    /**
-     * Same as {@link #persistInfoForOpenMap(URI)} but with given PrefStore.
-     *
-     * @param preferenceStore PreferenceStore to save preferences.
-     * @param mapResourceURIToStore URI of map resource
-     */
-    public static void persistInfoForOpenMap(IPreferenceStore preferenceStore,
-            URI mapResourceURIToStore) {
-        int numEditors = getNumberOfOpenMaps(preferenceStore, false);
-        String id = getMapIdForPrefStore(numEditors++);
-        preferenceStore.setValue(PreferenceConstants.P_OPEN_MAPS_PREFIX_ID, numEditors);
-        preferenceStore.setDefault(id, ""); //$NON-NLS-1$
-        preferenceStore.setValue(id, mapResourceURIToStore.toString());
-    }
+    public void starting(IDropAction action) {}
 
-    public static int getNumberOfOpenMaps(IPreferenceStore preferenceStore, boolean reset) {
-        int result = preferenceStore.getInt(PreferenceConstants.P_OPEN_MAPS_PREFIX_ID);
-        if (reset) {
-            preferenceStore.setValue(PreferenceConstants.P_OPEN_MAPS_PREFIX_ID, 0);
-        }
-        return result;
+    public void noAction(Object data) {
+      processed = true;
+      synchronized (lock) {
+        lock.notify();
+      }
     }
+  }
 
-    public static String getMapEditorForIndex(IPreferenceStore preferenceStore, int index,
-            boolean clear) {
-        String id = getMapIdForPrefStore(index);
-        String openMapFromLastSession = preferenceStore.getString(id);
-        if (clear) {
-            preferenceStore.setValue(id, ""); //$NON-NLS-1$
-        }
-        return openMapFromLastSession;
-    }
+  /**
+   * Stores open maps as references in preferences store. This allows the Startup implementation to
+   * restore Maps if {@link PreferenceConstants#P_OPEN_MAPS_ON_STARTUP} is true.
+   *
+   * @param mapResourceURIToStore URI of map resource
+   */
+  public static void persistInfoForOpenMap(URI mapResourceURIToStore) {
+    persistInfoForOpenMap(ProjectUIPlugin.getDefault().getPreferenceStore(), mapResourceURIToStore);
+  }
 
-    private static String getMapIdForPrefStore(int index) {
-        return PreferenceConstants.P_OPEN_MAPS_PREFIX_ID + ":" + index;
+  /**
+   * Same as {@link #persistInfoForOpenMap(URI)} but with given PrefStore.
+   *
+   * @param preferenceStore PreferenceStore to save preferences.
+   * @param mapResourceURIToStore URI of map resource
+   */
+  public static void persistInfoForOpenMap(
+      IPreferenceStore preferenceStore, URI mapResourceURIToStore) {
+    int numEditors = getNumberOfOpenMaps(preferenceStore, false);
+    String id = getMapIdForPrefStore(numEditors++);
+    preferenceStore.setValue(PreferenceConstants.P_OPEN_MAPS_PREFIX_ID, numEditors);
+    preferenceStore.setDefault(id, ""); // $NON-NLS-1$
+    preferenceStore.setValue(id, mapResourceURIToStore.toString());
+  }
+
+  public static int getNumberOfOpenMaps(IPreferenceStore preferenceStore, boolean reset) {
+    int result = preferenceStore.getInt(PreferenceConstants.P_OPEN_MAPS_PREFIX_ID);
+    if (reset) {
+      preferenceStore.setValue(PreferenceConstants.P_OPEN_MAPS_PREFIX_ID, 0);
     }
+    return result;
+  }
+
+  public static String getMapEditorForIndex(
+      IPreferenceStore preferenceStore, int index, boolean clear) {
+    String id = getMapIdForPrefStore(index);
+    String openMapFromLastSession = preferenceStore.getString(id);
+    if (clear) {
+      preferenceStore.setValue(id, ""); // $NON-NLS-1$
+    }
+    return openMapFromLastSession;
+  }
+
+  private static String getMapIdForPrefStore(int index) {
+    return PreferenceConstants.P_OPEN_MAPS_PREFIX_ID + ":" + index;
+  }
 }

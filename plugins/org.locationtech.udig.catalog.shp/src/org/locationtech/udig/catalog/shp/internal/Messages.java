@@ -14,23 +14,24 @@ package org.locationtech.udig.catalog.shp.internal;
 import org.eclipse.osgi.util.NLS;
 
 public class Messages extends NLS {
-	private static final String BUNDLE_NAME = "org.locationtech.udig.catalog.shp.internal.messages"; //$NON-NLS-1$
-	public static String ShpPreferencePage_rtree;
-	public static String ShpPreferencePage_typechoice;
-	public static String ShpPreferencePage_createindex;
-	public static String ShpPreferencePage_description;
-    public static String ShpServiceExtension_badExtension;
-    public static String ShpServiceExtension_cantCreateURL;
-    public static String ShpServiceImpl_indexing;
-	public static String ShpServiceImpl_taskName;
-	public static String ShpPreferencePage_quadtree;
-	public static String ShpServiceImpl_dialogLabel;
-	public static String ShpGeoResourceImpl_error_layer_bounds;
-	static {
-		// initialize resource bundle
-		NLS.initializeMessages(BUNDLE_NAME, Messages.class);
-	}
+  private static final String BUNDLE_NAME =
+      "org.locationtech.udig.catalog.shp.internal.messages"; //$NON-NLS-1$
+  public static String ShpPreferencePage_rtree;
+  public static String ShpPreferencePage_typechoice;
+  public static String ShpPreferencePage_createindex;
+  public static String ShpPreferencePage_description;
+  public static String ShpServiceExtension_badExtension;
+  public static String ShpServiceExtension_cantCreateURL;
+  public static String ShpServiceImpl_indexing;
+  public static String ShpServiceImpl_taskName;
+  public static String ShpPreferencePage_quadtree;
+  public static String ShpServiceImpl_dialogLabel;
+  public static String ShpGeoResourceImpl_error_layer_bounds;
 
-	private Messages() {
-	}
+  static {
+    // initialize resource bundle
+    NLS.initializeMessages(BUNDLE_NAME, Messages.class);
+  }
+
+  private Messages() {}
 }

@@ -9,6 +9,7 @@
  */
 package org.locationtech.udig.tools.edit.behaviour;
 
+import org.eclipse.core.runtime.NullProgressMonitor;
 import org.locationtech.udig.project.command.UndoRedoCommand;
 import org.locationtech.udig.project.command.UndoableMapCommand;
 import org.locationtech.udig.tools.edit.Behaviour;
@@ -16,34 +17,32 @@ import org.locationtech.udig.tools.edit.EditPlugin;
 import org.locationtech.udig.tools.edit.EditToolHandler;
 import org.locationtech.udig.tools.edit.commands.DefaultCancelEditingCommand;
 
-import org.eclipse.core.runtime.NullProgressMonitor;
-
 /**
- * This behaviour sets the current state to NONE, the Current Edit SimpleFeature to null, the Current Shape to null and 
- * clears the current map's blackboards.
- * 
+ * This behaviour sets the current state to NONE, the Current Edit SimpleFeature to null, the
+ * Current Shape to null and clears the current map's blackboards.
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class DefaultCancelBehaviour implements Behaviour {
 
-    public boolean isValid( EditToolHandler handler ) {
-        return true;
-    }
+  public boolean isValid(EditToolHandler handler) {
+    return true;
+  }
 
-    public UndoableMapCommand getCommand( EditToolHandler handler ) {
-        DefaultCancelEditingCommand defaultCancelEditingCommand = new DefaultCancelEditingCommand(handler);
-        defaultCancelEditingCommand.setMap(handler.getContext().getMap());
-        try {
-            defaultCancelEditingCommand.run(new NullProgressMonitor());
-        } catch (Exception e) {
-            throw (RuntimeException) new RuntimeException( e );
-        }
-        return new UndoRedoCommand(defaultCancelEditingCommand);
+  public UndoableMapCommand getCommand(EditToolHandler handler) {
+    DefaultCancelEditingCommand defaultCancelEditingCommand =
+        new DefaultCancelEditingCommand(handler);
+    defaultCancelEditingCommand.setMap(handler.getContext().getMap());
+    try {
+      defaultCancelEditingCommand.run(new NullProgressMonitor());
+    } catch (Exception e) {
+      throw (RuntimeException) new RuntimeException(e);
     }
+    return new UndoRedoCommand(defaultCancelEditingCommand);
+  }
 
-    public void handleError( EditToolHandler handler, Throwable error, UndoableMapCommand command ) {
-        EditPlugin.log("", error); //$NON-NLS-1$
-    }
-
+  public void handleError(EditToolHandler handler, Throwable error, UndoableMapCommand command) {
+    EditPlugin.log("", error); // $NON-NLS-1$
+  }
 }

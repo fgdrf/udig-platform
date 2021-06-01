@@ -17,17 +17,13 @@ package org.locationtech.udig.feature.panel;
 
 import org.eclipse.ui.views.properties.tabbed.ITabItem;
 
-/**
- * A listener interested in tab selection events that occur for the tabbed
- * feature panel page.
- */
+/** A listener interested in tab selection events that occur for the tabbed feature panel page. */
 public interface TabSelectionListener {
 
-	/**
-	 * Notifies this listener that the selected tab has changed.
-	 * 
-	 * @param tabDescriptor
-	 *            the selected tab descriptor.
-	 */
-	public void tabSelected(ITabItem tabDescriptor);
+  /**
+   * Notifies this listener that the selected tab has changed.
+   *
+   * @param tabDescriptor the selected tab descriptor.
+   */
+  public void tabSelected(ITabItem tabDescriptor);
 }

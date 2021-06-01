@@ -11,38 +11,23 @@ package org.locationtech.udig.tools.edit;
 
 /**
  * Enumerates the various states an editing tool may be in.
- * 
+ *
  * @author jones
  * @since 1.1.0
  */
 public enum EditState {
-    /**
-     * No editing has occured
-     */
-    NONE, 
-    /**
-     * An existing feature is being modified
-     */
-    MODIFYING,
-    /**
-     * A vertex or geom or shape (or something) is being moved
-     */
-    MOVING,
-    /**
-     * A new feature is being created
-     */
-    CREATING,
-    /**
-     * Editing is not permitted
-     */
-    ILLEGAL, 
-    /**
-     * Something is going on 
-     */
-    BUSY, 
-    /**
-     * A commit is taking place.
-     */
-    COMMITTING 
-    
+  /** No editing has occured */
+  NONE,
+  /** An existing feature is being modified */
+  MODIFYING,
+  /** A vertex or geom or shape (or something) is being moved */
+  MOVING,
+  /** A new feature is being created */
+  CREATING,
+  /** Editing is not permitted */
+  ILLEGAL,
+  /** Something is going on */
+  BUSY,
+  /** A commit is taking place. */
+  COMMITTING
 }

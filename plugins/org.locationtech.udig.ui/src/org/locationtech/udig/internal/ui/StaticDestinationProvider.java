@@ -11,19 +11,20 @@ package org.locationtech.udig.internal.ui;
 
 import org.eclipse.swt.dnd.DropTargetEvent;
 
-
 /**
  * Simple Destination Provider that returns the object passed as the constructor.
+ *
  * @author jones
  * @since 1.0.0
  */
 public class StaticDestinationProvider implements IDropTargetProvider {
-    private Object destination;
-    public StaticDestinationProvider(Object destination) {
-        this.destination=destination;
-    }
-    public Object getTarget(DropTargetEvent event) {
-        return destination;
-    }
+  private Object destination;
 
+  public StaticDestinationProvider(Object destination) {
+    this.destination = destination;
+  }
+
+  public Object getTarget(DropTargetEvent event) {
+    return destination;
+  }
 }

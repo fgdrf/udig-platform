@@ -10,11 +10,20 @@
 package org.locationtech.udig.tools.edit;
 
 /**
- * Enumerates the type of Events that a {@link org.locationtech.udig.tools.edit.EventBehaviour} can react to.
- * 
+ * Enumerates the type of Events that a {@link org.locationtech.udig.tools.edit.EventBehaviour} can
+ * react to.
+ *
  * @author jones
  * @since 1.1.0
  */
 public enum EventType {
-    DOUBLE_CLICK, DRAGGED, ENTERED, EXITED, MOVED, PRESSED, RELEASED, WHEEL, HOVERED;
+  DOUBLE_CLICK,
+  DRAGGED,
+  ENTERED,
+  EXITED,
+  MOVED,
+  PRESSED,
+  RELEASED,
+  WHEEL,
+  HOVERED;
 }

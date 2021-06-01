@@ -19,25 +19,28 @@ import org.locationtech.udig.project.ui.internal.Messages;
 
 /**
  * Preferences for Style elements
+ *
  * @author chorner
  * @since 1.1.0
  */
 public class StylePreferencePage extends FieldEditorPreferencePage
-        implements
-            IWorkbenchPreferencePage {
+    implements IWorkbenchPreferencePage {
 
-    public StylePreferencePage(){
-        super(GRID);
-        setPreferenceStore(ProjectPlugin.getPlugin().getPreferenceStore());
-    }
-    
-    @Override
-    protected void createFieldEditors() {
-        IntegerFieldEditor defaultPerpOffset = new IntegerFieldEditor(PreferenceConstants.P_STYLE_DEFAULT_PERPENDICULAR_OFFSET, Messages.StylePreferencePage_perpendicularOffset, getFieldEditorParent(), 3); 
-        addField(defaultPerpOffset);
-    }
+  public StylePreferencePage() {
+    super(GRID);
+    setPreferenceStore(ProjectPlugin.getPlugin().getPreferenceStore());
+  }
 
-    public void init( IWorkbench workbench ) {
-    }
+  @Override
+  protected void createFieldEditors() {
+    IntegerFieldEditor defaultPerpOffset =
+        new IntegerFieldEditor(
+            PreferenceConstants.P_STYLE_DEFAULT_PERPENDICULAR_OFFSET,
+            Messages.StylePreferencePage_perpendicularOffset,
+            getFieldEditorParent(),
+            3);
+    addField(defaultPerpOffset);
+  }
 
+  public void init(IWorkbench workbench) {}
 }

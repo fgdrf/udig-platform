@@ -13,14 +13,12 @@ package org.locationtech.udig.project.ui.tool;
 
 /**
  * A tool that performs an action when the tool button is pressed.
- * <p>
- * An example is a zoom to extent button. An action button is not modal. Like other tools an action
- * tool should not be instantiated.
- * </p>
- * <p>
- * Must have a public default constructor.
- * </p>
- * 
+ *
+ * <p>An example is a zoom to extent button. An action button is not modal. Like other tools an
+ * action tool should not be instantiated.
+ *
+ * <p>Must have a public default constructor.
+ *
  * @see org.locationtech.udig.project.ui.tool.AbstractTool
  * @author jeichar
  * @since 0.3
@@ -28,10 +26,9 @@ package org.locationtech.udig.project.ui.tool;
  */
 public interface ActionTool extends Tool {
 
-    /**
-     * Called when tool button is pressed. If false the tool is set as inactive and deregistered
-     * with the component.
-     */
-    public void run();
-
+  /**
+   * Called when tool button is pressed. If false the tool is set as inactive and deregistered with
+   * the component.
+   */
+  public void run();
 }

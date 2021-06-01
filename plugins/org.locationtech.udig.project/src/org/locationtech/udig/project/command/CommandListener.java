@@ -11,16 +11,15 @@ package org.locationtech.udig.project.command;
 
 /**
  * CommandListeners are notified when commands have been executed.
- * 
+ *
  * @author jones
  * @since 1.0.0
  */
 public interface CommandListener {
-    /**
-     * CommandManager will call this function once a command is completed.
-     * 
-     * @param command executed command.
-     */
-
-    void commandExecuted(Command command);
+  /**
+   * CommandManager will call this function once a command is completed.
+   *
+   * @param command executed command.
+   */
+  void commandExecuted(Command command);
 }

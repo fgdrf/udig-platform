@@ -18,58 +18,55 @@ import org.eclipse.ui.IViewPart;
 import org.eclipse.ui.IWorkbenchPart;
 
 /**
- * TODO Purpose of 
- * Sets the AOI (Area of Interest) filter used by the TableView.
- * 
+ * TODO Purpose of Sets the AOI (Area of Interest) filter used by the TableView.
+ *
  * @see TableView.setAOIFilter();
  * @author leviputna
  * @since 1.2.0
  */
 public class AOIActionDelegate extends Action implements IViewActionDelegate {
-    
-    private TableView view;
-    private IStructuredSelection selection;
 
-    /* (non-Javadoc)
-     * @see org.eclipse.ui.IActionDelegate#run(org.eclipse.jface.action.IAction)
-     */
-    @Override
-    public void run( IAction action ) {
-        filterTable(action.isChecked());
-    }
+  private TableView view;
+  private IStructuredSelection selection;
 
-    /* (non-Javadoc)
-     * @see org.eclipse.ui.IActionDelegate#selectionChanged(org.eclipse.jface.action.IAction, org.eclipse.jface.viewers.ISelection)
-     */
-    @Override
-    public void selectionChanged( IAction action, ISelection selection ) {
-        try {
-            this.selection = (IStructuredSelection) selection;
-        } catch (Exception e) { // do nothing
-        }
-    }
-    
+  /* (non-Javadoc)
+   * @see org.eclipse.ui.IActionDelegate#run(org.eclipse.jface.action.IAction)
+   */
+  @Override
+  public void run(IAction action) {
+    filterTable(action.isChecked());
+  }
 
-    /* (non-Javadoc)
-     * @see org.eclipse.ui.IViewActionDelegate#init(org.eclipse.ui.IViewPart)
-     */
-    @Override
-    public void init( IViewPart view ) {
-        if (view != null && view instanceof TableView) {
-            this.view = (TableView) view;
-        }
+  /* (non-Javadoc)
+   * @see org.eclipse.ui.IActionDelegate#selectionChanged(org.eclipse.jface.action.IAction, org.eclipse.jface.viewers.ISelection)
+   */
+  @Override
+  public void selectionChanged(IAction action, ISelection selection) {
+    try {
+      this.selection = (IStructuredSelection) selection;
+    } catch (Exception e) { // do nothing
     }
-    
-    public void setActivePart( IAction action, IWorkbenchPart targetPart ) {
-        if (targetPart != null && targetPart instanceof TableView) {
-            view = (TableView) targetPart;
-        }
-    }
-    
-    private void filterTable(boolean filter) {
-        if (view != null) {
-            view.setAOIFilter(filter);
-        }
-    }
+  }
 
+  /* (non-Javadoc)
+   * @see org.eclipse.ui.IViewActionDelegate#init(org.eclipse.ui.IViewPart)
+   */
+  @Override
+  public void init(IViewPart view) {
+    if (view != null && view instanceof TableView) {
+      this.view = (TableView) view;
+    }
+  }
+
+  public void setActivePart(IAction action, IWorkbenchPart targetPart) {
+    if (targetPart != null && targetPart instanceof TableView) {
+      view = (TableView) targetPart;
+    }
+  }
+
+  private void filterTable(boolean filter) {
+    if (view != null) {
+      view.setAOIFilter(filter);
+    }
+  }
 }

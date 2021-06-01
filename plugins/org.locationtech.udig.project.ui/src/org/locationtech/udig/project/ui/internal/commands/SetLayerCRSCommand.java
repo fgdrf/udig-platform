@@ -23,55 +23,55 @@ import org.opengis.referencing.crs.CoordinateReferenceSystem;
 
 /**
  * Sets the CRS of the layer
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class SetLayerCRSCommand extends AbstractCommand implements UndoableMapCommand {
-    public static final String NAME=Messages.SetLayerCRSCommand_name; 
+  public static final String NAME = Messages.SetLayerCRSCommand_name;
 
-    private StaticProvider<ILayer> provider;
-    private Layer layer;
-    private CoordinateReferenceSystem crs,old;
+  private StaticProvider<ILayer> provider;
+  private Layer layer;
+  private CoordinateReferenceSystem crs, old;
 
-    private ReferencedEnvelope oldBounds=null;
+  private ReferencedEnvelope oldBounds = null;
 
-    public SetLayerCRSCommand(ILayer layer, CoordinateReferenceSystem crs){
-        this.provider=new StaticProvider<ILayer>(layer);
-        this.crs=crs;
+  public SetLayerCRSCommand(ILayer layer, CoordinateReferenceSystem crs) {
+    this.provider = new StaticProvider<ILayer>(layer);
+    this.crs = crs;
+  }
+
+  public String getName() {
+    return NAME;
+  }
+
+  public void run(IProgressMonitor monitor) throws Exception {
+    monitor.beginTask(NAME, 1);
+    if (layer == null) layer = (Layer) provider.get();
+    old = layer.getCRS(monitor);
+    monitor.setTaskName(NAME);
+    layer.setCRS(crs);
+    ViewportModel viewportModel = layer.getMapInternal().getViewportModelInternal();
+    ReferencedEnvelope bounds =
+        (ReferencedEnvelope) layer.getMapInternal().getViewportModel().getBounds();
+    if (layer.getMapInternal().getMapLayers().size() == 1
+        && !bounds.intersects((Envelope) layer.getBounds(monitor, viewportModel.getCRS()))) {
+      oldBounds = bounds;
+
+      viewportModel.zoomToExtent();
     }
-    
-    public String getName() {
-        return NAME;
-    }
+    monitor.done();
+  }
 
-    public void run( IProgressMonitor monitor ) throws Exception {
-        monitor.beginTask(NAME, 1);
-        if( layer==null )
-            layer=(Layer) provider.get();
-        old=layer.getCRS(monitor);
-        monitor.setTaskName(NAME);
-        layer.setCRS(crs);
-        ViewportModel viewportModel = layer.getMapInternal().getViewportModelInternal();
-            ReferencedEnvelope bounds = (ReferencedEnvelope) layer.getMapInternal().getViewportModel().getBounds();
-            if( layer.getMapInternal().getMapLayers().size()==1 
-                    && !bounds.intersects( (Envelope) layer.getBounds(monitor, viewportModel.getCRS()))){
-                oldBounds=bounds;
-                
-                viewportModel.zoomToExtent();
-            }
-        monitor.done();
+  public void rollback(IProgressMonitor monitor) throws Exception {
+    String name = Messages.SetLayerCRSCommand_undoTask;
+    monitor.beginTask(name, 1);
+    Layer layer = (Layer) provider.get();
+    layer.setCRS(old);
+    if (oldBounds != null) {
+      ViewportModel viewportModel = layer.getMapInternal().getViewportModelInternal();
+      viewportModel.setBounds(oldBounds);
     }
-
-    public void rollback( IProgressMonitor monitor ) throws Exception {        
-        String name=Messages.SetLayerCRSCommand_undoTask; 
-        monitor.beginTask(name, 1);
-        Layer layer=(Layer) provider.get();
-        layer.setCRS(old);
-        if( oldBounds!=null ){
-            ViewportModel viewportModel = layer.getMapInternal().getViewportModelInternal();
-            viewportModel.setBounds(oldBounds);
-        }
-        monitor.done();
-    }
-
+    monitor.done();
+  }
 }

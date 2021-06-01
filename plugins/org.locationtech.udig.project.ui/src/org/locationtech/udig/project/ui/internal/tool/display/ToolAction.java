@@ -15,29 +15,25 @@ import org.eclipse.jface.action.Action;
 
 /**
  * Wraps a ToolProxy.
- * 
+ *
  * @author jeichar
  * @since 0.9.0
  */
 public class ToolAction extends Action {
 
-    ToolProxy tool;
+  ToolProxy tool;
 
-    ToolAction( ToolProxy proxy ) {
-        this.tool = proxy;
+  ToolAction(ToolProxy proxy) {
+    this.tool = proxy;
 
-        setId(tool.getId());
-        setText(tool.getName());
-        setToolTipText(tool.getToolTipText());
-        if( tool.getImageDescriptor()!=null) 
-            setImageDescriptor(tool.getImageDescriptor());
-    }
+    setId(tool.getId());
+    setText(tool.getName());
+    setToolTipText(tool.getToolTipText());
+    if (tool.getImageDescriptor() != null) setImageDescriptor(tool.getImageDescriptor());
+  }
 
-    /**
-     * @see org.eclipse.jface.action.Action#run()
-     */
-    public void run() {
-      tool.run();
-    }
-
+  /** @see org.eclipse.jface.action.Action#run() */
+  public void run() {
+    tool.run();
+  }
 }

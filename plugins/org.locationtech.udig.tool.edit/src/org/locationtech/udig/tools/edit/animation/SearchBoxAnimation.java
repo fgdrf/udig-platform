@@ -10,47 +10,43 @@
 package org.locationtech.udig.tools.edit.animation;
 
 import java.awt.Rectangle;
-
+import org.eclipse.core.runtime.IProgressMonitor;
 import org.locationtech.udig.core.IProvider;
 import org.locationtech.udig.project.ui.IAnimation;
 import org.locationtech.udig.tools.edit.preferences.PreferenceUtil;
 import org.locationtech.udig.tools.edit.support.Point;
 
-import org.eclipse.core.runtime.IProgressMonitor;
-
 public class SearchBoxAnimation extends AbstractLongRunningAnimation implements IAnimation {
 
-    protected Point center;
-    private long start;
-    public SearchBoxAnimation( Point center, IProvider<Boolean> isValidProvider ) {
-        super(PreferenceUtil.instance().getSnappingRadius(), isValidProvider);
-        this.center = center;
-        start=System.currentTimeMillis();
-    }
+  protected Point center;
+  private long start;
 
-    public void run( IProgressMonitor monitor ) throws Exception {
-        graphics.setColor(PreferenceUtil.instance().getFeedbackColor());
-        int radius = PreferenceUtil.instance().getSnappingRadius();
-        graphics.drawOval(center.getX() - radius, center.getY() - radius, radius * 2,
-                radius * 2);
+  public SearchBoxAnimation(Point center, IProvider<Boolean> isValidProvider) {
+    super(PreferenceUtil.instance().getSnappingRadius(), isValidProvider);
+    this.center = center;
+    start = System.currentTimeMillis();
+  }
 
-        graphics.drawOval(center.getX() - frame, center.getY() - frame, frame * 2,
-                frame * 2);
+  public void run(IProgressMonitor monitor) throws Exception {
+    graphics.setColor(PreferenceUtil.instance().getFeedbackColor());
+    int radius = PreferenceUtil.instance().getSnappingRadius();
+    graphics.drawOval(center.getX() - radius, center.getY() - radius, radius * 2, radius * 2);
 
-    }
+    graphics.drawOval(center.getX() - frame, center.getY() - frame, frame * 2, frame * 2);
+  }
 
-    public short getFrameInterval() {
-        return 50;
-    }
+  public short getFrameInterval() {
+    return 50;
+  }
 
-    @Override
-    public boolean isValid() {
-        return super.isValid() && System.currentTimeMillis()-start<10000;
-    }
-    
-    public Rectangle getValidArea() {
-        int radius = PreferenceUtil.instance().getSnappingRadius()+1;
-        return new Rectangle(center.getX()-radius, center.getY()-radius, radius+radius, radius+radius) ;
-    }
+  @Override
+  public boolean isValid() {
+    return super.isValid() && System.currentTimeMillis() - start < 10000;
+  }
 
+  public Rectangle getValidArea() {
+    int radius = PreferenceUtil.instance().getSnappingRadius() + 1;
+    return new Rectangle(
+        center.getX() - radius, center.getY() - radius, radius + radius, radius + radius);
+  }
 }

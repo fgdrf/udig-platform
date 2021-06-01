@@ -10,7 +10,6 @@
 package org.locationtech.udig.project.ui.internal;
 
 import java.util.Collections;
-
 import org.locationtech.udig.catalog.IGeoResource;
 import org.locationtech.udig.catalog.ui.operation.PostReshapeAction;
 import org.locationtech.udig.project.IMap;
@@ -18,20 +17,19 @@ import org.locationtech.udig.project.ui.ApplicationGIS;
 
 /**
  * Adds the reshaped resource to the current map
- * 
+ *
  * @author jesse
  * @since 1.1.0
  */
 public class AddReshapedToMap implements PostReshapeAction {
 
-
-    public void execute( IGeoResource original, IGeoResource reshaped ) {
-        IMap map = ApplicationGIS.getActiveMap();
-        if( map==ApplicationGIS.NO_MAP ){
-            ApplicationGIS.addLayersToMap(null, Collections.singletonList(reshaped), 0);
-        } else {
-            ApplicationGIS.addLayersToMap(map, Collections.singletonList(reshaped), map.getMapLayers().size());
-        }
+  public void execute(IGeoResource original, IGeoResource reshaped) {
+    IMap map = ApplicationGIS.getActiveMap();
+    if (map == ApplicationGIS.NO_MAP) {
+      ApplicationGIS.addLayersToMap(null, Collections.singletonList(reshaped), 0);
+    } else {
+      ApplicationGIS.addLayersToMap(
+          map, Collections.singletonList(reshaped), map.getMapLayers().size());
     }
-
+  }
 }

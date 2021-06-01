@@ -21,43 +21,37 @@ import org.opengis.feature.simple.SimpleFeature;
  * A "Page" that will have a ToolContext object set each time an the active MapEditor changes. If
  * the current editor is not a map editor the the context will be null otherwise it will be a
  * context that will operate against the map contained by the map editor.
- * 
+ *
  * @author jeichar
  * @since 0.9.0
  */
 public interface IUDIGDialogPage {
-    /**
-     * Sets the current context object
-     */
-    void setContext( IToolContext context );
+  /** Sets the current context object */
+  void setContext(IToolContext context);
 
-    /**
-     * Returns the current context object
-     * 
-     * @return the current context object
-     */
-    IToolContext getContext();
+  /**
+   * Returns the current context object
+   *
+   * @return the current context object
+   */
+  IToolContext getContext();
 
-    /**
-     * The method must create a control. The Layout data need not be set. The edit feature will be
-     * set before this method is called.
-     */
-    public void createControl( Composite parent );
+  /**
+   * The method must create a control. The Layout data need not be set. The edit feature will be set
+   * before this method is called.
+   */
+  public void createControl(Composite parent);
 
-    /**
-     * This method must return the control created by createControl.
-     */
-    public Control getControl();
+  /** This method must return the control created by createControl. */
+  public Control getControl();
 
-    /**
-     * Returns the desired Size of the dialog.
-     */
-    public Point getPreferredSize();
+  /** Returns the desired Size of the dialog. */
+  public Point getPreferredSize();
 
-    /**
-     * Called before createControl is called.
-     * 
-     * @param feature
-     */
-    void setFeature( SimpleFeature feature );
+  /**
+   * Called before createControl is called.
+   *
+   * @param feature
+   */
+  void setFeature(SimpleFeature feature);
 }

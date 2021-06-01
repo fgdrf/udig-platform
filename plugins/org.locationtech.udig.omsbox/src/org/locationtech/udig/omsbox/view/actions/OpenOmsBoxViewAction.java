@@ -1,6 +1,6 @@
 /*
  * uDig - User Friendly Desktop Internet GIS client
- * (C) HydroloGIS - www.hydrologis.com 
+ * (C) HydroloGIS - www.hydrologis.com
  *
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License v1.0
@@ -14,36 +14,29 @@ import org.eclipse.jface.viewers.ISelection;
 import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.IWorkbenchWindowActionDelegate;
 import org.eclipse.ui.PartInitException;
-
 import org.locationtech.udig.omsbox.view.OmsBoxView;
 
-/**
- * @author Andrea Antonello (www.hydrologis.com)
- */
+/** @author Andrea Antonello (www.hydrologis.com) */
 public class OpenOmsBoxViewAction implements IWorkbenchWindowActionDelegate {
 
-    private IWorkbenchWindow window;
+  private IWorkbenchWindow window;
 
-    public void dispose() {
+  public void dispose() {}
+
+  public void init(IWorkbenchWindow window) {
+    this.window = window;
+  }
+
+  public void run(IAction action) {
+    try {
+      window.getActivePage().showView(OmsBoxView.ID);
+    } catch (PartInitException e) {
+      e.printStackTrace();
+      // String message = Messages.OpenDatabaseViewAction__errmsg_open_dbview;
+      // ExceptionDetailsDialog.openError(null, message, IStatus.ERROR,
+      // DatabasePlugin.PLUGIN_ID, e);
     }
+  }
 
-    public void init( IWorkbenchWindow window ) {
-        this.window = window;
-    }
-
-    public void run( IAction action ) {
-        try {
-            window.getActivePage().showView(OmsBoxView.ID);
-        } catch (PartInitException e) {
-            e.printStackTrace();
-            // String message = Messages.OpenDatabaseViewAction__errmsg_open_dbview;
-            // ExceptionDetailsDialog.openError(null, message, IStatus.ERROR,
-            // DatabasePlugin.PLUGIN_ID, e);
-        }
-
-    }
-
-    public void selectionChanged( IAction action, ISelection selection ) {
-    }
-
+  public void selectionChanged(IAction action, ISelection selection) {}
 }

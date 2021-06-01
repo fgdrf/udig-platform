@@ -10,38 +10,36 @@
 package org.locationtech.udig.project.render;
 
 /**
- * 
- * A listener for tile state change events.  See  net.refractions.uidg.project.render.Tile.
+ * A listener for tile state change events. See net.refractions.uidg.project.render.Tile.
+ *
  * <p>
  *
- * </p>
  * @author Emily Gouge (Refractions Research)
  * @since 1.2.0
  */
 public interface TileStateChangedListener {
-    /**
-     * Called when the screen state of a tile has changed.
-     *
-     * @param tile
-     */
-    public void screenStateChanged(Tile tile);
-    /**
-     * Called when the render state of a tile has changed. 
-     *
-     * @param tile
-     */
-    public void renderStateChanged(Tile tile);
-    /**
-     * Called when the context state of a tile has changed.
-     *
-     * @param tile
-     */
-    public void contextStateChanged(Tile tile);
-    /**
-     * Called when the validation state of a tile has changed.
-     *
-     * @param tile
-     */
-    public void validationStateChanged(Tile tile);
-    
+  /**
+   * Called when the screen state of a tile has changed.
+   *
+   * @param tile
+   */
+  public void screenStateChanged(Tile tile);
+  /**
+   * Called when the render state of a tile has changed.
+   *
+   * @param tile
+   */
+  public void renderStateChanged(Tile tile);
+  /**
+   * Called when the context state of a tile has changed.
+   *
+   * @param tile
+   */
+  public void contextStateChanged(Tile tile);
+  /**
+   * Called when the validation state of a tile has changed.
+   *
+   * @param tile
+   */
+  public void validationStateChanged(Tile tile);
 }

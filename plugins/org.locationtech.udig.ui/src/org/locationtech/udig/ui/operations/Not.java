@@ -11,41 +11,40 @@ package org.locationtech.udig.ui.operations;
 
 /**
  * Represents the Not element in the operation extension point.
+ *
  * @author jones
  * @since 1.1.0
  */
 public class Not implements OpFilter {
 
-    private OpFilter filter;
+  private OpFilter filter;
 
-    public Not(OpFilter filter) {
-        this.filter=filter;
-    }
-    
-    public boolean accept( Object object ) {
-        return !filter.accept(object);
-    }
+  public Not(OpFilter filter) {
+    this.filter = filter;
+  }
 
+  public boolean accept(Object object) {
+    return !filter.accept(object);
+  }
 
-    public void addListener( IOpFilterListener listener ) {
-            filter.addListener(listener);
-    }
+  public void addListener(IOpFilterListener listener) {
+    filter.addListener(listener);
+  }
 
-    public boolean canCacheResult() {
-        return filter.canCacheResult();
-    }
+  public boolean canCacheResult() {
+    return filter.canCacheResult();
+  }
 
-    public boolean isBlocking() {
-        return filter.isBlocking();
-    }
+  public boolean isBlocking() {
+    return filter.isBlocking();
+  }
 
-    public void removeListener( IOpFilterListener listener ) {
-        filter.removeListener(listener);
-    }
+  public void removeListener(IOpFilterListener listener) {
+    filter.removeListener(listener);
+  }
 
-    @Override
-    public String toString() {
-        return "NOT "+filter;
-    }
-    
+  @Override
+  public String toString() {
+    return "NOT " + filter;
+  }
 }

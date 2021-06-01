@@ -15,11 +15,11 @@ import org.locationtech.udig.printing.ui.TemplateFactory;
 
 public class BasicTemplateFactory implements TemplateFactory {
 
-	public Template createTemplate() {
-		return new BasicTemplate();
-	}
+  public Template createTemplate() {
+    return new BasicTemplate();
+  }
 
-	public String getName() {
-		return createTemplate().getName();
-	}
+  public String getName() {
+    return createTemplate().getName();
+  }
 }

@@ -11,18 +11,18 @@ package org.locationtech.udig.ui.operations;
 
 /**
  * Notified when the results of the {@link OpFilter} is obtained by the {@link LazyOpFilter}
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public interface ILazyOpListener {
 
-    /**
-     * Called when a result has been found.  Please ensure that this does not block as it is called within a lock.  A dangerous 
-     * practice admittedly but has to be done in this case so the tools are correctly set.  If a lot of work must be done
-     * make sure it is done in a new thread
-     *
-     * @param result the result of whether the OpFilter evaluated to true or false.
-     */
-    void notifyResultObtained( boolean result );
-
+  /**
+   * Called when a result has been found. Please ensure that this does not block as it is called
+   * within a lock. A dangerous practice admittedly but has to be done in this case so the tools are
+   * correctly set. If a lot of work must be done make sure it is done in a new thread
+   *
+   * @param result the result of whether the OpFilter evaluated to true or false.
+   */
+  void notifyResultObtained(boolean result);
 }

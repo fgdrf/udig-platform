@@ -9,33 +9,30 @@
  */
 package org.locationtech.udig.internal.aoi;
 
-import org.locationtech.udig.aoi.IAOIService;
-
 import org.eclipse.ui.services.AbstractServiceFactory;
 import org.eclipse.ui.services.IServiceLocator;
+import org.locationtech.udig.aoi.IAOIService;
 
 /**
  * Responsible for creating our internal AOIServiceImpl (Area of Interest).
- * 
+ *
  * @author pfeiffp
  */
 public class AOIServiceFactory extends AbstractServiceFactory {
 
-    /*
-     * (non-Javadoc)
-     * @see org.eclipse.ui.services.AbstractServiceFactory#create(java.lang.Class,
-     * org.eclipse.ui.services.IServiceLocator, org.eclipse.ui.services.IServiceLocator)
-     */
-    @Override
-    public IAOIService create( Class serviceInterface, IServiceLocator parentLocator,
-            IServiceLocator locator ) {
+  /*
+   * (non-Javadoc)
+   * @see org.eclipse.ui.services.AbstractServiceFactory#create(java.lang.Class,
+   * org.eclipse.ui.services.IServiceLocator, org.eclipse.ui.services.IServiceLocator)
+   */
+  @Override
+  public IAOIService create(
+      Class serviceInterface, IServiceLocator parentLocator, IServiceLocator locator) {
 
-        if (IAOIService.class.equals(serviceInterface)) {
-            return new AOIServiceImpl();
-        }
-
-        return null;
-
+    if (IAOIService.class.equals(serviceInterface)) {
+      return new AOIServiceImpl();
     }
 
+    return null;
+  }
 }

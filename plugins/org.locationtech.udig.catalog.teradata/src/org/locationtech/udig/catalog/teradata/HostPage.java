@@ -9,28 +9,26 @@
  */
 package org.locationtech.udig.catalog.teradata;
 
-import org.locationtech.udig.catalog.service.database.UserHostPage;
-import org.locationtech.udig.catalog.ui.workflow.WorkflowWizard;
-
 import org.eclipse.swt.widgets.Composite;
-
+import org.locationtech.udig.catalog.service.database.UserHostPage;
 import org.locationtech.udig.catalog.teradata.internal.Messages;
+import org.locationtech.udig.catalog.ui.workflow.WorkflowWizard;
 
 public class HostPage extends UserHostPage {
 
-	public HostPage() {
-		super(new TeradataDialect());
-	}
+  public HostPage() {
+    super(new TeradataDialect());
+  }
 
-	@Override
-	public void createControl(Composite parent) {
-		super.createControl(parent);
-		WorkflowWizard wizard = getWizard();
-		wizard.setWindowTitle(Messages.TeradataGeoResource_hostPageTitle);
+  @Override
+  public void createControl(Composite parent) {
+    super.createControl(parent);
+    WorkflowWizard wizard = getWizard();
+    wizard.setWindowTitle(Messages.TeradataGeoResource_hostPageTitle);
 
-		if(!Activator.checkTeradataDrivers()) {
-			wizard.performCancel();
-			parent.getShell().close();
-		} 
-	}
+    if (!Activator.checkTeradataDrivers()) {
+      wizard.performCancel();
+      parent.getShell().close();
+    }
+  }
 }

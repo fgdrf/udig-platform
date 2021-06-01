@@ -9,6 +9,11 @@
  */
 package org.locationtech.udig.project.memento;
 
-enum Tokens{
-    _memento_,_data_,_text_,_children_,_none_,__null__
+enum Tokens {
+  _memento_,
+  _data_,
+  _text_,
+  _children_,
+  _none_,
+  __null__
 }

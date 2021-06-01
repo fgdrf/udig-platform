@@ -12,7 +12,6 @@
 package org.locationtech.udig.project.ui.operations.example;
 
 import java.text.MessageFormat;
-
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.swt.widgets.Display;
@@ -29,59 +28,59 @@ import org.opengis.filter.Filter;
 
 /**
  * Counts all the features that are within the current view.
- * 
+ *
  * @author jeichar
  * @since 1.0
  */
 public class FeaturesInView implements IOp {
 
-    /**
-     * @see org.locationtech.udig.ui.operations.IOp#op(org.eclipse.swt.widgets.Display,
-     *      java.lang.Object, org.eclipse.core.runtime.IProgressMonitor)
-     */
-    public void op( final Display display, Object target, IProgressMonitor monitor )
-            throws Exception {
-        IMap map = (IMap) target;
+  /**
+   * @see org.locationtech.udig.ui.operations.IOp#op(org.eclipse.swt.widgets.Display,
+   *     java.lang.Object, org.eclipse.core.runtime.IProgressMonitor)
+   */
+  public void op(final Display display, Object target, IProgressMonitor monitor) throws Exception {
+    IMap map = (IMap) target;
 
-        Exception e = null;
+    Exception e = null;
 
-        int featureCount = 0;
-        for( ILayer layer : map.getMapLayers() ) {
-            if (layer.isType(FeatureSource.class) && layer.isVisible()) {
-                try {
-                    FeatureSource<SimpleFeatureType, SimpleFeature> source = layer.getResource(FeatureSource.class, monitor);
-                    Filter filter = layer.createBBoxFilter(map.getViewportModel().getBounds(),
-                            monitor);
-                    FeatureCollection<SimpleFeatureType, SimpleFeature>  results = source.getFeatures(new Query(layer.getSchema()
-                            .getName().getLocalPart(), filter));
-                    int count = results.size();
-                    // FeatureReader<SimpleFeatureType, SimpleFeature> reader=results.reader()
-                    if (count > 0) {
-                        featureCount += count;
-                    }
-                } catch (Exception e1) {
-                    e = e1;
-                    // continue
-                }
-            }
+    int featureCount = 0;
+    for (ILayer layer : map.getMapLayers()) {
+      if (layer.isType(FeatureSource.class) && layer.isVisible()) {
+        try {
+          FeatureSource<SimpleFeatureType, SimpleFeature> source =
+              layer.getResource(FeatureSource.class, monitor);
+          Filter filter = layer.createBBoxFilter(map.getViewportModel().getBounds(), monitor);
+          FeatureCollection<SimpleFeatureType, SimpleFeature> results =
+              source.getFeatures(new Query(layer.getSchema().getName().getLocalPart(), filter));
+          int count = results.size();
+          // FeatureReader<SimpleFeatureType, SimpleFeature> reader=results.reader()
+          if (count > 0) {
+            featureCount += count;
+          }
+        } catch (Exception e1) {
+          e = e1;
+          // continue
         }
-
-        final Exception exception = e;
-        final int finalCount = featureCount;
-
-        display.asyncExec(new Runnable(){
-            public void run() {
-                if (exception == null)
-                    MessageDialog.openInformation(display.getActiveShell(), 
-                    		Messages.FeaturesInView_0,
-                            Messages.FeaturesInView_1 + finalCount); 
-                else
-                    MessageDialog.openInformation(display.getActiveShell(), 
-                    		Messages.FeaturesInView_0,
-                    		MessageFormat.format(Messages.FeaturesInView_3, new Object[] {finalCount})
-                    );
-            }
-        });
+      }
     }
 
+    final Exception exception = e;
+    final int finalCount = featureCount;
+
+    display.asyncExec(
+        new Runnable() {
+          public void run() {
+            if (exception == null)
+              MessageDialog.openInformation(
+                  display.getActiveShell(),
+                  Messages.FeaturesInView_0,
+                  Messages.FeaturesInView_1 + finalCount);
+            else
+              MessageDialog.openInformation(
+                  display.getActiveShell(),
+                  Messages.FeaturesInView_0,
+                  MessageFormat.format(Messages.FeaturesInView_3, new Object[] {finalCount}));
+          }
+        });
+  }
 }

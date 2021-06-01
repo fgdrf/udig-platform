@@ -9,39 +9,37 @@
  */
 package org.locationtech.udig.project.command;
 
+import org.eclipse.core.runtime.IProgressMonitor;
 import org.locationtech.udig.project.ILayer;
 import org.locationtech.udig.project.internal.Layer;
 
-import org.eclipse.core.runtime.IProgressMonitor;
-
 /**
  * Set the visiblity of the layer
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class SetLayerVisibilityCommand extends AbstractCommand implements UndoableMapCommand {
 
-    private final ILayer layer;
-    private final boolean newValue;
-    private boolean oldvalue;
+  private final ILayer layer;
+  private final boolean newValue;
+  private boolean oldvalue;
 
-    public SetLayerVisibilityCommand( final ILayer layer, final boolean newValue ) {
-        this.layer = layer;
-        this.newValue = newValue;
-    }
+  public SetLayerVisibilityCommand(final ILayer layer, final boolean newValue) {
+    this.layer = layer;
+    this.newValue = newValue;
+  }
 
-    public String getName() {
-        return "Set Layer Visibility";
-    }
+  public String getName() {
+    return "Set Layer Visibility";
+  }
 
-    public void run( IProgressMonitor monitor ) throws Exception {
-        this.oldvalue=layer.isVisible();
-        ((Layer)layer).setVisible(newValue);
-    }
+  public void run(IProgressMonitor monitor) throws Exception {
+    this.oldvalue = layer.isVisible();
+    ((Layer) layer).setVisible(newValue);
+  }
 
-    public void rollback( IProgressMonitor monitor ) throws Exception {
-        ((Layer)layer).setVisible(oldvalue);
-    }
-
-
+  public void rollback(IProgressMonitor monitor) throws Exception {
+    ((Layer) layer).setVisible(oldvalue);
+  }
 }

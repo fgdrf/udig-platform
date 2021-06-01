@@ -11,31 +11,29 @@
  */
 package org.locationtech.udig.project.internal.commands.selection;
 
+import org.eclipse.core.runtime.IProgressMonitor;
 import org.locationtech.udig.project.command.AbstractCommand;
 import org.locationtech.udig.project.internal.Messages;
 
-import org.eclipse.core.runtime.IProgressMonitor;
-
 /**
  * MapCommand that commits the current Transaction.
- * 
+ *
  * @author jgarnett
  * @since 0.6.0
  */
 public class CommitCommand extends AbstractCommand {
 
-    /*
-     * @see org.locationtech.udig.project.command.MapCommand#run()
-     */
-    public void run( IProgressMonitor monitor ) throws Exception {
-        getMap().getEditManagerInternal().commitTransaction();
-    }
+  /*
+   * @see org.locationtech.udig.project.command.MapCommand#run()
+   */
+  public void run(IProgressMonitor monitor) throws Exception {
+    getMap().getEditManagerInternal().commitTransaction();
+  }
 
-    /*
-     * @see org.locationtech.udig.project.command.MapCommand#getName()
-     */
-    public String getName() {
-        return Messages.CommitCommand_commitCommandName; 
-    }
-
+  /*
+   * @see org.locationtech.udig.project.command.MapCommand#getName()
+   */
+  public String getName() {
+    return Messages.CommitCommand_commitCommandName;
+  }
 }

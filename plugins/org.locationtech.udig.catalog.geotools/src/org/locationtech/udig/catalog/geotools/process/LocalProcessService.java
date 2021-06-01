@@ -16,91 +16,85 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import org.locationtech.udig.catalog.ID;
-import org.locationtech.udig.catalog.IGeoResource;
-import org.locationtech.udig.catalog.IResolve;
-import org.locationtech.udig.catalog.IService;
-import org.locationtech.udig.catalog.IServiceInfo;
-import org.locationtech.udig.catalog.IResolve.Status;
-
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.geotools.process.ProcessFactory;
 import org.geotools.process.Processors;
+import org.locationtech.udig.catalog.ID;
+import org.locationtech.udig.catalog.IGeoResource;
+import org.locationtech.udig.catalog.IResolve;
+import org.locationtech.udig.catalog.IResolve.Status;
+import org.locationtech.udig.catalog.IService;
+import org.locationtech.udig.catalog.IServiceInfo;
 
 /**
  * Gathers up all ProcessFactories findable by GeoTools into the local catalog.
- * 
+ *
  * @author Jody Garnett (LISAsoft)
  * @since 1.2.0
  */
 public class LocalProcessService extends IService {
 
-    /**
-     * ID used for geotools processes
-     */
-    public final static String ID = "process:///localhost/geotools/process"; //$NON-NLS-1$
-    
-    /** Service ID used for GeoTools processes */
-    public final static ID SERVICE_ID = new ID(ID,"geotools");
+  /** ID used for geotools processes */
+  public static final String ID = "process:///localhost/geotools/process"; // $NON-NLS-1$
 
-    /**
-     * Contents are presented as a series of folders; once for each process factory.
-     */
-    public volatile List<IResolve> folders;
+  /** Service ID used for GeoTools processes */
+  public static final ID SERVICE_ID = new ID(ID, "geotools");
 
-    @Override
-    public Map<String, Serializable> getConnectionParams() {
-        HashMap<String, Serializable> params = new HashMap<String, Serializable>();
-        params.put(LocalProcessServiceExtension.KEY, SERVICE_ID.toURL() );
-        return params;
-    }
-    
-    public Status getStatus() {
-        if( folders == null ){
-            return super.getStatus();
-        }
-        return Status.CONNECTED;
-    }
+  /** Contents are presented as a series of folders; once for each process factory. */
+  public volatile List<IResolve> folders;
 
-    public Throwable getMessage() {
-        return null;
-    }
+  @Override
+  public Map<String, Serializable> getConnectionParams() {
+    HashMap<String, Serializable> params = new HashMap<String, Serializable>();
+    params.put(LocalProcessServiceExtension.KEY, SERVICE_ID.toURL());
+    return params;
+  }
 
-    @Override
-    public org.locationtech.udig.catalog.ID getID() {
-        return SERVICE_ID;
+  public Status getStatus() {
+    if (folders == null) {
+      return super.getStatus();
     }
-    
-    public URL getIdentifier() {
-        return SERVICE_ID.toURL();
-    }
+    return Status.CONNECTED;
+  }
 
-    @Override
-    public synchronized List<IResolve> members( IProgressMonitor monitor ) throws IOException {
-        if( folders == null ){
-            folders = new ArrayList<IResolve>();
-            for( ProcessFactory factory : Processors.getProcessFactories() ){
-                LocalProcessFolder folder = new LocalProcessFolder(this, factory );
-                folders.add( folder );
-            }            
-        }
-        return folders;
-    }
-    
-    /**
-     * This service does not provide any spatial data.
-     * @return null, as this service does not provide any spatial data
-     */
-    @Override
-    public List<? extends IGeoResource> resources( IProgressMonitor monitor ) throws IOException {
-        return null;
-    }
+  public Throwable getMessage() {
+    return null;
+  }
 
-    @Override
-    protected IServiceInfo createInfo( IProgressMonitor monitor ) throws IOException {
-        // TODO Auto-generated method stub
-        return null;
-    }
+  @Override
+  public org.locationtech.udig.catalog.ID getID() {
+    return SERVICE_ID;
+  }
 
+  public URL getIdentifier() {
+    return SERVICE_ID.toURL();
+  }
+
+  @Override
+  public synchronized List<IResolve> members(IProgressMonitor monitor) throws IOException {
+    if (folders == null) {
+      folders = new ArrayList<IResolve>();
+      for (ProcessFactory factory : Processors.getProcessFactories()) {
+        LocalProcessFolder folder = new LocalProcessFolder(this, factory);
+        folders.add(folder);
+      }
+    }
+    return folders;
+  }
+
+  /**
+   * This service does not provide any spatial data.
+   *
+   * @return null, as this service does not provide any spatial data
+   */
+  @Override
+  public List<? extends IGeoResource> resources(IProgressMonitor monitor) throws IOException {
+    return null;
+  }
+
+  @Override
+  protected IServiceInfo createInfo(IProgressMonitor monitor) throws IOException {
+    // TODO Auto-generated method stub
+    return null;
+  }
 }

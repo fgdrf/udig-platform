@@ -16,34 +16,34 @@ import org.locationtech.udig.project.internal.Map;
 
 /**
  * TODO Purpose of org.locationtech.udig.project.internal.commands.edit
+ *
  * <p>
- * </p>
- * 
+ *
  * @author Jesse
  * @since 1.0.0
  */
 public abstract class AbstractEditCommand implements EditCommand {
 
-    /** The current map */
-    protected Map map;
+  /** The current map */
+  protected Map map;
 
-    /**
-     * @see org.locationtech.udig.project.command.MapCommand#setMap(IMap)
-     * @uml.property name="map"
-     */
-    public void setMap( IMap map ) {
-        this.map = (Map) map;
-    }
+  /**
+   * @see org.locationtech.udig.project.command.MapCommand#setMap(IMap)
+   * @uml.property name="map"
+   */
+  public void setMap(IMap map) {
+    this.map = (Map) map;
+  }
 
-    /**
-     * @see org.locationtech.udig.project.command.MapCommand#getMap()
-     * @uml.property name="map"
-     */
-    public Map getMap() {
-        return map;
-    }
-    
-    public Command copy() {
-        return null;
-    }
+  /**
+   * @see org.locationtech.udig.project.command.MapCommand#getMap()
+   * @uml.property name="map"
+   */
+  public Map getMap() {
+    return map;
+  }
+
+  public Command copy() {
+    return null;
+  }
 }

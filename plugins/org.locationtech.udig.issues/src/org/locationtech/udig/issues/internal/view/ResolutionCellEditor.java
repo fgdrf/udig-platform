@@ -9,57 +9,54 @@
  */
 package org.locationtech.udig.issues.internal.view;
 
-import org.locationtech.udig.core.enums.Resolution;
-
 import org.eclipse.jface.viewers.CellEditor;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
+import org.locationtech.udig.core.enums.Resolution;
 
 /**
  * Edit the resolution column in the Issuesview
- * 
+ *
  * @author jones
  * @since 1.0.0
  */
 public class ResolutionCellEditor extends CellEditor {
 
-    private Resolution resolution;
-    private Resolution[] values;
+  private Resolution resolution;
+  private Resolution[] values;
 
-    public ResolutionCellEditor( Composite parent ) {
-        super(parent);
-        values = Resolution.values();
+  public ResolutionCellEditor(Composite parent) {
+    super(parent);
+    values = Resolution.values();
+  }
+
+  @Override
+  public void activate() {
+    int current = resolution.ordinal();
+    current++;
+    if (current == values.length) {
+      current = 0;
     }
+    resolution = values[current];
 
-    @Override
-    public void activate() {
-        int current = resolution.ordinal();
-        current++;
-        if (current == values.length) {
-            current = 0;
-        }
-        resolution = values[current];
+    fireApplyEditorValue();
+  }
 
-        fireApplyEditorValue();
-    }
+  @Override
+  protected Control createControl(Composite parent) {
+    return null;
+  }
 
-    @Override
-    protected Control createControl( Composite parent ) {
-        return null;
-    }
+  @Override
+  protected Object doGetValue() {
+    return resolution;
+  }
 
-    @Override
-    protected Object doGetValue() {
-        return resolution;
-    }
+  @Override
+  protected void doSetFocus() {}
 
-    @Override
-    protected void doSetFocus() {
-    }
-
-    @Override
-    protected void doSetValue( Object value ) {
-        this.resolution = (Resolution) value;
-    }
-
+  @Override
+  protected void doSetValue(Object value) {
+    this.resolution = (Resolution) value;
+  }
 }

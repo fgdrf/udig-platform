@@ -13,41 +13,34 @@ import org.eclipse.jface.viewers.ViewerDropAdapter;
 
 /**
  * Enumerates the number of places that a element can be dropped on an element in a viewer.
- * 
- * For example when dropping something on an item in a ListViewer the item can be BEFORE, ON or AFTER 
+ *
+ * <p>For example when dropping something on an item in a ListViewer the item can be BEFORE, ON or
+ * AFTER
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public enum ViewerDropLocation {
 
-    /**
-     * Indicates the dropped item was dropped before the item
-     */
-    BEFORE,
-    /**
-     * Indicates the dropped item was dropped on the item
-     */
-    ON,
-    /**
-     * Indicates the dropped item was dropped after the item
-     */
-    AFTER,
-    /**
-     * Indicates the dropped item was not dropped on an item
-     */
-    NONE;
-    
-    public static ViewerDropLocation valueOf( int location ){
-        switch( location ) {
-        case ViewerDropAdapter.LOCATION_BEFORE:
-            return BEFORE;
-        case ViewerDropAdapter.LOCATION_AFTER:
-            return AFTER;
-        case ViewerDropAdapter.LOCATION_ON:
-            return ON;
-        default:
-            return NONE;
-        }
+  /** Indicates the dropped item was dropped before the item */
+  BEFORE,
+  /** Indicates the dropped item was dropped on the item */
+  ON,
+  /** Indicates the dropped item was dropped after the item */
+  AFTER,
+  /** Indicates the dropped item was not dropped on an item */
+  NONE;
+
+  public static ViewerDropLocation valueOf(int location) {
+    switch (location) {
+      case ViewerDropAdapter.LOCATION_BEFORE:
+        return BEFORE;
+      case ViewerDropAdapter.LOCATION_AFTER:
+        return AFTER;
+      case ViewerDropAdapter.LOCATION_ON:
+        return ON;
+      default:
+        return NONE;
     }
-    
+  }
 }

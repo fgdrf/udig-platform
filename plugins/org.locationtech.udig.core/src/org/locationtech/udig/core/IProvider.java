@@ -9,19 +9,16 @@
  */
 package org.locationtech.udig.core;
 
-
 /**
  * A generic interface for object that can be asked for a type of object.
- * 
- * <p>
- * Example: 
- * A draw point object requires a point to draw.  However a different object is responsible
- * for generating those points.  That object could implement the Provider<Point> interface
- * </p>
- * 
+ *
+ * <p>Example: A draw point object requires a point to draw. However a different object is
+ * responsible for generating those points. That object could implement the Provider<Point>
+ * interface
+ *
  * @author jones
  * @since 1.1.0
  */
 public interface IProvider<T> {
-    T get(Object... params);
+  T get(Object... params);
 }

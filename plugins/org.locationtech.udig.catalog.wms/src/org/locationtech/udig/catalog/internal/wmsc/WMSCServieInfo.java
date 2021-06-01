@@ -9,28 +9,26 @@
  */
 package org.locationtech.udig.catalog.internal.wmsc;
 
+import org.geotools.data.ows.Service;
 import org.locationtech.udig.catalog.IServiceInfo;
 
-import org.geotools.data.ows.Service;
-
 /**
- * 
  * Service information for a WMS-C Service
+ *
  * @author Emily Gouge
  * @since 1.1.0
  */
 public class WMSCServieInfo extends IServiceInfo {
-    
-    public WMSCServieInfo(WMSCServiceImpl service ){
-        Service capservice;
-        capservice = service.getWMSC().getCapabilities().getService();
-        
-        if (capservice != null){
-            this.title = capservice.getName();
-            this._abstract = capservice.get_abstract();
-            this.description = capservice.getTitle();
-            this.keywords = capservice.getKeywordList();
-        }
-    }
 
+  public WMSCServieInfo(WMSCServiceImpl service) {
+    Service capservice;
+    capservice = service.getWMSC().getCapabilities().getService();
+
+    if (capservice != null) {
+      this.title = capservice.getName();
+      this._abstract = capservice.get_abstract();
+      this.description = capservice.getTitle();
+      this.keywords = capservice.getKeywordList();
+    }
+  }
 }

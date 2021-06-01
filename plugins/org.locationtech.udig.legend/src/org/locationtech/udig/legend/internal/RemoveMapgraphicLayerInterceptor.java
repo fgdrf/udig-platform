@@ -10,30 +10,28 @@
 package org.locationtech.udig.legend.internal;
 
 import org.eclipse.emf.common.notify.impl.AdapterImpl;
-
 import org.locationtech.udig.mapgraphic.MapGraphic;
 import org.locationtech.udig.project.interceptor.LayerInterceptor;
 import org.locationtech.udig.project.internal.Layer;
 import org.locationtech.udig.project.internal.impl.MapImpl;
 
 /**
- * Layer interceptor that removes the listener
- * added for the legend layer that refreshes the legend.
- * 
- * @author egouge
+ * Layer interceptor that removes the listener added for the legend layer that refreshes the legend.
  *
+ * @author egouge
  */
 public class RemoveMapgraphicLayerInterceptor implements LayerInterceptor {
 
-	@Override
-	public void run(Layer layer) {
-		
-		if (layer.hasResource(MapGraphic.class)){
-			AdapterImpl x = (AdapterImpl) layer.getBlackboard().get(AddMapgraphicLayerInterceptor.MAPGRAPHIC_ADAPTER_KEY);
-			if (x != null){
-				((MapImpl)layer.getMap()).removeDeepAdapter(x);
-			}
-		}
-	}
+  @Override
+  public void run(Layer layer) {
 
+    if (layer.hasResource(MapGraphic.class)) {
+      AdapterImpl x =
+          (AdapterImpl)
+              layer.getBlackboard().get(AddMapgraphicLayerInterceptor.MAPGRAPHIC_ADAPTER_KEY);
+      if (x != null) {
+        ((MapImpl) layer.getMap()).removeDeepAdapter(x);
+      }
+    }
+  }
 }

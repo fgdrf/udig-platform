@@ -10,41 +10,39 @@
 package org.locationtech.udig.issues.listeners;
 
 import java.util.Collection;
-
 import org.locationtech.udig.issues.IIssue;
 
 /**
  * Event representing a change to an issues list.
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class IssuesListEvent {
 
-    private final Collection< ? extends IIssue> changed;
-    private final IssuesListEventType type;
+  private final Collection<? extends IIssue> changed;
+  private final IssuesListEventType type;
 
-    /**
-    * @param changed The issues that have been changed.
-    * @param type Indicates whether the issues have been added or removed.
-    */
-    public IssuesListEvent(Collection< ? extends IIssue> changed, IssuesListEventType type ){
-        this.changed=changed;
-        this.type=type;
-    }
+  /**
+   * @param changed The issues that have been changed.
+   * @param type Indicates whether the issues have been added or removed.
+   */
+  public IssuesListEvent(Collection<? extends IIssue> changed, IssuesListEventType type) {
+    this.changed = changed;
+    this.type = type;
+  }
 
-    /**
-     * The issues that have been changed.
-     */
-    public Collection< ? extends IIssue> getChanged() {
-        return changed;
-    }
+  /** The issues that have been changed. */
+  public Collection<? extends IIssue> getChanged() {
+    return changed;
+  }
 
-    /**
-     * Returns the type that indicates whether the issues have been added or removed.
-     *
-     * @return the type that indicates whether the issues have been added or removed.
-     */
-    public IssuesListEventType getType() {
-        return type;
-    }
+  /**
+   * Returns the type that indicates whether the issues have been added or removed.
+   *
+   * @return the type that indicates whether the issues have been added or removed.
+   */
+  public IssuesListEventType getType() {
+    return type;
+  }
 }

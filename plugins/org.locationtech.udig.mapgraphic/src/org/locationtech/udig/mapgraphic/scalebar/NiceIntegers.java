@@ -12,37 +12,36 @@ package org.locationtech.udig.mapgraphic.scalebar;
 import org.locationtech.udig.core.IProviderWithParam;
 
 /**
- * Provides numbers like:  1, 2, 5, 10, 20, 50, 100, ... 
- * 
+ * Provides numbers like: 1, 2, 5, 10, 20, 50, 100, ...
+ *
  * @author jesse
  * @since 1.1.0
  */
 public class NiceIntegers implements IProviderWithParam<Integer, Integer> {
 
-    public Integer get( Integer param ) {
-        if( param.intValue()==-1 ){
-            return 1;
-        }
-        String prev = String.valueOf(param);
-        int next;
-        switch( prev.charAt(0) ) {
-        case '1':
-            next = 2;
-            break;
-        case '2':
-            next = 5;
-            break;
-        case '5':
-            next=10;
-            break;
-
-        default:
-            next = 10;
-            break;
-        }
-        int digits = prev.length()-1;
-        next *= Math.max(1, Math.pow(10, digits));
-        return next;
+  public Integer get(Integer param) {
+    if (param.intValue() == -1) {
+      return 1;
     }
+    String prev = String.valueOf(param);
+    int next;
+    switch (prev.charAt(0)) {
+      case '1':
+        next = 2;
+        break;
+      case '2':
+        next = 5;
+        break;
+      case '5':
+        next = 10;
+        break;
 
+      default:
+        next = 10;
+        break;
+    }
+    int digits = prev.length() - 1;
+    next *= Math.max(1, Math.pow(10, digits));
+    return next;
+  }
 }

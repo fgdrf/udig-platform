@@ -19,32 +19,33 @@ import org.locationtech.udig.tools.edit.EditPlugin;
 
 /**
  * Preferences for setting optional preferences that impact the performance of editing.
- * 
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class PerformancelPreferences extends FieldEditorPreferencePage
-        implements
-            IWorkbenchPreferencePage {
+    implements IWorkbenchPreferencePage {
 
-    public PerformancelPreferences(  ) {
-        super(GRID);
-        IPreferenceStore store = EditPlugin.getDefault().getPreferenceStore();
-        setPreferenceStore(store);
-        setDescription(Messages.PerformancelPreferences_description);
-    }
+  public PerformancelPreferences() {
+    super(GRID);
+    IPreferenceStore store = EditPlugin.getDefault().getPreferenceStore();
+    setPreferenceStore(store);
+    setDescription(Messages.PerformancelPreferences_description);
+  }
 
-    @Override
-    protected void createFieldEditors() {
-        addField( new BooleanFieldEditor(PreferenceConstants.P_FILL_POLYGONS, 
-                Messages.PerformancelPreferences_fill_polygons,
-                getFieldEditorParent()));
-        addField( new BooleanFieldEditor(PreferenceConstants.P_HIDE_SELECTED_FEATURES, 
-                Messages.PerformancelPreferences_hide_features,
-                getFieldEditorParent()));
-    }
+  @Override
+  protected void createFieldEditors() {
+    addField(
+        new BooleanFieldEditor(
+            PreferenceConstants.P_FILL_POLYGONS,
+            Messages.PerformancelPreferences_fill_polygons,
+            getFieldEditorParent()));
+    addField(
+        new BooleanFieldEditor(
+            PreferenceConstants.P_HIDE_SELECTED_FEATURES,
+            Messages.PerformancelPreferences_hide_features,
+            getFieldEditorParent()));
+  }
 
-    public void init( IWorkbench workbench ) {
-    }
-
+  public void init(IWorkbench workbench) {}
 }

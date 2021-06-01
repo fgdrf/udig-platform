@@ -16,26 +16,23 @@ import org.locationtech.udig.project.ui.internal.CRSPropertyPage;
 
 /**
  * A PropertyPage for setting the CRS on a map.
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class MapCRSPropertyPage extends CRSPropertyPage implements IWorkbenchPropertyPage {
 
-    /**
-     * @param strategy
-     */
-    public MapCRSPropertyPage() {
-    }
+  /** @param strategy */
+  public MapCRSPropertyPage() {}
 
-    @Override
-    public void setElement( IAdaptable element ) {
-        Map map;
-        if( element instanceof Map){
-            map=(Map)element;
-        }else{
-            map=(Map) element.getAdapter(Map.class);
-        }
-        super.setStrategy(new MapStrategy(map) );
+  @Override
+  public void setElement(IAdaptable element) {
+    Map map;
+    if (element instanceof Map) {
+      map = (Map) element;
+    } else {
+      map = (Map) element.getAdapter(Map.class);
     }
-    
+    super.setStrategy(new MapStrategy(map));
+  }
 }

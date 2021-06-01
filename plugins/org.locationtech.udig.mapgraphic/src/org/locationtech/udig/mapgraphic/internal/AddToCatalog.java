@@ -9,34 +9,32 @@
  */
 package org.locationtech.udig.mapgraphic.internal;
 
+import org.eclipse.ui.IStartup;
 import org.locationtech.udig.catalog.CatalogPlugin;
 import org.locationtech.udig.catalog.ICatalog;
 import org.locationtech.udig.catalog.ID;
 import org.locationtech.udig.catalog.IService;
 import org.locationtech.udig.ui.ProgressManager;
 
-import org.eclipse.ui.IStartup;
-
 /**
  * Adds the MapGraphic Service to the LocalCatalog.
- * <p>
- * Currently implemented as a workbench startup; this may be considered 
- * as an extension point defined by the catalog.
- * 
+ *
+ * <p>Currently implemented as a workbench startup; this may be considered as an extension point
+ * defined by the catalog.
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class AddToCatalog implements IStartup {
 
-    public void earlyStartup() {
-        ICatalog localCatalog = CatalogPlugin.getDefault().getLocalCatalog();
-        ID serviceUrl = new ID(MapGraphicService.SERVICE_URL);
-        IService service = localCatalog.getById(IService.class, serviceUrl, ProgressManager.instance().get());
-        if( service !=null )
-            return;
-        
-        service=new MapGraphicService();
-        localCatalog.add(service);
-    }
+  public void earlyStartup() {
+    ICatalog localCatalog = CatalogPlugin.getDefault().getLocalCatalog();
+    ID serviceUrl = new ID(MapGraphicService.SERVICE_URL);
+    IService service =
+        localCatalog.getById(IService.class, serviceUrl, ProgressManager.instance().get());
+    if (service != null) return;
 
+    service = new MapGraphicService();
+    localCatalog.add(service);
+  }
 }

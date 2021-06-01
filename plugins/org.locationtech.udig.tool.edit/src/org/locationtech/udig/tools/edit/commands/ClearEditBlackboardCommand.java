@@ -9,43 +9,41 @@
  */
 package org.locationtech.udig.tools.edit.commands;
 
+import org.eclipse.core.runtime.IProgressMonitor;
 import org.locationtech.udig.project.command.AbstractCommand;
 import org.locationtech.udig.project.command.UndoableMapCommand;
 import org.locationtech.udig.tool.edit.internal.Messages;
 import org.locationtech.udig.tools.edit.EditToolHandler;
 import org.locationtech.udig.tools.edit.support.EditBlackboard;
 
-import org.eclipse.core.runtime.IProgressMonitor;
-
 /**
  * Removes all the geoms from the edit blackboard.
- * 
+ *
  * @author jesse
  * @since 1.1.0
  */
 public class ClearEditBlackboardCommand extends AbstractCommand implements UndoableMapCommand {
 
-    private EditBlackboard blackboard;
-    private EditToolHandler handler;
-    private DeselectEditGeomCommand command;
+  private EditBlackboard blackboard;
+  private EditToolHandler handler;
+  private DeselectEditGeomCommand command;
 
-    public ClearEditBlackboardCommand( EditToolHandler handler, EditBlackboard blackboard ) {
-        this.blackboard = blackboard;
-        this.handler = handler;
-    }
+  public ClearEditBlackboardCommand(EditToolHandler handler, EditBlackboard blackboard) {
+    this.blackboard = blackboard;
+    this.handler = handler;
+  }
 
-    public String getName() {
-        return Messages.ClearEditBlackboardCommand_name;
-    }
+  public String getName() {
+    return Messages.ClearEditBlackboardCommand_name;
+  }
 
-    public void run( IProgressMonitor monitor ) throws Exception {
-        command = new DeselectEditGeomCommand(handler, blackboard.getGeoms());
-        command.setMap(getMap());
-        command.run(monitor);
-    }
+  public void run(IProgressMonitor monitor) throws Exception {
+    command = new DeselectEditGeomCommand(handler, blackboard.getGeoms());
+    command.setMap(getMap());
+    command.run(monitor);
+  }
 
-    public void rollback( IProgressMonitor monitor ) throws Exception {
-        command.rollback(monitor);
-    }
-
+  public void rollback(IProgressMonitor monitor) throws Exception {
+    command.rollback(monitor);
+  }
 }

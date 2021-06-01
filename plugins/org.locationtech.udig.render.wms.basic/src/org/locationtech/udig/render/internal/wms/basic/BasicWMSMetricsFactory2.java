@@ -17,7 +17,6 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
-
 import org.geotools.ows.wms.Layer;
 import org.geotools.ows.wms.WebMapServer;
 import org.geotools.referencing.CRS;
@@ -31,144 +30,139 @@ import org.opengis.referencing.operation.MathTransform;
 
 /**
  * Creates Metrics for the BasicWMSRenderer
- * 
+ *
  * @author Richard Gould
  */
 public class BasicWMSMetricsFactory2 implements IRenderMetricsFactory {
 
-    Map<String, CoordinateReferenceSystem> crsCache=new HashMap<String, CoordinateReferenceSystem>();
-    Map<Pair,MathTransform> transformCache=new HashMap<Pair, MathTransform>();
-    Map<Layer, Set<CoordinateReferenceSystem>> legalCRSCache=new HashMap<Layer, Set<CoordinateReferenceSystem>>();
-    
-    public boolean canRender( IRenderContext toolkit ) {
-        if( !toolkit.getLayer().hasResource(WebMapServer.class) ) {
-            return false; // not a wms
+  Map<String, CoordinateReferenceSystem> crsCache =
+      new HashMap<String, CoordinateReferenceSystem>();
+  Map<Pair, MathTransform> transformCache = new HashMap<Pair, MathTransform>();
+  Map<Layer, Set<CoordinateReferenceSystem>> legalCRSCache =
+      new HashMap<Layer, Set<CoordinateReferenceSystem>>();
+
+  public boolean canRender(IRenderContext toolkit) {
+    if (!toolkit.getLayer().hasResource(WebMapServer.class)) {
+      return false; // not a wms
+    }
+    CoordinateReferenceSystem crs = toolkit.getViewportModel().getCRS();
+    if (crs == null) {
+      return true; // we will assume our default
+    }
+    org.geotools.ows.wms.Layer layer;
+    try {
+      layer = toolkit.getLayer().getResource(org.geotools.ows.wms.Layer.class, null);
+    } catch (IOException e) {
+      return false;
+    }
+    if (layer == null) {
+      return false;
+    }
+    Set<CoordinateReferenceSystem> crss = legalCRSCache.get(layer);
+    if (crss != null && crss.contains(crs)) return true;
+    if (searchForCRSMatch(crs, layer)) {
+      if (crss == null) {
+        crss = new HashSet<CoordinateReferenceSystem>();
+        legalCRSCache.put(layer, crss);
+      }
+      crss.add(crs);
+
+      return true;
+    }
+    return false;
+  }
+
+  private boolean searchForCRSMatch(
+      CoordinateReferenceSystem crs, org.geotools.ows.wms.Layer layer) {
+    Set srs = layer.getSrs();
+    for (Iterator i = srs.iterator(); i.hasNext(); ) {
+      try {
+        String epsgCode = (String) i.next();
+        CoordinateReferenceSystem rs = getCRS(epsgCode);
+
+        if (rs.equals(crs)) {
+          return true;
         }
-        CoordinateReferenceSystem crs = toolkit.getViewportModel().getCRS();
-        if( crs == null ) {
-            return true; // we will assume our default            
-        }        
-        org.geotools.ows.wms.Layer layer;
-        try {
-            layer = toolkit.getLayer().getResource(org.geotools.ows.wms.Layer.class, null);
-        } catch (IOException e) {
-            return false;
+
+        MathTransform transform = getMathTransform(crs, rs);
+
+        if (transform != null) {
+          return true;
         }
-        if( layer == null ){
-            return false;
-        }
-        Set<CoordinateReferenceSystem> crss = legalCRSCache.get(layer);
-        if( crss!=null && crss.contains(crs))
-            return true;
-        if( searchForCRSMatch(crs, layer) ){
-            if( crss==null ){
-                crss=new HashSet<CoordinateReferenceSystem>();
-                legalCRSCache.put(layer, crss);
-            }
-            crss.add(crs);
-            
-            return true;
-        }
-        return false;
+      } catch (Throwable t) {
+        // could not create a object representation of this code
+      }
+    }
+    return false; // we cannot handle crs
+  }
+
+  private synchronized MathTransform getMathTransform(
+      CoordinateReferenceSystem from, CoordinateReferenceSystem to) throws FactoryException {
+    Pair pair = new Pair(from, to);
+    MathTransform result = this.transformCache.get(pair);
+    if (result == null) {
+      result = CRS.findMathTransform(from, to, true);
+      transformCache.put(pair, result);
+    }
+    return result;
+  }
+
+  private synchronized CoordinateReferenceSystem getCRS(String epsgCode)
+      throws NoSuchAuthorityCodeException {
+    CoordinateReferenceSystem result = crsCache.get(epsgCode);
+    if (result == null) {
+      try {
+        result = CRS.decode(epsgCode);
+      } catch (FactoryException e) {
+        throw (RuntimeException) new RuntimeException().initCause(e);
+      }
+      crsCache.put(epsgCode, result);
+    }
+    return result;
+  }
+
+  /**
+   * @see
+   *     org.locationtech.udig.project.render.RenderMetricsFactory#createMetrics(org.locationtech.udig.project.render.RenderContext)
+   */
+  public AbstractRenderMetrics createMetrics(IRenderContext context) {
+    return new BasicWMSMetrics2(context, this);
+  }
+  /** @see org.locationtech.udig.project.render.RenderMetrics#getRendererType() */
+  public Class getRendererType() {
+    return BasicWMSRenderer2.class;
+  }
+
+  private class Pair {
+    final CoordinateReferenceSystem from, to;
+
+    public Pair(CoordinateReferenceSystem from, CoordinateReferenceSystem to) {
+      this.from = from;
+      this.to = to;
     }
 
-    private boolean searchForCRSMatch( CoordinateReferenceSystem crs, org.geotools.ows.wms.Layer layer ) {
-        Set srs =  layer.getSrs();
-        for( Iterator i=srs.iterator(); i.hasNext();) {
-            try {
-                String epsgCode = (String) i.next();
-                CoordinateReferenceSystem rs = getCRS(epsgCode);
-                
-                if (rs.equals(crs)) {
-                    return true;
-                }
-                
-                MathTransform transform = getMathTransform(crs, rs);
-                
-                if (transform != null) {
-                    return true;
-                }
-            }
-            catch( Throwable t ) {
-                // could not create a object representation of this code 
-            }
-        }
-		return false; // we cannot handle crs
+    @Override
+    public int hashCode() {
+      final int PRIME = 31;
+      int result = 1;
+      result = PRIME * result + ((from == null) ? 0 : from.hashCode());
+      result = PRIME * result + ((to == null) ? 0 : to.hashCode());
+      return result;
     }
 
-    private synchronized MathTransform getMathTransform( CoordinateReferenceSystem from, CoordinateReferenceSystem to) throws FactoryException {
-        Pair pair = new Pair(from,to);
-        MathTransform result=this.transformCache.get(pair);
-        if( result==null ){
-            result=CRS.findMathTransform(from, to, true);
-            transformCache.put(pair, result);
-        }
-        return result;
+    @Override
+    public boolean equals(Object obj) {
+      if (this == obj) return true;
+      if (obj == null) return false;
+      if (getClass() != obj.getClass()) return false;
+      final Pair other = (Pair) obj;
+      if (from == null) {
+        if (other.from != null) return false;
+      } else if (!from.equals(other.from)) return false;
+      if (to == null) {
+        if (other.to != null) return false;
+      } else if (!to.equals(other.to)) return false;
+      return true;
     }
-
-    private synchronized CoordinateReferenceSystem getCRS( String epsgCode ) throws NoSuchAuthorityCodeException {
-        CoordinateReferenceSystem result = crsCache.get(epsgCode);
-        if( result==null  ){
-            try {
-                result=CRS.decode( epsgCode );
-            } catch (FactoryException e) {
-                throw (RuntimeException) new RuntimeException( ).initCause( e );
-            }
-            crsCache.put(epsgCode, result);
-        }
-        return result;
-    }
-
-    /**
-     * @see org.locationtech.udig.project.render.RenderMetricsFactory#createMetrics(org.locationtech.udig.project.render.RenderContext)
-     */
-    public AbstractRenderMetrics createMetrics( IRenderContext context ) {
-        return new BasicWMSMetrics2(context, this);
-    }
-    /**
-     * @see org.locationtech.udig.project.render.RenderMetrics#getRendererType()
-     */
-    public Class getRendererType() {
-        return BasicWMSRenderer2.class;
-    }
-
-    private class Pair{
-        final CoordinateReferenceSystem from,to;
-
-        public Pair( CoordinateReferenceSystem from, CoordinateReferenceSystem to ) {
-            this.from = from;
-            this.to = to;
-        }
-
-        @Override
-        public int hashCode() {
-            final int PRIME = 31;
-            int result = 1;
-            result = PRIME * result + ((from == null) ? 0 : from.hashCode());
-            result = PRIME * result + ((to == null) ? 0 : to.hashCode());
-            return result;
-        }
-
-        @Override
-        public boolean equals( Object obj ) {
-            if (this == obj)
-                return true;
-            if (obj == null)
-                return false;
-            if (getClass() != obj.getClass())
-                return false;
-            final Pair other = (Pair) obj;
-            if (from == null) {
-                if (other.from != null)
-                    return false;
-            } else if (!from.equals(other.from))
-                return false;
-            if (to == null) {
-                if (other.to != null)
-                    return false;
-            } else if (!to.equals(other.to))
-                return false;
-            return true;
-        }
-    }
+  }
 }

@@ -17,26 +17,23 @@ import org.locationtech.udig.project.render.AbstractRenderMetrics;
 import org.locationtech.udig.project.render.IRenderContext;
 import org.locationtech.udig.project.render.IRenderMetricsFactory;
 
-
 public class BasicWMTMetricsFactory implements IRenderMetricsFactory {
 
+  public boolean canRender(IRenderContext toolkit) {
+    return toolkit.getLayer().hasResource(WMTGeoResource.class)
+        || toolkit.getLayer().hasResource(WWGeoResource.class);
+  }
 
-    public boolean canRender(IRenderContext toolkit) {
-        return toolkit.getLayer().hasResource(WMTGeoResource.class) || 
-                toolkit.getLayer().hasResource(WWGeoResource.class);
-    }
+  /**
+   * @see
+   *     org.locationtech.udig.project.render.RenderMetricsFactory#createMetrics(org.locationtech.udig.project.render.RenderContext)
+   */
+  public AbstractRenderMetrics createMetrics(IRenderContext context) {
+    return new BasicWMTMetrics(context, this);
+  }
 
-    /**
-     * @see org.locationtech.udig.project.render.RenderMetricsFactory#createMetrics(org.locationtech.udig.project.render.RenderContext)
-     */
-    public AbstractRenderMetrics createMetrics( IRenderContext context ) {
-        return new BasicWMTMetrics(context, this);
-    }
-    
-    /**
-     * @see org.locationtech.udig.project.render.RenderMetrics#getRendererType()
-     */
-    public Class<BasicWMTRenderer> getRendererType() {
-        return BasicWMTRenderer.class;
-    }
+  /** @see org.locationtech.udig.project.render.RenderMetrics#getRendererType() */
+  public Class<BasicWMTRenderer> getRendererType() {
+    return BasicWMTRenderer.class;
+  }
 }

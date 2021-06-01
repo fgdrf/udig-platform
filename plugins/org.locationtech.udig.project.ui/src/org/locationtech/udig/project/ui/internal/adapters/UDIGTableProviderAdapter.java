@@ -22,62 +22,52 @@ import org.eclipse.swt.graphics.Image;
 
 /**
  * Adapts UDIG objects to table content and label providers.
- * <p>
- * Used to display UDIG Objects in tables, such as propertie view?
- * </p>
- * 
+ *
+ * <p>Used to display UDIG Objects in tables, such as propertie view?
+ *
  * @author jones
  * @since 0.3
  */
 public class UDIGTableProviderAdapter extends UDIGAdapterContentProvider
-        implements
-            IContentProvider,
-            ITableColorProvider,
-            ITableLabelProvider {
+    implements IContentProvider, ITableColorProvider, ITableLabelProvider {
 
-    private ITableColorProvider colors;
+  private ITableColorProvider colors;
 
-    /**
-     * @see org.eclipse.jface.viewers.ITableColorProvider#getForeground(java.lang.Object, int)
-     */
-    public Color getForeground( Object element, int columnIndex ) {
-        return colors.getForeground(element, columnIndex);
+  /** @see org.eclipse.jface.viewers.ITableColorProvider#getForeground(java.lang.Object, int) */
+  public Color getForeground(Object element, int columnIndex) {
+    return colors.getForeground(element, columnIndex);
+  }
+
+  /** @see org.eclipse.jface.viewers.ITableColorProvider#getBackground(java.lang.Object, int) */
+  public Color getBackground(Object element, int columnIndex) {
+    return colors.getBackground(element, columnIndex);
+  }
+
+  /** @see org.eclipse.jface.viewers.ITableLabelProvider#getColumnImage(java.lang.Object, int) */
+  public Image getColumnImage(Object element, int columnIndex) {
+    return ((ITableLabelProvider) labels).getColumnImage(element, columnIndex);
+  }
+
+  /** @see org.eclipse.jface.viewers.ITableLabelProvider#getColumnText(java.lang.Object, int) */
+  public String getColumnText(Object element, int columnIndex) {
+    return ((ITableLabelProvider) labels).getColumnText(element, columnIndex);
+  }
+
+  /**
+   * @see org.eclipse.jface.viewers.IContentProvider#inputChanged(org.eclipse.jface.viewers.Viewer,
+   *     java.lang.Object, java.lang.Object)
+   */
+  public void inputChanged(Viewer viewer, Object oldInput, Object newInput) {
+    if (newInput != null && newInput != oldInput) {
+      content =
+          (ITreeContentProvider)
+              Platform.getAdapterManager().getAdapter(newInput, ITreeContentProvider.class);
+      labels =
+          (ITableLabelProvider)
+              Platform.getAdapterManager().getAdapter(newInput, ITableLabelProvider.class);
+      colors =
+          (ITableColorProvider)
+              Platform.getAdapterManager().getAdapter(newInput, ITableColorProvider.class);
     }
-
-    /**
-     * @see org.eclipse.jface.viewers.ITableColorProvider#getBackground(java.lang.Object, int)
-     */
-    public Color getBackground( Object element, int columnIndex ) {
-        return colors.getBackground(element, columnIndex);
-    }
-
-    /**
-     * @see org.eclipse.jface.viewers.ITableLabelProvider#getColumnImage(java.lang.Object, int)
-     */
-    public Image getColumnImage( Object element, int columnIndex ) {
-        return ((ITableLabelProvider) labels).getColumnImage(element, columnIndex);
-    }
-
-    /**
-     * @see org.eclipse.jface.viewers.ITableLabelProvider#getColumnText(java.lang.Object, int)
-     */
-    public String getColumnText( Object element, int columnIndex ) {
-        return ((ITableLabelProvider) labels).getColumnText(element, columnIndex);
-    }
-
-    /**
-     * @see org.eclipse.jface.viewers.IContentProvider#inputChanged(org.eclipse.jface.viewers.Viewer,
-     *      java.lang.Object, java.lang.Object)
-     */
-    public void inputChanged( Viewer viewer, Object oldInput, Object newInput ) {
-        if (newInput != null && newInput != oldInput) {
-            content = (ITreeContentProvider) Platform.getAdapterManager().getAdapter(newInput,
-                    ITreeContentProvider.class);
-            labels = (ITableLabelProvider) Platform.getAdapterManager().getAdapter(newInput,
-                    ITableLabelProvider.class);
-            colors = (ITableColorProvider) Platform.getAdapterManager().getAdapter(newInput,
-                    ITableColorProvider.class);
-        }
-    }
-
+  }
 }

@@ -17,16 +17,15 @@ import org.locationtech.udig.tool.select.SelectPlugin;
 
 public class SelectionToolPreferenceInitializer extends AbstractPreferenceInitializer {
 
-    public SelectionToolPreferenceInitializer() {
-    }
+  public SelectionToolPreferenceInitializer() {}
 
-    @Override
-    public void initializeDefaultPreferences() {
-        IPreferenceStore store = SelectPlugin.getDefault().getPreferenceStore();
-        store.setDefault(SelectionToolPreferencePage.NAVIGATE_SELECTION, true);
+  @Override
+  public void initializeDefaultPreferences() {
+    IPreferenceStore store = SelectPlugin.getDefault().getPreferenceStore();
+    store.setDefault(SelectionToolPreferencePage.NAVIGATE_SELECTION, true);
 
-        store.setDefault(PreferenceConstants.FEATURE_SELECTION_SCALEFACTOR,
-                PreferenceConstants.DEFAULT_FEATURE_SELECTION_SCALEFACTOR);
-    }
-
+    store.setDefault(
+        PreferenceConstants.FEATURE_SELECTION_SCALEFACTOR,
+        PreferenceConstants.DEFAULT_FEATURE_SELECTION_SCALEFACTOR);
+  }
 }

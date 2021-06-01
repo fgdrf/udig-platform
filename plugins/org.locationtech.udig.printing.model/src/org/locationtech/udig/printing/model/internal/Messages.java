@@ -14,17 +14,18 @@ package org.locationtech.udig.printing.model.internal;
 import org.eclipse.osgi.util.NLS;
 
 public class Messages extends NLS {
-	private static final String BUNDLE_NAME = "org.locationtech.udig.printing.model.internal.messages"; //$NON-NLS-1$
-	public static String ElementImpl_toString;
-	public static String ElementImpl_0;
-	public static String MapBoxImpl_map_and_name;
-	public static String LabelBoxImpl_label_and_text;
-	public static String MapBoxPrinter_no_map_set;
-	static {
-		// initialize resource bundle
-		NLS.initializeMessages(BUNDLE_NAME, Messages.class);
-	}
+  private static final String BUNDLE_NAME =
+      "org.locationtech.udig.printing.model.internal.messages"; //$NON-NLS-1$
+  public static String ElementImpl_toString;
+  public static String ElementImpl_0;
+  public static String MapBoxImpl_map_and_name;
+  public static String LabelBoxImpl_label_and_text;
+  public static String MapBoxPrinter_no_map_set;
 
-	private Messages() {
-	}
+  static {
+    // initialize resource bundle
+    NLS.initializeMessages(BUNDLE_NAME, Messages.class);
+  }
+
+  private Messages() {}
 }

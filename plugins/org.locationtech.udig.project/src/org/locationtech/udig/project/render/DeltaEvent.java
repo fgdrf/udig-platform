@@ -11,46 +11,45 @@ package org.locationtech.udig.project.render;
 
 /**
  * TODO Purpose of org.locationtech.udig.project.render
+ *
  * <p>
- * </p>
- * 
+ *
  * @author Jesse
  * @since 1.0.0
  */
 public class DeltaEvent<T> {
-    private T legacy = null;
+  private T legacy = null;
 
-    private T current = null;
+  private T current = null;
 
-    /**
-     * Creates an new instance of DeltaEvent
-     * 
-     * @param legacy a copy of the state of the changed object before the change occured
-     * @param current a copy of the state of the changed object after the change occured
-     */
-    public DeltaEvent( T legacy, T current ) {
-        this.legacy = legacy;
-        this.current = current;
-    }
+  /**
+   * Creates an new instance of DeltaEvent
+   *
+   * @param legacy a copy of the state of the changed object before the change occured
+   * @param current a copy of the state of the changed object after the change occured
+   */
+  public DeltaEvent(T legacy, T current) {
+    this.legacy = legacy;
+    this.current = current;
+  }
 
-    /**
-     * Returns a copy of the state of the changed object before the change occured
-     * 
-     * @return a copy of the state of the changed object before the change occured
-     * @uml.property name="legacy"
-     */
-    public T getLegacy() {
-        return legacy;
-    }
+  /**
+   * Returns a copy of the state of the changed object before the change occured
+   *
+   * @return a copy of the state of the changed object before the change occured
+   * @uml.property name="legacy"
+   */
+  public T getLegacy() {
+    return legacy;
+  }
 
-    /**
-     * Returns a copy of the state of the changed object after the change occured
-     * 
-     * @return a copy of the state of the changed object after the change occured
-     * @uml.property name="current"
-     */
-    public T getCurrent() {
-        return current;
-    }
-
+  /**
+   * Returns a copy of the state of the changed object after the change occured
+   *
+   * @return a copy of the state of the changed object after the change occured
+   * @uml.property name="current"
+   */
+  public T getCurrent() {
+    return current;
+  }
 }

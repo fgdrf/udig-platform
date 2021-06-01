@@ -16,27 +16,28 @@ import org.locationtech.udig.project.internal.ProjectPlugin;
 
 /**
  * A basic ErrorHandler. It simple logs the exception API is this public?
- * 
+ *
  * @author jeichar
  * @since 0.2
  * @see ErrorHandler
  */
 public class DefaultErrorHandler implements ErrorHandler {
 
-    /**
-     * @see org.locationtech.udig.project.internal.command.ErrorHandler#handleError(org.locationtech.udig.project.internal.command.MapCommand,
-     *      Throwable)
-     */
-    public void handleError( Command command, Throwable e ) {
-        ProjectPlugin.log(command.getName()+" failed to run", e); //$NON-NLS-1$
-    }
+  /**
+   * @see
+   *     org.locationtech.udig.project.internal.command.ErrorHandler#handleError(org.locationtech.udig.project.internal.command.MapCommand,
+   *     Throwable)
+   */
+  public void handleError(Command command, Throwable e) {
+    ProjectPlugin.log(command.getName() + " failed to run", e); // $NON-NLS-1$
+  }
 
-    /**
-     * @see org.locationtech.udig.project.internal.command.ErrorHandler#handleRollbackError(org.locationtech.udig.project.internal.command.UndoableCommand,
-     *      Throwable)
-     */
-    public void handleRollbackError( UndoableCommand command, Throwable e ) {
-        e.printStackTrace();
-    }
-
+  /**
+   * @see
+   *     org.locationtech.udig.project.internal.command.ErrorHandler#handleRollbackError(org.locationtech.udig.project.internal.command.UndoableCommand,
+   *     Throwable)
+   */
+  public void handleRollbackError(UndoableCommand command, Throwable e) {
+    e.printStackTrace();
+  }
 }

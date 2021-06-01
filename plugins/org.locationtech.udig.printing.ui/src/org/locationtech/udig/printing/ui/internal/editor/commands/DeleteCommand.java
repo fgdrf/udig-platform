@@ -11,50 +11,54 @@
  */
 package org.locationtech.udig.printing.ui.internal.editor.commands;
 
+import org.eclipse.gef.commands.Command;
 import org.locationtech.udig.printing.model.Box;
 import org.locationtech.udig.printing.model.Page;
 import org.locationtech.udig.printing.ui.internal.Messages;
 
-import org.eclipse.gef.commands.Command;
-
 /**
  * Provides ...TODO summary sentence
- * <p>
- * TODO Description
- * </p><p>
- * Responsibilities:
+ *
+ * <p>TODO Description
+ *
+ * <p>Responsibilities:
+ *
  * <ul>
- * <li>
- * <li>
+ *   <li>
+ *   <li>
  * </ul>
- * </p><p>
- * Example Use:<pre><code>
+ *
+ * <p>Example Use:
+ *
+ * <pre><code>
  * DeleteCommand x = new DeleteCommand( ... );
  * TODO code example
  * </code></pre>
- * </p>
+ *
  * @author Richard Gould
  * @since 0.3
  */
 public class DeleteCommand extends Command {
-    private Page parent;
-    private Box child;
-    
-    public DeleteCommand() {
-        super(Messages.DeleteCommand_delete); 
-    }
-    
-    public void execute() {
-        parent.getBoxes().remove(child);
-    }
-    public void undo() {
-        parent.getBoxes().add(child);
-    }
-    
-    public void setChild( Box child ) {
-        this.child = child;
-    }
-    public void setParent( Page parent ) {
-        this.parent = parent;
-    }
+  private Page parent;
+  private Box child;
+
+  public DeleteCommand() {
+    super(Messages.DeleteCommand_delete);
+  }
+
+  public void execute() {
+    parent.getBoxes().remove(child);
+  }
+
+  public void undo() {
+    parent.getBoxes().add(child);
+  }
+
+  public void setChild(Box child) {
+    this.child = child;
+  }
+
+  public void setParent(Page parent) {
+    this.parent = parent;
+  }
 }

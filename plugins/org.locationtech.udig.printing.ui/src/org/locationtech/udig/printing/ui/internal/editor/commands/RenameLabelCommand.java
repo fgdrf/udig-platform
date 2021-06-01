@@ -11,58 +11,59 @@
  */
 package org.locationtech.udig.printing.ui.internal.editor.commands;
 
+import org.eclipse.gef.commands.Command;
 import org.locationtech.udig.printing.model.impl.LabelBoxPrinter;
 import org.locationtech.udig.printing.ui.internal.Messages;
 
-import org.eclipse.gef.commands.Command;
-
 /**
  * Provides ...TODO summary sentence
- * <p>
- * TODO Description
- * </p><p>
- * Responsibilities:
+ *
+ * <p>TODO Description
+ *
+ * <p>Responsibilities:
+ *
  * <ul>
- * <li>
- * <li>
+ *   <li>
+ *   <li>
  * </ul>
- * </p><p>
- * Example Use:<pre><code>
+ *
+ * <p>Example Use:
+ *
+ * <pre><code>
  * RenameNodeCommand x = new RenameNodeCommand( ... );
  * TODO code example
  * </code></pre>
- * </p>
+ *
  * @author Richard Gould
  * @since 0.3
  */
-public class RenameLabelCommand extends Command{
-    private LabelBoxPrinter labelBox;
-    private String newName;
-    private String oldName;
-    
-    public void setName(String name) {
-        this.newName = name;
-    }
-    
-    public void setNode(LabelBoxPrinter node) {
-        this.labelBox = node;
-    }
-    
-    public void execute() {
-        oldName = this.labelBox.getText();
-        this.labelBox.setText(newName);
-    }
-    
-    public String getLabel() {
-        return Messages.RenameLabelCommand_label; 
-    }
-    
-    public void redo() {
-        this.labelBox.setText(newName);
-    }
-    
-    public void undo() {
-        this.labelBox.setText(oldName);
-    }
+public class RenameLabelCommand extends Command {
+  private LabelBoxPrinter labelBox;
+  private String newName;
+  private String oldName;
 
+  public void setName(String name) {
+    this.newName = name;
+  }
+
+  public void setNode(LabelBoxPrinter node) {
+    this.labelBox = node;
+  }
+
+  public void execute() {
+    oldName = this.labelBox.getText();
+    this.labelBox.setText(newName);
+  }
+
+  public String getLabel() {
+    return Messages.RenameLabelCommand_label;
+  }
+
+  public void redo() {
+    this.labelBox.setText(newName);
+  }
+
+  public void undo() {
+    this.labelBox.setText(oldName);
+  }
 }

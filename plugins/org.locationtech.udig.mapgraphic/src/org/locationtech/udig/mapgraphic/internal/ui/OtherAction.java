@@ -9,48 +9,40 @@
  */
 package org.locationtech.udig.mapgraphic.internal.ui;
 
-
 import java.util.ArrayList;
 import java.util.List;
-
-import org.locationtech.udig.catalog.IGeoResource;
-import org.locationtech.udig.mapgraphic.MapGraphicChooserDialog;
-import org.locationtech.udig.project.ui.ApplicationGIS;
-
 import org.eclipse.jface.action.IAction;
 import org.eclipse.jface.viewers.ISelection;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.IWorkbenchWindowActionDelegate;
+import org.locationtech.udig.catalog.IGeoResource;
+import org.locationtech.udig.mapgraphic.MapGraphicChooserDialog;
+import org.locationtech.udig.project.ui.ApplicationGIS;
 
 /**
  * Opens a dialog with all the MapGraphics
- * 
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class OtherAction implements IWorkbenchWindowActionDelegate {
 
-    public void init( IWorkbenchWindow window ) {
+  public void init(IWorkbenchWindow window) {}
+
+  public void run(IAction action) {
+    MapGraphicChooserDialog d =
+        new MapGraphicChooserDialog(Display.getCurrent().getActiveShell(), true);
+    d.open();
+
+    List<IGeoResource> resources = new ArrayList<IGeoResource>();
+    for (IGeoResource geoResource : d.getSelectedResources()) {
+      resources.add(geoResource);
     }
+    ApplicationGIS.addLayersToMap(null, resources, -1);
+  }
 
-    public void run( IAction action ) {
-        MapGraphicChooserDialog d = new MapGraphicChooserDialog(Display.getCurrent().getActiveShell(), true);
-        d.open();
-        
-        List<IGeoResource> resources = new ArrayList<IGeoResource>();
-        for( IGeoResource geoResource : d.getSelectedResources() ) {
-            resources.add(geoResource);
-        }
-        ApplicationGIS.addLayersToMap(null, resources, -1);
+  public void selectionChanged(IAction action, ISelection selection) {}
 
-
-    }
-
-    public void selectionChanged( IAction action, ISelection selection ) {
-    }
-
-    public void dispose() {
-    }
-    
+  public void dispose() {}
 }

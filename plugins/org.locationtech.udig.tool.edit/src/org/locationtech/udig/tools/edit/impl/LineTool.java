@@ -11,7 +11,11 @@ package org.locationtech.udig.tools.edit.impl;
 
 import java.util.List;
 import java.util.Set;
-
+import org.eclipse.swt.SWT;
+import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.geom.LineString;
+import org.locationtech.jts.geom.LinearRing;
+import org.locationtech.jts.geom.MultiLineString;
 import org.locationtech.udig.tool.edit.internal.Messages;
 import org.locationtech.udig.tools.edit.AbstractEditTool;
 import org.locationtech.udig.tools.edit.Activator;
@@ -22,9 +26,9 @@ import org.locationtech.udig.tools.edit.EnablementBehaviour;
 import org.locationtech.udig.tools.edit.activator.AdvancedBehaviourCommandHandlerActivator;
 import org.locationtech.udig.tools.edit.activator.DeleteGlobalActionSetterActivator;
 import org.locationtech.udig.tools.edit.activator.DrawGeomsActivator;
+import org.locationtech.udig.tools.edit.activator.DrawGeomsActivator.DrawType;
 import org.locationtech.udig.tools.edit.activator.GridActivator;
 import org.locationtech.udig.tools.edit.activator.SetSnapBehaviourCommandHandlerActivator;
-import org.locationtech.udig.tools.edit.activator.DrawGeomsActivator.DrawType;
 import org.locationtech.udig.tools.edit.behaviour.AcceptOnDoubleClickBehaviour;
 import org.locationtech.udig.tools.edit.behaviour.AddVertexWhileCreatingBehaviour;
 import org.locationtech.udig.tools.edit.behaviour.CursorControlBehaviour;
@@ -44,102 +48,110 @@ import org.locationtech.udig.tools.edit.behaviour.accept.DeselectEditShapeAccept
 import org.locationtech.udig.tools.edit.enablement.ValidToolDetectionActivator;
 import org.locationtech.udig.tools.edit.enablement.WithinLegalLayerBoundsBehaviour;
 import org.locationtech.udig.tools.edit.support.ShapeType;
-
-import org.eclipse.swt.SWT;
 import org.opengis.filter.spatial.Intersects;
-
-import org.locationtech.jts.geom.Geometry;
-import org.locationtech.jts.geom.LineString;
-import org.locationtech.jts.geom.LinearRing;
-import org.locationtech.jts.geom.MultiLineString;
 
 /**
  * Creates and edits lines
+ *
  * @author jones
  * @since 1.1.0
  */
 public class LineTool extends AbstractEditTool {
 
-    @Override
-    protected void initActivators( Set<Activator> activators ) {
-        
-        DrawType type = DrawGeomsActivator.DrawType.LINE;
-        Set<Activator> defaults = DefaultEditToolBehaviour.createDefaultCreateActivators(type);
-        activators.addAll(defaults);
-        activators.add(new DeleteGlobalActionSetterActivator());
-        activators.add(new SetSnapBehaviourCommandHandlerActivator());
-        activators.add(new AdvancedBehaviourCommandHandlerActivator());
-        activators.add(new GridActivator());
-    }
+  @Override
+  protected void initActivators(Set<Activator> activators) {
 
-    @Override
-    protected void initAcceptBehaviours( List<Behaviour> acceptBehaviours ) {
-        List<Behaviour> defaults = DefaultEditToolBehaviour.createDefaultAcceptBehaviour(LineString.class);
-        acceptBehaviours.addAll(defaults);
+    DrawType type = DrawGeomsActivator.DrawType.LINE;
+    Set<Activator> defaults = DefaultEditToolBehaviour.createDefaultCreateActivators(type);
+    activators.addAll(defaults);
+    activators.add(new DeleteGlobalActionSetterActivator());
+    activators.add(new SetSnapBehaviourCommandHandlerActivator());
+    activators.add(new AdvancedBehaviourCommandHandlerActivator());
+    activators.add(new GridActivator());
+  }
 
-        acceptBehaviours.add( new DeselectEditShapeAcceptBehaviour() );
-    }
+  @Override
+  protected void initAcceptBehaviours(List<Behaviour> acceptBehaviours) {
+    List<Behaviour> defaults =
+        DefaultEditToolBehaviour.createDefaultAcceptBehaviour(LineString.class);
+    acceptBehaviours.addAll(defaults);
 
-    @Override
-    protected void initCancelBehaviours( List<Behaviour> cancelBehaviours ) {
-        cancelBehaviours.add(new DefaultCancelBehaviour());
-    }
+    acceptBehaviours.add(new DeselectEditShapeAcceptBehaviour());
+  }
 
-    @SuppressWarnings("unchecked")
-    @Override
-    protected void initEventBehaviours( EditToolConfigurationHelper helper ) {
-        helper.add( new DrawCreateVertexSnapAreaBehaviour());
+  @Override
+  protected void initCancelBehaviours(List<Behaviour> cancelBehaviours) {
+    cancelBehaviours.add(new DefaultCancelBehaviour());
+  }
 
-        helper.startAdvancedFeatures();
-        helper.add( new CursorControlBehaviour(handler, new ConditionalProvider(handler, Messages.LineTool_select_or_create_feature, Messages.LineTool_add_vertex_or_finish),
-                new CursorControlBehaviour.SystemCursorProvider(SWT.CURSOR_SIZEALL),new ConditionalProvider(handler, Messages.LineTool_move_vertex,null), 
-                new CursorControlBehaviour.SystemCursorProvider(SWT.CURSOR_CROSS), new ConditionalProvider(handler, Messages.LineTool_add_vertex, null)));
-        helper.stopAdvancedFeatures();
+  @SuppressWarnings("unchecked")
+  @Override
+  protected void initEventBehaviours(EditToolConfigurationHelper helper) {
+    helper.add(new DrawCreateVertexSnapAreaBehaviour());
 
-//      vertex selection OR geometry selection should not both happen so make them a mutual exclusion behaviour
-        helper.startMutualExclusiveList();
+    helper.startAdvancedFeatures();
+    helper.add(
+        new CursorControlBehaviour(
+            handler,
+            new ConditionalProvider(
+                handler,
+                Messages.LineTool_select_or_create_feature,
+                Messages.LineTool_add_vertex_or_finish),
+            new CursorControlBehaviour.SystemCursorProvider(SWT.CURSOR_SIZEALL),
+            new ConditionalProvider(handler, Messages.LineTool_move_vertex, null),
+            new CursorControlBehaviour.SystemCursorProvider(SWT.CURSOR_CROSS),
+            new ConditionalProvider(handler, Messages.LineTool_add_vertex, null)));
+    helper.stopAdvancedFeatures();
 
-        helper.add( new AddVertexWhileCreatingBehaviour());
+    //      vertex selection OR geometry selection should not both happen so make them a mutual
+    // exclusion behaviour
+    helper.startMutualExclusiveList();
 
-        helper.startAdvancedFeatures();
-        helper.add(new SelectVertexOnMouseDownBehaviour());
-        helper.add( new SelectVertexBehaviour());
-        helper.stopAdvancedFeatures();
-        
-        helper.startAdvancedFeatures();
-        SelectFeatureBehaviour selectGeometryBehaviour = new SelectFeatureBehaviour(new Class[]{LineString.class, LinearRing.class, MultiLineString.class}, Intersects.class);
-        selectGeometryBehaviour.initDefaultStrategies(ShapeType.LINE);
-        helper.add(selectGeometryBehaviour);
-        helper.add(new InsertVertexOnEdgeBehaviour());
+    helper.add(new AddVertexWhileCreatingBehaviour());
 
-        helper.startElseFeatures();
-        helper.add(new StartEditingBehaviour(ShapeType.LINE));
-        helper.stopElseFeatures();
-        
-        helper.stopAdvancedFeatures();
-        helper.stopMutualExclusiveList();
+    helper.startAdvancedFeatures();
+    helper.add(new SelectVertexOnMouseDownBehaviour());
+    helper.add(new SelectVertexBehaviour());
+    helper.stopAdvancedFeatures();
 
-        helper.startAdvancedFeatures();
-        helper.startMutualExclusiveList();
-        helper.add( new MoveVertexBehaviour() );
-        helper.add( new MoveGeometryBehaviour());
-        helper.stopMutualExclusiveList();
-        helper.stopAdvancedFeatures();
-        
-        helper.startAdvancedFeatures();
-        helper.add( new SelectVerticesWithBoxBehaviour() );
-        helper.stopAdvancedFeatures();
-        
-        helper.add( new AcceptOnDoubleClickBehaviour() );
-        helper.add( new SetSnapSizeBehaviour());
-        helper.add( new StartExtendLineBehaviour() );
-        helper.done();
-    }
+    helper.startAdvancedFeatures();
+    SelectFeatureBehaviour selectGeometryBehaviour =
+        new SelectFeatureBehaviour(
+            new Class[] {LineString.class, LinearRing.class, MultiLineString.class},
+            Intersects.class);
+    selectGeometryBehaviour.initDefaultStrategies(ShapeType.LINE);
+    helper.add(selectGeometryBehaviour);
+    helper.add(new InsertVertexOnEdgeBehaviour());
 
-    @Override
-    protected void initEnablementBehaviours( List<EnablementBehaviour> helper ) {
-        helper.add(new WithinLegalLayerBoundsBehaviour());
-        helper.add(new ValidToolDetectionActivator(new Class[]{Geometry.class, LineString.class, MultiLineString.class}));
-    }
+    helper.startElseFeatures();
+    helper.add(new StartEditingBehaviour(ShapeType.LINE));
+    helper.stopElseFeatures();
 
+    helper.stopAdvancedFeatures();
+    helper.stopMutualExclusiveList();
+
+    helper.startAdvancedFeatures();
+    helper.startMutualExclusiveList();
+    helper.add(new MoveVertexBehaviour());
+    helper.add(new MoveGeometryBehaviour());
+    helper.stopMutualExclusiveList();
+    helper.stopAdvancedFeatures();
+
+    helper.startAdvancedFeatures();
+    helper.add(new SelectVerticesWithBoxBehaviour());
+    helper.stopAdvancedFeatures();
+
+    helper.add(new AcceptOnDoubleClickBehaviour());
+    helper.add(new SetSnapSizeBehaviour());
+    helper.add(new StartExtendLineBehaviour());
+    helper.done();
+  }
+
+  @Override
+  protected void initEnablementBehaviours(List<EnablementBehaviour> helper) {
+    helper.add(new WithinLegalLayerBoundsBehaviour());
+    helper.add(
+        new ValidToolDetectionActivator(
+            new Class[] {Geometry.class, LineString.class, MultiLineString.class}));
+  }
 }

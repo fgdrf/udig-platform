@@ -22,53 +22,53 @@ import org.locationtech.udig.project.ui.internal.Messages;
 
 /**
  * An action for renaming objects in UDIG
- * 
+ *
  * @author jeichar
  * @since 0.6.0
  */
 public class Rename extends UDIGGenericAction {
-    /**
-     * Construct <code>Rename</code>.
-     */
-    public Rename() {
-        super();
-    }
+  /** Construct <code>Rename</code>. */
+  public Rename() {
+    super();
+  }
 
-    protected void operate( Layer layer ) {
-        layer.setName(getNewName(layer.getName()));
-        layer.getMapInternal().getProjectInternal().eResource().setModified(true);
-    }
+  protected void operate(Layer layer) {
+    layer.setName(getNewName(layer.getName()));
+    layer.getMapInternal().getProjectInternal().eResource().setModified(true);
+  }
 
-    @Override
-    protected void operate( Layer[] layers, Object context ) {
-        if (layers != null)
-            operate(layers[0]);
-    }
-    
-    @Override
-    protected void operate( ProjectElement element, Object context ) {
-        element.setName(getNewName(element.getName()));
-        element.getProjectInternal().eResource().setModified(true);
-    }
-    
-    @Override
-    protected void operate( Project project, Object context ) {
-        project.setName(getNewName(project.getName()));
-        project.eResource().setModified(true);
-    }
+  @Override
+  protected void operate(Layer[] layers, Object context) {
+    if (layers != null) operate(layers[0]);
+  }
 
-    /**
-     * Opens a dialog asking the user for a new name.
-     * 
-     * @return The new name of the element.
-     */
-    private String getNewName( String oldName ) {
-        InputDialog dialog = new InputDialog(Display.getDefault().getActiveShell(),
-                Messages.Rename_enterNewName, "", oldName, null); //$NON-NLS-1$
-        int result = dialog.open();
-        if (result == Dialog.CANCEL)
-            return oldName;
-        return dialog.getValue();
-    }
+  @Override
+  protected void operate(ProjectElement element, Object context) {
+    element.setName(getNewName(element.getName()));
+    element.getProjectInternal().eResource().setModified(true);
+  }
 
+  @Override
+  protected void operate(Project project, Object context) {
+    project.setName(getNewName(project.getName()));
+    project.eResource().setModified(true);
+  }
+
+  /**
+   * Opens a dialog asking the user for a new name.
+   *
+   * @return The new name of the element.
+   */
+  private String getNewName(String oldName) {
+    InputDialog dialog =
+        new InputDialog(
+            Display.getDefault().getActiveShell(),
+            Messages.Rename_enterNewName,
+            "",
+            oldName,
+            null); //$NON-NLS-1$
+    int result = dialog.open();
+    if (result == Dialog.CANCEL) return oldName;
+    return dialog.getValue();
+  }
 }

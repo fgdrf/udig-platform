@@ -9,66 +9,63 @@
  */
 package org.locationtech.udig.issues.internal.view;
 
-import org.locationtech.udig.core.enums.Priority;
-
 import org.eclipse.jface.viewers.CellEditor;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
+import org.locationtech.udig.core.enums.Priority;
 
 /**
  * Edit the resolution column in the Issuesview
- * 
+ *
  * @author jones
  * @since 1.0.0
  */
 public class PriorityCellEditor extends CellEditor {
 
-    private Priority priority;
+  private Priority priority;
 
-    public PriorityCellEditor( Composite parent ) {
-        super(parent);
+  public PriorityCellEditor(Composite parent) {
+    super(parent);
+  }
+
+  @Override
+  public void activate() {
+    switch (priority) {
+      case TRIVIAL:
+        priority = Priority.LOW;
+        break;
+      case LOW:
+        priority = Priority.WARNING;
+        break;
+      case WARNING:
+        priority = Priority.HIGH;
+        break;
+      case HIGH:
+        priority = Priority.CRITICAL;
+        break;
+      case CRITICAL:
+        priority = Priority.TRIVIAL;
+        break;
     }
 
-    @Override
-    public void activate() {
-        switch( priority ) {
-        case TRIVIAL:
-            priority = Priority.LOW;
-            break;
-        case LOW:
-            priority = Priority.WARNING;
-            break;
-        case WARNING:
-            priority = Priority.HIGH;
-            break;
-        case HIGH:
-            priority = Priority.CRITICAL;
-            break;
-        case CRITICAL:
-            priority = Priority.TRIVIAL;
-            break;
-        }
+    fireApplyEditorValue();
+  }
 
-        fireApplyEditorValue();
-    }
+  @Override
+  protected Control createControl(Composite parent) {
+    return null;
+  }
 
-    @Override
-    protected Control createControl( Composite parent ) {
-        return null;
-    }
+  @Override
+  protected Object doGetValue() {
+    return priority;
+  }
 
-    @Override
-    protected Object doGetValue() {
-        return priority;
-    }
+  @Override
+  protected void doSetFocus() {}
 
-    @Override
-    protected void doSetFocus() {
-    }
-
-    @Override
-    protected void doSetValue( Object value ) {
-        this.priority = (Priority) value;
-    }
-
+  @Override
+  protected void doSetValue(Object value) {
+    this.priority = (Priority) value;
+  }
 }

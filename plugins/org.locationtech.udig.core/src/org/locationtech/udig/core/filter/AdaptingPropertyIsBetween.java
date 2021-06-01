@@ -15,29 +15,30 @@ import org.opengis.filter.expression.Expression;
 
 /**
  * AdaptingFilter that implements PropertyIsBetween interface.
- * 
+ *
  * @author Jody
  * @since 1.1.0
  */
-class AdaptingPropertyIsBetween extends AdaptingFilter<PropertyIsBetween> implements PropertyIsBetween {
+class AdaptingPropertyIsBetween extends AdaptingFilter<PropertyIsBetween>
+    implements PropertyIsBetween {
 
-    AdaptingPropertyIsBetween( PropertyIsBetween filter ) {
-        super(filter);
-    }
+  AdaptingPropertyIsBetween(PropertyIsBetween filter) {
+    super(filter);
+  }
 
-    public Expression getExpression() {
-        return wrapped.getExpression();
-    }
+  public Expression getExpression() {
+    return wrapped.getExpression();
+  }
 
-    public Expression getLowerBoundary() {
-        return wrapped.getLowerBoundary();
-    }
+  public Expression getLowerBoundary() {
+    return wrapped.getLowerBoundary();
+  }
 
-    public Expression getUpperBoundary() {
-        return wrapped.getUpperBoundary();
-    }
-    
-    public MatchAction getMatchAction() {
-        return wrapped.getMatchAction();
-    }
+  public Expression getUpperBoundary() {
+    return wrapped.getUpperBoundary();
+  }
+
+  public MatchAction getMatchAction() {
+    return wrapped.getMatchAction();
+  }
 }

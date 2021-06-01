@@ -15,32 +15,30 @@ import org.eclipse.swt.widgets.Event;
 
 /**
  * Opens a lineColor chooser dialog and fires the modify method in the ModifyListener.
- * 
+ *
  * @author Jesse
  * @author kengu
- * 
  * @since 1.3.3
  */
 public class ColorListener implements SelectionListener {
 
-    private GraticuleLinesConfigurator configurator;
+  private GraticuleLinesConfigurator configurator;
 
-    public ColorListener(GraticuleLinesConfigurator configurator) {
-        this.configurator = configurator;
-    }
+  public ColorListener(GraticuleLinesConfigurator configurator) {
+    this.configurator = configurator;
+  }
 
-    @Override
-    public void widgetDefaultSelected(SelectionEvent e) {
-        widgetSelected(e);
-    }
+  @Override
+  public void widgetDefaultSelected(SelectionEvent e) {
+    widgetSelected(e);
+  }
 
-    @Override
-    public void widgetSelected(SelectionEvent e) {        
-        Event event = new Event();
-        event.item = e.item;
-        event.widget = e.widget;
-        event.detail = e.detail;
-        configurator.handleEvent(event);
-    }
-
+  @Override
+  public void widgetSelected(SelectionEvent e) {
+    Event event = new Event();
+    event.item = e.item;
+    event.widget = e.widget;
+    event.detail = e.detail;
+    configurator.handleEvent(event);
+  }
 }

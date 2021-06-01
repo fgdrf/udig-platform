@@ -17,7 +17,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.NullProgressMonitor;
 import org.eclipse.jface.operation.IRunnableWithProgress;
@@ -34,84 +33,84 @@ import org.locationtech.udig.ui.PlatformGIS;
 import org.locationtech.udig.ui.operations.IOp;
 
 /**
- * An Operation for changing the charset of a shapefile datastore. Operations on
- * {@link ShpGeoResourceImpl} or {@link IService}
- * 
+ * An Operation for changing the charset of a shapefile datastore. Operations on {@link
+ * ShpGeoResourceImpl} or {@link IService}
+ *
  * @author jesse
  * @since 1.1.0
  */
 public class CharsetChange implements IOp {
-    private final ShpServiceExtension extension = new ShpServiceExtension();
+  private final ShpServiceExtension extension = new ShpServiceExtension();
 
-    public void op( final Display display, Object target, IProgressMonitor monitor )
-            throws Exception {
-        
-        final IService[] services = toService((Object[]) target);
+  public void op(final Display display, Object target, IProgressMonitor monitor) throws Exception {
 
-        display.asyncExec(new Runnable(){
+    final IService[] services = toService((Object[]) target);
 
-            public void run() {
-                FilteredItemsSelectionDialog dialog;
-                try {
-                    dialog = new CharsetSelectionDialog(display.getActiveShell(), false,
-                            getCharset(services[0]).name());
-                    dialog.open();
-                    final Charset newCharset = (Charset) dialog.getFirstResult();
+    display.asyncExec(
+        new Runnable() {
 
-                    if( newCharset!=null){
-                        setNewCharset(services, newCharset);
-                    }
-                } catch (IOException e) {
-                    throw (RuntimeException) new RuntimeException().initCause(e);
-                }
+          public void run() {
+            FilteredItemsSelectionDialog dialog;
+            try {
+              dialog =
+                  new CharsetSelectionDialog(
+                      display.getActiveShell(), false, getCharset(services[0]).name());
+              dialog.open();
+              final Charset newCharset = (Charset) dialog.getFirstResult();
+
+              if (newCharset != null) {
+                setNewCharset(services, newCharset);
+              }
+            } catch (IOException e) {
+              throw (RuntimeException) new RuntimeException().initCause(e);
             }
+          }
 
-            private void setNewCharset( final IService[] services, final Charset newCharset ) {
-                PlatformGIS.run(new IRunnableWithProgress(){
+          private void setNewCharset(final IService[] services, final Charset newCharset) {
+            PlatformGIS.run(
+                new IRunnableWithProgress() {
 
-                    public void run( IProgressMonitor monitor )
-                            throws InvocationTargetException, InterruptedException {
-                        for( IService service : services ) {
-                            Map<String, Serializable> params = new HashMap<String, Serializable>(service
-                                    .getConnectionParams());
-                            params.put(ShapefileDataStoreFactory.DBFCHARSET.key, newCharset.name());
-                            
-                            IService newService = extension.createService(service.getIdentifier(), params);
-                            CatalogPlugin.getDefault().getLocalCatalog().replace(service.getID(), newService);
-                        }
+                  public void run(IProgressMonitor monitor)
+                      throws InvocationTargetException, InterruptedException {
+                    for (IService service : services) {
+                      Map<String, Serializable> params =
+                          new HashMap<String, Serializable>(service.getConnectionParams());
+                      params.put(ShapefileDataStoreFactory.DBFCHARSET.key, newCharset.name());
+
+                      IService newService =
+                          extension.createService(service.getIdentifier(), params);
+                      CatalogPlugin.getDefault()
+                          .getLocalCatalog()
+                          .replace(service.getID(), newService);
                     }
-                    
+                  }
                 });
-            }
+          }
 
-            private Charset getCharset( IService serviceImpl ) throws IOException {
-                Object lookUp = ShapefileDataStoreFactory.DBFCHARSET.lookUp(serviceImpl
-                        .getConnectionParams());
-                String name = null;
-                if (lookUp instanceof String) {
-                    name = (String) lookUp;
-                }
-                if( name==null ){
-                    return Charset.defaultCharset();
-                }
-                return Charset.forName(name);
+          private Charset getCharset(IService serviceImpl) throws IOException {
+            Object lookUp =
+                ShapefileDataStoreFactory.DBFCHARSET.lookUp(serviceImpl.getConnectionParams());
+            String name = null;
+            if (lookUp instanceof String) {
+              name = (String) lookUp;
             }
-
+            if (name == null) {
+              return Charset.defaultCharset();
+            }
+            return Charset.forName(name);
+          }
         });
+  }
 
-
+  private IService[] toService(Object[] target) throws IOException {
+    Set<IService> result = new HashSet<IService>(target.length);
+    for (Object object : target) {
+      if (object instanceof IService) {
+        result.add((IService) object);
+      } else {
+        result.add((IService) ((IGeoResource) object).service(new NullProgressMonitor()));
+      }
     }
-
-    private IService[] toService( Object[] target ) throws IOException {
-        Set<IService> result = new HashSet<IService>(target.length);
-        for( Object object : target ) {
-            if (object instanceof IService) {
-                result.add((IService) object);
-            } else {
-                result.add((IService) ((IGeoResource) object).service(new NullProgressMonitor()));
-            }
-        }
-        return result.toArray(new IService[result.size()]);
-    }
-
+    return result.toArray(new IService[result.size()]);
+  }
 }

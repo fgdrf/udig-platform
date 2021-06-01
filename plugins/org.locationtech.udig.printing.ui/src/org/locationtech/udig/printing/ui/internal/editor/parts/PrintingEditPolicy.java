@@ -9,36 +9,30 @@
  */
 package org.locationtech.udig.printing.ui.internal.editor.parts;
 
-import org.locationtech.udig.printing.ui.internal.editor.BoxAction;
-
 import org.eclipse.gef.Request;
 import org.eclipse.gef.editpolicies.AbstractEditPolicy;
+import org.locationtech.udig.printing.ui.internal.editor.BoxAction;
 
 /**
  * EditPolicy for {@link LabelPart}.
- * 
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class PrintingEditPolicy extends AbstractEditPolicy {
 
-    private BoxAction action;
+  private BoxAction action;
 
+  public PrintingEditPolicy(BoxAction action2) {
+    this.action = action2;
+  }
 
-    public PrintingEditPolicy( BoxAction action2 ) {
-        this.action=action2;
-    }
+  @Override
+  public boolean understandsRequest(Request req) {
+    return req.getType().equals(action.getRequest().getType());
+  }
 
-
-    @Override
-    public boolean understandsRequest( Request req ) {
-        return req.getType().equals(action.getRequest().getType());
-    }
-
-
-    public BoxAction getAction() {
-        return action;
-    }
-    
-    
+  public BoxAction getAction() {
+    return action;
+  }
 }

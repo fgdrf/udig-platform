@@ -1,6 +1,6 @@
 /*
- * JGrass - Free Open Source Java GIS http://www.jgrass.org 
- * (C) HydroloGIS - www.hydrologis.com 
+ * JGrass - Free Open Source Java GIS http://www.jgrass.org
+ * (C) HydroloGIS - www.hydrologis.com
  *
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License v1.0
@@ -213,7 +213,8 @@ package org.locationtech.udig.style.jgrass.legend;
 //                float h = height;// * sz.height;
 //
 //                JoglUtilities.drawFilledBox(gl, x1, y1, w, h, bgcolor, 1f, alpha);
-//                JoglUtilities.drawEmptyBox(gl, x1, y1, w, h, strokecolor, 2f, alpha + alpha * 0.2f);
+//                JoglUtilities.drawEmptyBox(gl, x1, y1, w, h, strokecolor, 2f, alpha + alpha *
+// 0.2f);
 //
 //                /*
 //                 * discrete or not dependent parts
@@ -226,7 +227,8 @@ package org.locationtech.udig.style.jgrass.legend;
 //                if (discrete) {
 //                    // the size of the box
 //                    float ybox = (h - 2f * strokewidth * numberOfLegendEntries - 2f * yinset)
-//                            / (numberOfLegendEntries * 6f / 5f - 1f / 5f - 0.75f - boxheightcorrection);
+//                            / (numberOfLegendEntries * 6f / 5f - 1f / 5f - 0.75f -
+// boxheightcorrection);
 //                    // space between a box and the other
 //                    float yglue = ybox / 5f;
 //
@@ -261,7 +263,8 @@ package org.locationtech.udig.style.jgrass.legend;
 //                } else {
 //                    // GRADIENT LEGEND
 //                    // the size of the box
-//                    float ybox = (h - 2f * yinset) / (numberOfLegendEntries + boxheightcorrection);
+//                    float ybox = (h - 2f * yinset) / (numberOfLegendEntries +
+// boxheightcorrection);
 //
 //                    float currentX = xpos + yinset;
 //                    float currentY = ypos - yinset;
@@ -300,7 +303,8 @@ package org.locationtech.udig.style.jgrass.legend;
 //                            float ty = currentY - ybox * 3f / 4f;
 //                            // texFont.DrawString(attribute, tx, ty, false, true);
 //                            texFont.DrawString(Format
-//                                    .sprintf("%-8.2f", Float.parseFloat(attribute)), tx, ty, false,
+//                                    .sprintf("%-8.2f", Float.parseFloat(attribute)), tx, ty,
+// false,
 //                                    true);
 //
 //                            texFont.End();
@@ -339,7 +343,8 @@ package org.locationtech.udig.style.jgrass.legend;
 //                            .LoadEtcResourceAsStream("xml/maplegenddisplayobjectproperties.xml")),
 //                    JTabbedPane.BOTTOM, this));
 //        } catch (Exception ex) {
-//            GrassEnvironmentManager.getInstance().getGuiParentFrame().showErrorDialog(ex, "Error");
+//            GrassEnvironmentManager.getInstance().getGuiParentFrame().showErrorDialog(ex,
+// "Error");
 //            return;
 //        }
 //
@@ -414,4 +419,4 @@ package org.locationtech.udig.style.jgrass.legend;
 //    public void setStringProperty( String prop, String value ) {
 //        putInTempPropertyStore(prop, value);
 //    }
-//}
+// }

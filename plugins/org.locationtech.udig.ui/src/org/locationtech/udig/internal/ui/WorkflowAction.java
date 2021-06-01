@@ -15,5 +15,5 @@ import java.util.List;
 
 public interface WorkflowAction {
 
-    public void handleDrop(List<String> compatibleWizardIDs, Object data);
+  public void handleDrop(List<String> compatibleWizardIDs, Object data);
 }

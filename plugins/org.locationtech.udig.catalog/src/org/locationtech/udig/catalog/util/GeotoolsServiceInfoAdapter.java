@@ -11,52 +11,50 @@ package org.locationtech.udig.catalog.util;
 
 import java.net.URI;
 import java.util.Set;
-
 import javax.swing.Icon;
-
-import org.locationtech.udig.catalog.IServiceInfo;
-
 import org.geotools.data.ServiceInfo;
+import org.locationtech.udig.catalog.IServiceInfo;
 
 /**
  * Adapts the geotools {@link ServiceInfo} info to a IServiceInfo
+ *
  * @author jesse
  * @since 1.1.0
  */
 public class GeotoolsServiceInfoAdapter extends IServiceInfo implements ServiceInfo {
 
-    private final ServiceInfo delegate;
+  private final ServiceInfo delegate;
 
-    public GeotoolsServiceInfoAdapter(ServiceInfo delegate){
-        this.delegate = delegate;
-    }
+  public GeotoolsServiceInfoAdapter(ServiceInfo delegate) {
+    this.delegate = delegate;
+  }
 
-    public String getDescription() {
-        return delegate.getDescription();
-    }
+  public String getDescription() {
+    return delegate.getDescription();
+  }
 
-    public Icon getIcon() {
-        //return delegate.getIcon();
-    	return null;
-    }
+  public Icon getIcon() {
+    // return delegate.getIcon();
+    return null;
+  }
 
-    public Set<String> getKeywords() {
-        return delegate.getKeywords();
-    }
+  public Set<String> getKeywords() {
+    return delegate.getKeywords();
+  }
 
-    public URI getPublisher() {
-        return delegate.getPublisher();
-    }
+  public URI getPublisher() {
+    return delegate.getPublisher();
+  }
 
-    public URI getSchema() {
-        return delegate.getSchema();
-    }
+  public URI getSchema() {
+    return delegate.getSchema();
+  }
 
-    public URI getSource() {
-        return delegate.getSource();
-    }
+  public URI getSource() {
+    return delegate.getSource();
+  }
 
-    public String getTitle() {
-        return delegate.getTitle();
-    }
+  public String getTitle() {
+    return delegate.getTitle();
+  }
 }

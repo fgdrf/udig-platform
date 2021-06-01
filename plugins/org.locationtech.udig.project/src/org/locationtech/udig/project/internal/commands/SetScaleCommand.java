@@ -9,41 +9,36 @@
  */
 package org.locationtech.udig.project.internal.commands;
 
+import org.eclipse.core.runtime.IProgressMonitor;
 import org.locationtech.udig.project.command.AbstractCommand;
 import org.locationtech.udig.project.command.UndoableCommand;
 import org.locationtech.udig.project.internal.Messages;
 
-import org.eclipse.core.runtime.IProgressMonitor;
-
 /**
  * Sets the scale denominator of the map.
- * 
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class SetScaleCommand extends AbstractCommand implements UndoableCommand {
 
-    private double oldScale;
-    private double newScale;
-    /**
-     * 
-     * @param newScale Scale Denominator
-     */
-    public SetScaleCommand( double newScale ) {
-        this.newScale = newScale;
-    }
+  private double oldScale;
+  private double newScale;
+  /** @param newScale Scale Denominator */
+  public SetScaleCommand(double newScale) {
+    this.newScale = newScale;
+  }
 
-    public void rollback( IProgressMonitor monitor ) throws Exception {
-        getMap().getViewportModelInternal().setScale(oldScale);
-    }
+  public void rollback(IProgressMonitor monitor) throws Exception {
+    getMap().getViewportModelInternal().setScale(oldScale);
+  }
 
-    public String getName() {
-        return Messages.SetScaleCommand_name;
-    }
+  public String getName() {
+    return Messages.SetScaleCommand_name;
+  }
 
-    public void run( IProgressMonitor monitor ) throws Exception {
-        this.oldScale=getMap().getViewportModel().getScaleDenominator();
-        getMap().getViewportModelInternal().setScale(newScale);
-    }
-
+  public void run(IProgressMonitor monitor) throws Exception {
+    this.oldScale = getMap().getViewportModel().getScaleDenominator();
+    getMap().getViewportModelInternal().setScale(newScale);
+  }
 }

@@ -14,46 +14,41 @@ import org.locationtech.udig.project.ui.IAnimation;
 import org.locationtech.udig.project.ui.commands.AbstractDrawCommand;
 
 /**
- * Provides framework for commands that run an unknown length of
- * time.
- * 
+ * Provides framework for commands that run an unknown length of time.
+ *
  * @author jones
  * @since 1.1.0
  */
 public abstract class AbstractLongRunningAnimation extends AbstractDrawCommand
-    implements IAnimation{
-    protected int maxSize;
-    protected int frame;
-    boolean smaller = true;
-    private IProvider<Boolean> isValidProvider;
+    implements IAnimation {
+  protected int maxSize;
+  protected int frame;
+  boolean smaller = true;
+  private IProvider<Boolean> isValidProvider;
 
-    AbstractLongRunningAnimation(int maxSize, IProvider<Boolean> isValidProvider){
-        frame=maxSize;
-        
-        this.maxSize=maxSize==0?1:maxSize;
-        this.isValidProvider=isValidProvider;
-    }
-    
-    public void nextFrame() {
-        if (frame == 1)
-            smaller = false;
-        else if (frame == maxSize - 1)
-            smaller = true;
-    
-        if (smaller)
-            frame--;
-        else
-            frame++;
-    
-        frame = frame % maxSize;
-    }
+  AbstractLongRunningAnimation(int maxSize, IProvider<Boolean> isValidProvider) {
+    frame = maxSize;
 
-    public boolean hasNext() {
-        return isValid();
-    }
-    @Override
-    public boolean isValid() {
-        return super.isValid()&& isValidProvider.get();
-    }
+    this.maxSize = maxSize == 0 ? 1 : maxSize;
+    this.isValidProvider = isValidProvider;
+  }
 
+  public void nextFrame() {
+    if (frame == 1) smaller = false;
+    else if (frame == maxSize - 1) smaller = true;
+
+    if (smaller) frame--;
+    else frame++;
+
+    frame = frame % maxSize;
+  }
+
+  public boolean hasNext() {
+    return isValid();
+  }
+
+  @Override
+  public boolean isValid() {
+    return super.isValid() && isValidProvider.get();
+  }
 }

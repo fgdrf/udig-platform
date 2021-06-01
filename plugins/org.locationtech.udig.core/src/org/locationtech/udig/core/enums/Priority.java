@@ -11,12 +11,14 @@ package org.locationtech.udig.core.enums;
 
 /**
  * Enumeration of common priorities
- * 
+ *
  * @author jones
  * @since 1.0.0
  */
 public enum Priority {
-
-    CRITICAL, HIGH, WARNING, LOW, TRIVIAL
-
+  CRITICAL,
+  HIGH,
+  WARNING,
+  LOW,
+  TRIVIAL
 }

@@ -9,47 +9,47 @@
  */
 package org.locationtech.udig.tools.edit.activator;
 
+import org.eclipse.core.commands.Command;
+import org.eclipse.core.commands.IHandler;
+import org.eclipse.ui.PlatformUI;
+import org.eclipse.ui.commands.ICommandService;
 import org.locationtech.udig.tools.edit.Activator;
 import org.locationtech.udig.tools.edit.EditPlugin;
 import org.locationtech.udig.tools.edit.EditToolHandler;
 import org.locationtech.udig.tools.edit.handler.AdvancedBehaviourCommandHandler;
 
-import org.eclipse.core.commands.Command;
-import org.eclipse.core.commands.IHandler;
-import org.eclipse.ui.PlatformUI;
-import org.eclipse.ui.commands.ICommandService;
-
 /**
- * Enables the {@link org.locationtech.udig.tools.edit.handler.SnapBehaviourCommandHandler} on the CycleSnapBehaviour command.
+ * Enables the {@link org.locationtech.udig.tools.edit.handler.SnapBehaviourCommandHandler} on the
+ * CycleSnapBehaviour command.
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class AdvancedBehaviourCommandHandlerActivator implements Activator {
-    private static final String COMMAND_ID = "org.locationtech.udig.tool.edit.advanced.edit.command"; //$NON-NLS-1$
-    ICommandService service = (ICommandService) PlatformUI.getWorkbench().getAdapter(
-            ICommandService.class);
-    private IHandler commandHandler;;
+  private static final String COMMAND_ID =
+      "org.locationtech.udig.tool.edit.advanced.edit.command"; //$NON-NLS-1$
+  ICommandService service =
+      (ICommandService) PlatformUI.getWorkbench().getAdapter(ICommandService.class);
+  private IHandler commandHandler;
+  ;
 
-    public void activate( EditToolHandler handler ) {
-        commandHandler=new AdvancedBehaviourCommandHandler(handler.getContext().getMapDisplay());
-        Command command = service.getCommand(COMMAND_ID);
-        if (command != null)
-            command.setHandler(commandHandler);
-    }
+  public void activate(EditToolHandler handler) {
+    commandHandler = new AdvancedBehaviourCommandHandler(handler.getContext().getMapDisplay());
+    Command command = service.getCommand(COMMAND_ID);
+    if (command != null) command.setHandler(commandHandler);
+  }
 
-    public void deactivate( EditToolHandler handler ) {
-        commandHandler=null;
-        Command command = service.getCommand(COMMAND_ID);
-        if (command != null)
-            command.setHandler(null);
-    }
+  public void deactivate(EditToolHandler handler) {
+    commandHandler = null;
+    Command command = service.getCommand(COMMAND_ID);
+    if (command != null) command.setHandler(null);
+  }
 
-    public void handleActivateError( EditToolHandler handler, Throwable error ) {
-        EditPlugin.log("", error); //$NON-NLS-1$
-    }
+  public void handleActivateError(EditToolHandler handler, Throwable error) {
+    EditPlugin.log("", error); // $NON-NLS-1$
+  }
 
-    public void handleDeactivateError( EditToolHandler handler, Throwable error ) {
-        EditPlugin.log("", error); //$NON-NLS-1$
-    }
-
+  public void handleDeactivateError(EditToolHandler handler, Throwable error) {
+    EditPlugin.log("", error); // $NON-NLS-1$
+  }
 }

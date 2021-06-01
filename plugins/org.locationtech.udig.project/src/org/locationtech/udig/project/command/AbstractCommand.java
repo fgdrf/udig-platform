@@ -14,39 +14,38 @@ import org.locationtech.udig.project.internal.Map;
 
 /**
  * TODO Purpose of org.locationtech.udig.project.command
+ *
  * <p>
- * </p>
- * 
+ *
  * @author Jesse
  * @since 1.0.0
  */
 public abstract class AbstractCommand implements MapCommand {
 
-    private Map map;
+  private Map map;
 
-    /**
-     * @see org.locationtech.udig.project.command.MapCommand#setMap(IMap)
-     * @uml.property name="map"
-     */
-    public void setMap( IMap map2 ) {
-        this.map = (Map) map2;
-    }
+  /**
+   * @see org.locationtech.udig.project.command.MapCommand#setMap(IMap)
+   * @uml.property name="map"
+   */
+  public void setMap(IMap map2) {
+    this.map = (Map) map2;
+  }
 
-    /**
-     * @see org.locationtech.udig.project.command.MapCommand#getMap()
-     * @uml.property name="map"
-     */
-    public Map getMap() {
-        return map;
-    }
-    
-    @Override
-    public String toString() {
-        return getName();
-    }
+  /**
+   * @see org.locationtech.udig.project.command.MapCommand#getMap()
+   * @uml.property name="map"
+   */
+  public Map getMap() {
+    return map;
+  }
 
-    public Command copy() {
-        return null;
-    }
+  @Override
+  public String toString() {
+    return getName();
+  }
 
+  public Command copy() {
+    return null;
+  }
 }

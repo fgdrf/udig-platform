@@ -22,112 +22,89 @@ import org.eclipse.ui.PartInitException;
 import org.eclipse.ui.PlatformUI;
 
 /**
- * TODO Purpose of 
+ * TODO Purpose of
+ *
  * <p>
  *
- * </p>
  * @author mleslie
  * @since 1.0.0
  */
 public class EditorPlaceholder implements IEditorPart {
 
-    IEditorPart getEditorPart() {
-        return PlatformUI.getWorkbench().getActiveWorkbenchWindow()
-            .getActivePage().getActiveEditor();
-    }
-    
-    public IEditorInput getEditorInput() {
-        return getEditorPart() != null ? getEditorPart().getEditorInput()
-            : null;
-    }
+  IEditorPart getEditorPart() {
+    return PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage().getActiveEditor();
+  }
 
-    public IEditorSite getEditorSite() {
-        return getEditorPart() != null ? getEditorPart().getEditorSite()
-            : null;
-    }
+  public IEditorInput getEditorInput() {
+    return getEditorPart() != null ? getEditorPart().getEditorInput() : null;
+  }
 
-    public void init(IEditorSite site, IEditorInput input) 
-        throws PartInitException {
-        
-        if (getEditorPart() != null) 
-                getEditorPart().init(site, input);
-    }
+  public IEditorSite getEditorSite() {
+    return getEditorPart() != null ? getEditorPart().getEditorSite() : null;
+  }
 
-    public void addPropertyListener(IPropertyListener listener) {
-        if (getEditorPart() != null) 
-            getEditorPart().addPropertyListener(listener);
-    }
+  public void init(IEditorSite site, IEditorInput input) throws PartInitException {
 
-    public void createPartControl(Composite parent) {
-        if (getEditorPart() != null)
-            getEditorPart().createPartControl(parent);
-    }
+    if (getEditorPart() != null) getEditorPart().init(site, input);
+  }
 
-    public void dispose() {
-        if (getEditorPart() != null)
-            getEditorPart().dispose();
-    }
+  public void addPropertyListener(IPropertyListener listener) {
+    if (getEditorPart() != null) getEditorPart().addPropertyListener(listener);
+  }
 
-    public IWorkbenchPartSite getSite() {
-        return getEditorPart() != null ? getEditorPart().getSite() 
-                : null;
-    }
+  public void createPartControl(Composite parent) {
+    if (getEditorPart() != null) getEditorPart().createPartControl(parent);
+  }
 
-    public String getTitle() {
-        return getEditorPart() != null ? getEditorPart().getTitle() 
-                : null;
-    }
+  public void dispose() {
+    if (getEditorPart() != null) getEditorPart().dispose();
+  }
 
-    public Image getTitleImage() {
-        return getEditorPart() != null ? getEditorPart().getTitleImage() 
-                : null;
-    }
+  public IWorkbenchPartSite getSite() {
+    return getEditorPart() != null ? getEditorPart().getSite() : null;
+  }
 
-    public String getTitleToolTip() {
-        return getEditorPart() != null ? getEditorPart().getTitleToolTip() 
-                : null;
-    }
+  public String getTitle() {
+    return getEditorPart() != null ? getEditorPart().getTitle() : null;
+  }
 
-    public void removePropertyListener(IPropertyListener listener) {
-        if (getEditorPart() != null)
-            getEditorPart().removePropertyListener(listener);
-    }
+  public Image getTitleImage() {
+    return getEditorPart() != null ? getEditorPart().getTitleImage() : null;
+  }
 
-    public void setFocus() {
-        if (getEditorPart() != null)
-            getEditorPart().setFocus();
-    }
+  public String getTitleToolTip() {
+    return getEditorPart() != null ? getEditorPart().getTitleToolTip() : null;
+  }
 
-    public Object getAdapter(Class adapter) {
-        return getEditorPart() != null 
-            ? getEditorPart().getAdapter(adapter)
-            : null;
-    }
+  public void removePropertyListener(IPropertyListener listener) {
+    if (getEditorPart() != null) getEditorPart().removePropertyListener(listener);
+  }
 
-    public void doSave(IProgressMonitor monitor) {
-        if (getEditorPart() != null)
-            getEditorPart().doSave(monitor);
-    }
+  public void setFocus() {
+    if (getEditorPart() != null) getEditorPart().setFocus();
+  }
 
-    public void doSaveAs() {
-        if (getEditorPart() != null)
-            getEditorPart().doSaveAs();
-    }
+  public Object getAdapter(Class adapter) {
+    return getEditorPart() != null ? getEditorPart().getAdapter(adapter) : null;
+  }
 
-    public boolean isDirty() {
-        return getEditorPart() != null ? getEditorPart().isDirty()
-                : false;
-    }
+  public void doSave(IProgressMonitor monitor) {
+    if (getEditorPart() != null) getEditorPart().doSave(monitor);
+  }
 
-    public boolean isSaveAsAllowed() {
-        return getEditorPart() != null ? getEditorPart().isSaveAsAllowed()
-                : false;
-    }
+  public void doSaveAs() {
+    if (getEditorPart() != null) getEditorPart().doSaveAs();
+  }
 
-    public boolean isSaveOnCloseNeeded() {
-        return getEditorPart() != null 
-            ? getEditorPart().isSaveOnCloseNeeded()
-            : false;
-    }
-    
+  public boolean isDirty() {
+    return getEditorPart() != null ? getEditorPart().isDirty() : false;
+  }
+
+  public boolean isSaveAsAllowed() {
+    return getEditorPart() != null ? getEditorPart().isSaveAsAllowed() : false;
+  }
+
+  public boolean isSaveOnCloseNeeded() {
+    return getEditorPart() != null ? getEditorPart().isSaveOnCloseNeeded() : false;
+  }
 }

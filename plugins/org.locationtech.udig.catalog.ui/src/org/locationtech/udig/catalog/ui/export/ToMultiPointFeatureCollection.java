@@ -11,39 +11,39 @@ package org.locationtech.udig.catalog.ui.export;
 
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.geotools.data.simple.SimpleFeatureCollection;
+import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.geom.GeometryFactory;
+import org.locationtech.jts.geom.Point;
 import org.opengis.feature.simple.SimpleFeatureType;
 import org.opengis.feature.type.GeometryDescriptor;
 import org.opengis.referencing.operation.MathTransform;
 
-import org.locationtech.jts.geom.Geometry;
-import org.locationtech.jts.geom.GeometryFactory;
-import org.locationtech.jts.geom.Point;
-
 /**
- * Takes a FeatureCollection with features with MultiPointand Point and converts them all to 
- * MultiPoint and returns the features.  
- * 
+ * Takes a FeatureCollection with features with MultiPointand Point and converts them all to
+ * MultiPoint and returns the features.
+ *
  * @author Jesse
  * @since 1.1.0
  */
-class ToMultiPointFeatureCollection extends AbstractGeometryTransformingFeatureCollection{
+class ToMultiPointFeatureCollection extends AbstractGeometryTransformingFeatureCollection {
 
-    public ToMultiPointFeatureCollection( 
-            SimpleFeatureCollection source, SimpleFeatureType schema, 
-            GeometryDescriptor typeToUseAsGeometry, 
-            MathTransform mt, IProgressMonitor currentMonitor ) {
-        
-        super(source, schema, typeToUseAsGeometry, mt, currentMonitor);
+  public ToMultiPointFeatureCollection(
+      SimpleFeatureCollection source,
+      SimpleFeatureType schema,
+      GeometryDescriptor typeToUseAsGeometry,
+      MathTransform mt,
+      IProgressMonitor currentMonitor) {
+
+    super(source, schema, typeToUseAsGeometry, mt, currentMonitor);
+  }
+
+  @Override
+  protected Geometry toCollection(Geometry geometry) {
+    if (geometry instanceof Point) {
+      Point point = (Point) geometry;
+      GeometryFactory factory = point.getFactory();
+      return factory.createMultiPoint(new Point[] {point});
     }
-
-    @Override
-    protected Geometry toCollection( Geometry geometry ) {
-        if( geometry instanceof Point ){
-            Point point=(Point) geometry;
-            GeometryFactory factory=point.getFactory();
-            return factory.createMultiPoint(new Point[]{point});
-        }
-        return geometry;
-    }
-
+    return geometry;
+  }
 }

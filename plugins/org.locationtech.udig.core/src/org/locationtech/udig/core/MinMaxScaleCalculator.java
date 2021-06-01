@@ -11,7 +11,6 @@ package org.locationtech.udig.core;
 
 import java.util.HashSet;
 import java.util.Set;
-
 import org.geotools.styling.AnchorPoint;
 import org.geotools.styling.ChannelSelection;
 import org.geotools.styling.ColorMap;
@@ -48,159 +47,132 @@ import org.geotools.styling.UserLayer;
 import org.geotools.util.Range;
 
 /**
- * 
  * Traverses a Style and determines the min and max scale that the style is valid for.
- * 
+ *
  * @author jesse
  * @since 1.1.0
  */
 @SuppressWarnings("deprecation")
 public class MinMaxScaleCalculator implements StyleVisitor {
-    
-    private Set<Range<Double>> ranges = new HashSet<Range<Double>>();
-    private double max;
-    private double min; 
 
-    public void visit( StyledLayerDescriptor sld ) {
-        StyledLayer[] layers = sld.getStyledLayers();
-        for( StyledLayer styledLayer : layers ) {
-            if( styledLayer instanceof NamedLayer){
-                ((NamedLayer)styledLayer).accept(this);
-            } else if( styledLayer instanceof UserLayer ){
-                ((UserLayer)styledLayer).accept(this);
-            }
-        }
-    }
+  private Set<Range<Double>> ranges = new HashSet<Range<Double>>();
+  private double max;
+  private double min;
 
-    public void visit( NamedLayer layer ) {
-        Style[] styles = layer.getStyles();
-        for( Style style : styles ) {
-            style.accept(this);
-        }
+  public void visit(StyledLayerDescriptor sld) {
+    StyledLayer[] layers = sld.getStyledLayers();
+    for (StyledLayer styledLayer : layers) {
+      if (styledLayer instanceof NamedLayer) {
+        ((NamedLayer) styledLayer).accept(this);
+      } else if (styledLayer instanceof UserLayer) {
+        ((UserLayer) styledLayer).accept(this);
+      }
     }
+  }
 
-    public void visit( UserLayer layer ) {
-        Style[] styles = layer.getUserStyles();
-        for( Style style : styles ) {
-            style.accept(this);
-        }
+  public void visit(NamedLayer layer) {
+    Style[] styles = layer.getStyles();
+    for (Style style : styles) {
+      style.accept(this);
     }
+  }
 
-    public void visit( FeatureTypeConstraint ftc ) {
+  public void visit(UserLayer layer) {
+    Style[] styles = layer.getUserStyles();
+    for (Style style : styles) {
+      style.accept(this);
     }
+  }
 
-    public void visit( Style style ) {
-        for( FeatureTypeStyle featureTypeStyle : style.featureTypeStyles() ) {
-            featureTypeStyle.accept(this);
-        }
-    }
+  public void visit(FeatureTypeConstraint ftc) {}
 
-    public void visit( Rule rule ) {
-        double min = rule.getMinScaleDenominator();
-        double max = rule.getMaxScaleDenominator();
-        this.min = Math.min(min, this.min);
-        this.max = Math.max(max, this.max);
-        ranges.add(new Range<Double>(Double.class, min,max));
+  public void visit(Style style) {
+    for (FeatureTypeStyle featureTypeStyle : style.featureTypeStyles()) {
+      featureTypeStyle.accept(this);
     }
+  }
 
-    public void visit( FeatureTypeStyle fts ) {
-        for( Rule rule : fts.rules() ) {
-            rule.accept(this);
-        }
-    }
+  public void visit(Rule rule) {
+    double min = rule.getMinScaleDenominator();
+    double max = rule.getMaxScaleDenominator();
+    this.min = Math.min(min, this.min);
+    this.max = Math.max(max, this.max);
+    ranges.add(new Range<Double>(Double.class, min, max));
+  }
 
-    public void visit( Fill fill ) {
+  public void visit(FeatureTypeStyle fts) {
+    for (Rule rule : fts.rules()) {
+      rule.accept(this);
     }
+  }
 
-    public void visit( Stroke stroke ) {
-    }
+  public void visit(Fill fill) {}
 
-    public void visit( Symbolizer sym ) {
-    }
+  public void visit(Stroke stroke) {}
 
-    public void visit( PointSymbolizer ps ) {
-    }
+  public void visit(Symbolizer sym) {}
 
-    public void visit( LineSymbolizer line ) {
-    }
+  public void visit(PointSymbolizer ps) {}
 
-    public void visit( PolygonSymbolizer poly ) {
-    }
+  public void visit(LineSymbolizer line) {}
 
-    public void visit( TextSymbolizer text ) {
-    }
+  public void visit(PolygonSymbolizer poly) {}
 
-    public void visit( RasterSymbolizer raster ) {
-    }
+  public void visit(TextSymbolizer text) {}
 
-    public void visit( Graphic gr ) {
-    }
+  public void visit(RasterSymbolizer raster) {}
 
-    public void visit( Mark mark ) {
-    }
+  public void visit(Graphic gr) {}
 
-    public void visit( ExternalGraphic exgr ) {
-    }
+  public void visit(Mark mark) {}
 
-    public void visit( PointPlacement pp ) {
-    }
+  public void visit(ExternalGraphic exgr) {}
 
-    public void visit( AnchorPoint ap ) {
-    }
+  public void visit(PointPlacement pp) {}
 
-    public void visit( Displacement dis ) {
-    }
+  public void visit(AnchorPoint ap) {}
 
-    public void visit( LinePlacement lp ) {
-    }
+  public void visit(Displacement dis) {}
 
-    public void visit( Halo halo ) {
-    }
+  public void visit(LinePlacement lp) {}
 
-    public void visit( ColorMap colorMap ) {
-    }
+  public void visit(Halo halo) {}
 
-    public void visit( ColorMapEntry colorMapEntry ) {
-    }
+  public void visit(ColorMap colorMap) {}
 
-    public Set<Range<Double>> getRanges() {
-        return ranges;
-    }
+  public void visit(ColorMapEntry colorMapEntry) {}
 
-    public double getMax() {
-        return max;
-    }
+  public Set<Range<Double>> getRanges() {
+    return ranges;
+  }
 
-    public double getMin() {
-        return min;
-    }
+  public double getMax() {
+    return max;
+  }
 
-    public void visit( ContrastEnhancement arg0 ) {
-    }
+  public double getMin() {
+    return min;
+  }
 
-    public void visit( ImageOutline arg0 ) {
-    }
+  public void visit(ContrastEnhancement arg0) {}
 
-    public void visit( ChannelSelection arg0 ) {
-    }
+  public void visit(ImageOutline arg0) {}
 
-    public void visit( OverlapBehavior arg0 ) {
-    }
+  public void visit(ChannelSelection arg0) {}
 
-    public void visit( SelectedChannelType arg0 ) {
-    }
+  public void visit(OverlapBehavior arg0) {}
 
-    public void visit( ShadedRelief arg0 ) {
-    }
-    
-    // UTILITY FUNCTIONS
-    public static Set<Range<Double>> getValidScaleRanges(Style style) {
-        if( style == null ) {
-            return new HashSet<Range<Double>>();
-        }
-        MinMaxScaleCalculator minMaxScaleCalculator = new MinMaxScaleCalculator();
-        style.accept(minMaxScaleCalculator);
-        return minMaxScaleCalculator.getRanges();
-    }
+  public void visit(SelectedChannelType arg0) {}
 
+  public void visit(ShadedRelief arg0) {}
+
+  // UTILITY FUNCTIONS
+  public static Set<Range<Double>> getValidScaleRanges(Style style) {
+    if (style == null) {
+      return new HashSet<Range<Double>>();
+    }
+    MinMaxScaleCalculator minMaxScaleCalculator = new MinMaxScaleCalculator();
+    style.accept(minMaxScaleCalculator);
+    return minMaxScaleCalculator.getRanges();
+  }
 }

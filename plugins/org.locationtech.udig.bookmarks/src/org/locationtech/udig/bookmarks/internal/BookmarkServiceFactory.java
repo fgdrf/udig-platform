@@ -15,20 +15,19 @@ import org.locationtech.udig.bookmarks.IBookmarkService;
 
 /**
  * Responsible for creating our internal BookmarkServiceImpl.
- * 
+ *
  * @author paul.pfeiffer
  */
 public class BookmarkServiceFactory extends AbstractServiceFactory {
 
-    @Override
-    public IBookmarkService create( Class serviceInterface, IServiceLocator parentLocator,
-            IServiceLocator locator ) {
-        
-        if (IBookmarkService.class.equals(serviceInterface)) {
-            return new BookmarkServiceImpl();
-        }
+  @Override
+  public IBookmarkService create(
+      Class serviceInterface, IServiceLocator parentLocator, IServiceLocator locator) {
 
-        return null;
+    if (IBookmarkService.class.equals(serviceInterface)) {
+      return new BookmarkServiceImpl();
     }
 
+    return null;
+  }
 }

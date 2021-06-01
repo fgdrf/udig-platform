@@ -9,59 +9,66 @@
  */
 package org.locationtech.udig.issues.internal.view;
 
+import org.eclipse.ui.IViewPart;
+import org.eclipse.ui.PartInitException;
+import org.eclipse.ui.PlatformUI;
 import org.locationtech.udig.issues.IRefreshControl;
 import org.locationtech.udig.issues.IssueConstants;
 import org.locationtech.udig.issues.internal.IssuesActivator;
 import org.locationtech.udig.ui.PlatformGIS;
 
-import org.eclipse.ui.IViewPart;
-import org.eclipse.ui.PartInitException;
-import org.eclipse.ui.PlatformUI;
-
 /**
  * Handles refreshing the issues viewer
- * 
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class IssuesViewRefresher implements IRefreshControl {
 
-    IssuesView view;
+  IssuesView view;
 
-    public void refresh() {
-        refresh(true);
-    }
+  public void refresh() {
+    refresh(true);
+  }
 
-    public void refresh( boolean updateLabels ) {
-        getView().refresh(updateLabels);
-    }
+  public void refresh(boolean updateLabels) {
+    getView().refresh(updateLabels);
+  }
 
-    public void refresh( Object element ) {
-        refresh(element);
-    }
+  public void refresh(Object element) {
+    refresh(element);
+  }
 
-    public void refresh( Object element, boolean updateLabels ) {
-        getView().refresh(element, updateLabels);
-    }
+  public void refresh(Object element, boolean updateLabels) {
+    getView().refresh(element, updateLabels);
+  }
 
-    private IssuesView getView() {
-        final IViewPart[] view =new IViewPart[1];
-        Runnable runnable = new Runnable(){
-            public void run() {
-                view[0]=PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage().findView(IssueConstants.VIEW_ID);
-                if( view[0]==null ){
-                    try {
-                        view[0]=PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage().showView(IssueConstants.VIEW_ID);
-                    } catch (PartInitException e) {
-                        IssuesActivator.log("Error finding issues view", e); //$NON-NLS-1$
-                    }
-                }
+  private IssuesView getView() {
+    final IViewPart[] view = new IViewPart[1];
+    Runnable runnable =
+        new Runnable() {
+          public void run() {
+            view[0] =
+                PlatformUI.getWorkbench()
+                    .getActiveWorkbenchWindow()
+                    .getActivePage()
+                    .findView(IssueConstants.VIEW_ID);
+            if (view[0] == null) {
+              try {
+                view[0] =
+                    PlatformUI.getWorkbench()
+                        .getActiveWorkbenchWindow()
+                        .getActivePage()
+                        .showView(IssueConstants.VIEW_ID);
+              } catch (PartInitException e) {
+                IssuesActivator.log("Error finding issues view", e); // $NON-NLS-1$
+              }
             }
+          }
         };
-        
-            PlatformGIS.syncInDisplayThread(runnable);
-        
-        return (IssuesView) view[0];
-    }
 
+    PlatformGIS.syncInDisplayThread(runnable);
+
+    return (IssuesView) view[0];
+  }
 }

@@ -48,172 +48,158 @@ import org.opengis.filter.FilterFactory;
 
 /**
  * Removes the transparency from a style.
- * 
+ *
  * @author Jesse
  */
 public class TransparencyRemovingVisitor implements StyleVisitor {
 
-    public void visit( StyledLayerDescriptor arg0 ) {
-        // nothing
+  public void visit(StyledLayerDescriptor arg0) {
+    // nothing
+  }
+
+  public void visit(NamedLayer arg0) {
+    // nothing
+  }
+
+  public void visit(UserLayer arg0) {
+    // nothing
+  }
+
+  public void visit(FeatureTypeConstraint arg0) {
+    // nothing
+  }
+
+  public void visit(Style arg0) {
+    for (FeatureTypeStyle fts : arg0.featureTypeStyles()) {
+      fts.accept(this);
     }
+  }
 
-    public void visit( NamedLayer arg0 ) {
-        // nothing
+  public void visit(Rule arg0) {
+    for (Symbolizer s : arg0.getSymbolizers()) {
+      s.accept(this);
     }
+  }
 
-    public void visit( UserLayer arg0 ) {
-        // nothing
+  public void visit(FeatureTypeStyle arg0) {
+    for (Rule s : arg0.rules()) {
+      s.accept(this);
     }
+  }
 
-    public void visit( FeatureTypeConstraint arg0 ) {
-        // nothing
+  FilterFactory fac = CommonFactoryFinder.getFilterFactory(GeoTools.getDefaultHints());
+
+  public void visit(Fill arg0) {
+    arg0.setOpacity(fac.literal(1.0));
+  }
+
+  public void visit(Stroke arg0) {
+    arg0.setOpacity(fac.literal(1.0));
+  }
+
+  public void visit(Symbolizer arg0) {
+    if (arg0 instanceof PointSymbolizer) {
+      PointSymbolizer ps = (PointSymbolizer) arg0;
+      ps.accept(this);
     }
-
-    public void visit( Style arg0 ) {
-        for( FeatureTypeStyle fts : arg0.featureTypeStyles() ) {
-            fts.accept(this);
-        }
+    if (arg0 instanceof PolygonSymbolizer) {
+      PolygonSymbolizer ps = (PolygonSymbolizer) arg0;
+      ps.accept(this);
     }
-
-    public void visit( Rule arg0 ) {
-        for( Symbolizer s : arg0.getSymbolizers() ) {
-            s.accept(this);
-        }
+    if (arg0 instanceof LineSymbolizer) {
+      LineSymbolizer ps = (LineSymbolizer) arg0;
+      ps.accept(this);
     }
-
-    public void visit( FeatureTypeStyle arg0 ) {
-        for( Rule s : arg0.rules() ) {
-            s.accept(this);
-        }
+    if (arg0 instanceof TextSymbolizer) {
+      TextSymbolizer ps = (TextSymbolizer) arg0;
+      ps.accept(this);
     }
-
-    FilterFactory fac = CommonFactoryFinder.getFilterFactory(GeoTools.getDefaultHints());
-
-    public void visit( Fill arg0 ) {
-        arg0.setOpacity( fac.literal(1.0));
+    if (arg0 instanceof RasterSymbolizer) {
+      RasterSymbolizer ps = (RasterSymbolizer) arg0;
+      ps.accept(this);
     }
+  }
 
-    public void visit( Stroke arg0 ) {
-        arg0.setOpacity( fac.literal(1.0));
-    }
+  public void visit(PointSymbolizer arg0) {
+    arg0.getGraphic().accept(this);
+  }
 
-    public void visit( Symbolizer arg0 ) {
-        if (arg0 instanceof PointSymbolizer) {
-            PointSymbolizer ps = (PointSymbolizer) arg0;
-            ps.accept(this);
-        }
-        if (arg0 instanceof PolygonSymbolizer) {
-            PolygonSymbolizer ps = (PolygonSymbolizer) arg0;
-            ps.accept(this);
-        }
-        if (arg0 instanceof LineSymbolizer) {
-            LineSymbolizer ps = (LineSymbolizer) arg0;
-            ps.accept(this);
-        }
-        if (arg0 instanceof TextSymbolizer) {
-            TextSymbolizer ps = (TextSymbolizer) arg0;
-            ps.accept(this);
-        }
-        if (arg0 instanceof RasterSymbolizer) {
-            RasterSymbolizer ps = (RasterSymbolizer) arg0;
-            ps.accept(this);
-        }
-    }
+  public void visit(LineSymbolizer arg0) {
+    Stroke stroke = arg0.getStroke();
+    if (stroke != null) stroke.accept(this);
+  }
 
-    public void visit( PointSymbolizer arg0 ) {
-        arg0.getGraphic().accept(this);
-    }
+  public void visit(PolygonSymbolizer arg0) {
+    Fill fill = arg0.getFill();
+    if (fill != null) fill.accept(this);
+    Stroke stroke = arg0.getStroke();
+    if (stroke != null) stroke.accept(this);
+  }
 
-    public void visit( LineSymbolizer arg0 ) {
-        Stroke stroke = arg0.getStroke();
-        if( stroke!=null )
-            stroke.accept(this);
-    }
+  public void visit(TextSymbolizer arg0) {
+    Fill fill = arg0.getFill();
+    if (fill != null) fill.accept(this);
+  }
 
-    public void visit( PolygonSymbolizer arg0 ) {
-        Fill fill = arg0.getFill();
-        if (fill != null)
-            fill.accept(this);
-        Stroke stroke = arg0.getStroke();
-        if( stroke!=null )
-            stroke.accept(this);
-    }
+  public void visit(RasterSymbolizer arg0) {
+    arg0.setOpacity(fac.literal(1.0));
+  }
 
-    public void visit( TextSymbolizer arg0 ) {
-        Fill fill = arg0.getFill();
-        if (fill != null)
-            fill.accept(this);
-    }
+  public void visit(Graphic arg0) {
+    arg0.setOpacity(fac.literal(1.0));
+  }
 
-    public void visit( RasterSymbolizer arg0 ) {
-        arg0.setOpacity( fac.literal(1.0));
-    }
+  public void visit(Mark arg0) {
+    Fill fill = arg0.getFill();
+    if (fill != null) fill.accept(this);
 
-    public void visit( Graphic arg0 ) {
-        arg0.setOpacity( fac.literal(1.0));
-    }
+    Stroke stroke = arg0.getStroke();
+    if (stroke != null) stroke.accept(this);
+  }
 
-    public void visit( Mark arg0 ) {
-        Fill fill = arg0.getFill();
-        if (fill != null)
-            fill.accept(this);
+  public void visit(ExternalGraphic arg0) {
+    // nothing
+  }
 
-        Stroke stroke = arg0.getStroke();
-        if( stroke!=null )
-            stroke.accept(this);
-    }
+  public void visit(PointPlacement arg0) {
+    // nothing
 
-    public void visit( ExternalGraphic arg0 ) {
-        // nothing
-    }
+  }
 
-    public void visit( PointPlacement arg0 ) {
-        // nothing
+  public void visit(AnchorPoint arg0) {
+    // nothing
+  }
 
-    }
+  public void visit(Displacement arg0) {
+    // nothing
+  }
 
-    public void visit( AnchorPoint arg0 ) {
-        // nothing
-    }
+  public void visit(LinePlacement arg0) {
+    // nothing
+  }
 
-    public void visit( Displacement arg0 ) {
-        // nothing
-    }
+  public void visit(Halo arg0) {
+    Fill fill = arg0.getFill();
+    if (fill != null) fill.accept(this);
+  }
 
-    public void visit( LinePlacement arg0 ) {
-        // nothing
-    }
+  public void visit(ColorMap colorMap) {
+    // nothing
+  }
 
-    public void visit( Halo arg0 ) {
-        Fill fill = arg0.getFill();
-        if (fill != null)
-            fill.accept(this);
-    }
+  public void visit(ColorMapEntry colorMapEntry) {
+    // nothing
+  }
 
-    public void visit( ColorMap colorMap ) {
-        // nothing
-    }
+  public void visit(ContrastEnhancement arg0) {}
 
-    public void visit( ColorMapEntry colorMapEntry ) {
-        // nothing
-    }
+  public void visit(ImageOutline arg0) {}
 
-    public void visit( ContrastEnhancement arg0 ) {
-    }
+  public void visit(ChannelSelection arg0) {}
 
-    public void visit( ImageOutline arg0 ) {
-    }
+  public void visit(OverlapBehavior arg0) {}
 
-    public void visit( ChannelSelection arg0 ) {
-    }
+  public void visit(SelectedChannelType arg0) {}
 
-    public void visit( OverlapBehavior arg0 ) {
-    }
-
-    public void visit( SelectedChannelType arg0 ) {
-    }
-
-    public void visit( ShadedRelief arg0 ) {
-    }
-
+  public void visit(ShadedRelief arg0) {}
 }

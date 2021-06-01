@@ -10,9 +10,10 @@
 package org.locationtech.udig.catalog.internal.wms.tileset;
 
 import java.io.IOException;
-
 import javax.management.ServiceNotFoundException;
-
+import org.eclipse.core.runtime.IProgressMonitor;
+import org.geotools.data.ows.AbstractOpenWebService;
+import org.geotools.ows.wms.WebMapServer;
 import org.locationtech.udig.catalog.IGeoResource;
 import org.locationtech.udig.catalog.IResolve;
 import org.locationtech.udig.catalog.IResolveAdapterFactory;
@@ -22,68 +23,61 @@ import org.locationtech.udig.catalog.wmsc.server.TileSet;
 import org.locationtech.udig.catalog.wmsc.server.TiledWebMapServer;
 import org.locationtech.udig.project.ui.preferences.PreferenceConstants;
 
-import org.eclipse.core.runtime.IProgressMonitor;
-import org.geotools.data.ows.AbstractOpenWebService;
-import org.geotools.ows.wms.WebMapServer;
-
 /**
- * Allow any WebMapServer to supply a TileSet definition under user control (allowing it to
- * behave as a tile server with the results cached to disk).
- * <p>
- * This IResolveAdaptorFactory is controlled via {@link IGeoResource#getPersistentProperties()}
+ * Allow any WebMapServer to supply a TileSet definition under user control (allowing it to behave
+ * as a tile server with the results cached to disk).
+ *
+ * <p>This IResolveAdaptorFactory is controlled via {@link IGeoResource#getPersistentProperties()}
  * using the {@link PreferenceConstants#P_TILESET_ON_OFF} to control TileSet generation.
- * 
+ *
  * @see TileSetPropertyPage
  * @author jhudson
  * @since 1.3.0
  */
 public class WMSCTileSetAdapter implements IResolveAdapterFactory {
 
-    @Override
-    public boolean canAdapt( IResolve resolve, Class<?> adapter ) {
+  @Override
+  public boolean canAdapt(IResolve resolve, Class<?> adapter) {
 
-        if (adapter.isAssignableFrom(TileSet.class)) {
+    if (adapter.isAssignableFrom(TileSet.class)) {
 
-            IGeoResource resource = (IGeoResource) resolve;
+      IGeoResource resource = (IGeoResource) resolve;
 
-            Boolean enabled = (Boolean) resource.getPersistentProperties()
-                    .get(PreferenceConstants.P_TILESET_ON_OFF);
+      Boolean enabled =
+          (Boolean) resource.getPersistentProperties().get(PreferenceConstants.P_TILESET_ON_OFF);
 
-            if (enabled==null || !enabled) {
-                return false;
-            }
-
-            return true;
-        }
-
+      if (enabled == null || !enabled) {
         return false;
+      }
+
+      return true;
     }
 
-    @Override
-    public <T> T adapt( IResolve resolve, Class< T> adapter,
-            IProgressMonitor monitor ) throws IOException {
+    return false;
+  }
 
-        AbstractOpenWebService< ? , ? > server = null;
+  @Override
+  public <T> T adapt(IResolve resolve, Class<T> adapter, IProgressMonitor monitor)
+      throws IOException {
 
-        if (resolve.canResolve(WebMapServer.class)) {
-            server = resolve.resolve(WebMapServer.class, monitor);
-        }
-        else if (resolve.canResolve(TiledWebMapServer.class)) {
-            server = resolve.resolve(TiledWebMapServer.class, monitor);
-        }
-        else {
-            // if there is no server for the tiles to come from, we can't/wont continue
-            WmsPlugin.trace("WMS or WMST required", new ServiceNotFoundException()); //$NON-NLS-1$
-            return null;
-        }
+    AbstractOpenWebService<?, ?> server = null;
 
-        if (resolve instanceof IGeoResource && adapter.isAssignableFrom(TileSet.class)) {
-            IGeoResource resource = (IGeoResource) resolve;
-            TileSet tileSet = WMSCTileUtils.toTileSet(resource, server, monitor);
-            
-            return adapter.cast( tileSet );
-        }
-        return null;
+    if (resolve.canResolve(WebMapServer.class)) {
+      server = resolve.resolve(WebMapServer.class, monitor);
+    } else if (resolve.canResolve(TiledWebMapServer.class)) {
+      server = resolve.resolve(TiledWebMapServer.class, monitor);
+    } else {
+      // if there is no server for the tiles to come from, we can't/wont continue
+      WmsPlugin.trace("WMS or WMST required", new ServiceNotFoundException()); // $NON-NLS-1$
+      return null;
     }
 
+    if (resolve instanceof IGeoResource && adapter.isAssignableFrom(TileSet.class)) {
+      IGeoResource resource = (IGeoResource) resolve;
+      TileSet tileSet = WMSCTileUtils.toTileSet(resource, server, monitor);
+
+      return adapter.cast(tileSet);
+    }
+    return null;
+  }
 }

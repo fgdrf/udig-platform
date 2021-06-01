@@ -13,24 +13,24 @@ import org.eclipse.ui.IStartup;
 
 /**
  * Adds the LocalProcessService to the local catalog if needed.
- * <p>
- * Currently implemented as a workbench startup; this may be considered 
- * as an extension point defined by the catalog.
- * 
+ *
+ * <p>Currently implemented as a workbench startup; this may be considered as an extension point
+ * defined by the catalog.
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class AddToCatalog implements IStartup {
 
-    public void earlyStartup() {
-//        ICatalog localCatalog = CatalogPlugin.getDefault().getLocalCatalog();
-//        IService service = localCatalog.getById(IService.class, LocalProcessService.SERVICE_ID, ProgressManager.instance().get());
-//        if( service !=null ){
-//            return; // already available
-//        }
-//        // create a "builtin" instance and register it in the catalog        
-//        service = new LocalProcessService();
-//        localCatalog.add(service);        
-    }
-
+  public void earlyStartup() {
+    //        ICatalog localCatalog = CatalogPlugin.getDefault().getLocalCatalog();
+    //        IService service = localCatalog.getById(IService.class,
+    // LocalProcessService.SERVICE_ID, ProgressManager.instance().get());
+    //        if( service !=null ){
+    //            return; // already available
+    //        }
+    //        // create a "builtin" instance and register it in the catalog
+    //        service = new LocalProcessService();
+    //        localCatalog.add(service);
+  }
 }

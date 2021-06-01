@@ -11,30 +11,28 @@ package org.locationtech.udig.validation;
 
 import org.geotools.validation.FeatureValidation;
 import org.geotools.validation.spatial.LineNoSelfOverlappingValidation;
+import org.locationtech.jts.geom.LineString;
 import org.opengis.feature.simple.SimpleFeatureType;
 
-import org.locationtech.jts.geom.LineString;
-
 /**
- * Overrides the FeatureValidationOp abstract class and returns the appropriate validation method for the
- * validation type.
+ * Overrides the FeatureValidationOp abstract class and returns the appropriate validation method
+ * for the validation type.
+ *
  * <p>
- * </p>
- * 
+ *
  * @author chorner
  * @since 1.0.1
  */
 public class ValidateLineNoSelfOverlapping extends FeatureValidationOp {
-    public FeatureValidation getValidator() {
-        return new LineNoSelfOverlappingValidation();
-    }
+  public FeatureValidation getValidator() {
+    return new LineNoSelfOverlappingValidation();
+  }
 
-    @Override
-    protected boolean canValidate( SimpleFeatureType featureType ) {
-        if (featureType.getGeometryDescriptor() instanceof LineString) {
-            return true;
-        }
-        return false;
+  @Override
+  protected boolean canValidate(SimpleFeatureType featureType) {
+    if (featureType.getGeometryDescriptor() instanceof LineString) {
+      return true;
     }
-
+    return false;
+  }
 }

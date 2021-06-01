@@ -15,20 +15,19 @@ import com.lowagie.text.PageSize;
 import com.lowagie.text.Rectangle;
 
 /**
- * Implementation of an A3 size Template in landscape mode. 
- * 
+ * Implementation of an A3 size Template in landscape mode.
+ *
  * @author Andrea Antonello (www.hydrologis.com)
  */
 public class A3LandscapeTemplate extends AbstractPrinterPageTemplate {
 
-    protected Rectangle getPaperSize() {
-        Rectangle a3 = PageSize.A3;
-        Rectangle a3Landscape = new Rectangle(0f, 0f, a3.getHeight(), a3.getWidth());
-        return a3Landscape;
-    }
+  protected Rectangle getPaperSize() {
+    Rectangle a3 = PageSize.A3;
+    Rectangle a3Landscape = new Rectangle(0f, 0f, a3.getHeight(), a3.getWidth());
+    return a3Landscape;
+  }
 
-    public String getAbbreviation() {
-        return "A3L";
-    }
-
+  public String getAbbreviation() {
+    return "A3L";
+  }
 }

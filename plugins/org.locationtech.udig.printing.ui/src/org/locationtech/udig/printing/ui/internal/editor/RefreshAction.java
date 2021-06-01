@@ -9,36 +9,34 @@
  */
 package org.locationtech.udig.printing.ui.internal.editor;
 
+import org.eclipse.gef.commands.Command;
 import org.locationtech.udig.printing.model.AbstractBoxPrinter;
 import org.locationtech.udig.printing.ui.IBoxEditAction;
 import org.locationtech.udig.printing.ui.internal.editor.parts.BoxPart;
 
-import org.eclipse.gef.commands.Command;
-
 /**
  * Forces a refresh of the MapBox
- * 
+ *
  * @author jesse
  * @since 1.1.0
  */
 public class RefreshAction implements IBoxEditAction {
 
-    private AbstractBoxPrinter boxPrinter;
+  private AbstractBoxPrinter boxPrinter;
 
-    public Command getCommand() {
-        return null;
-    }
+  public Command getCommand() {
+    return null;
+  }
 
-    public void init( BoxPart owner ) {
-        this.boxPrinter = (AbstractBoxPrinter) owner.getBoxPrinter();
-    }
+  public void init(BoxPart owner) {
+    this.boxPrinter = (AbstractBoxPrinter) owner.getBoxPrinter();
+  }
 
-    public boolean isDone() {
-        return true;
-    }
+  public boolean isDone() {
+    return true;
+  }
 
-    public void perform() {
-        boxPrinter.setDirty(true);
-    }
-
+  public void perform() {
+    boxPrinter.setDirty(true);
+  }
 }

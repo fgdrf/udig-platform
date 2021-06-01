@@ -9,22 +9,20 @@
  */
 package org.locationtech.udig.catalog.internal.wmt.ww;
 
+import org.eclipse.core.runtime.IProgressMonitor;
 import org.locationtech.udig.catalog.IServiceInfo;
 import org.locationtech.udig.catalog.internal.wmt.WMTPlugin;
 
-import org.eclipse.core.runtime.IProgressMonitor;
-
 class WWServiceInfo extends IServiceInfo {
-    /** WMSServiceInfo service field */
-    private final WWService service;
+  /** WMSServiceInfo service field */
+  private final WWService service;
 
-    WWServiceInfo(WWService serviceImpl, IProgressMonitor monitor) {
-        service = serviceImpl;
-        try {
-            this.title = service.getLayerSet(monitor).getName();
-        } catch (Exception e) {
-            WMTPlugin.log("[WWServiceInfo] Failed getting LayerSet ", e); //$NON-NLS-1$
-        }
+  WWServiceInfo(WWService serviceImpl, IProgressMonitor monitor) {
+    service = serviceImpl;
+    try {
+      this.title = service.getLayerSet(monitor).getName();
+    } catch (Exception e) {
+      WMTPlugin.log("[WWServiceInfo] Failed getting LayerSet ", e); // $NON-NLS-1$
     }
-
+  }
 }

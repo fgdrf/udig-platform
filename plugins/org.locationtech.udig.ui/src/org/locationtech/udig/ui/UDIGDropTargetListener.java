@@ -9,18 +9,18 @@
  */
 package org.locationtech.udig.ui;
 
-import org.locationtech.udig.internal.ui.IDropTargetProvider;
-
 import org.eclipse.swt.dnd.DropTargetListener;
+import org.locationtech.udig.internal.ui.IDropTargetProvider;
 
 /**
  * The interface for uDig drop target listeners.
- * 
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public interface UDIGDropTargetListener extends DropTargetListener {
 
-    IDropTargetProvider getDropTargetProvider();
-    void setDropTargetProvider( IDropTargetProvider newProvider );
+  IDropTargetProvider getDropTargetProvider();
+
+  void setDropTargetProvider(IDropTargetProvider newProvider);
 }

@@ -11,5 +11,5 @@
 package org.locationtech.udig.catalog.wmsc.server;
 
 public interface TileListener {
-    void notifyTileReady( Tile tile );
+  void notifyTileReady(Tile tile);
 }

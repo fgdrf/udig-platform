@@ -12,11 +12,6 @@ package org.locationtech.udig.graph.internal;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import org.locationtech.udig.project.IBlackboard;
-import org.locationtech.udig.project.ILayer;
-import org.locationtech.udig.ui.operations.IOp;
-
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.swt.widgets.Display;
 import org.geotools.graph.path.DijkstraShortestPathFinder;
@@ -25,52 +20,55 @@ import org.geotools.graph.structure.Edge;
 import org.geotools.graph.structure.Graph;
 import org.geotools.graph.structure.Node;
 import org.geotools.graph.traverse.standard.DijkstraIterator;
-
 import org.locationtech.jts.geom.Point;
+import org.locationtech.udig.project.IBlackboard;
+import org.locationtech.udig.project.ILayer;
+import org.locationtech.udig.ui.operations.IOp;
 
 public class FindPathOp implements IOp {
 
-    public void op( Display display, Object target, IProgressMonitor monitor ) throws Exception {
-        long start = System.nanoTime();
+  public void op(Display display, Object target, IProgressMonitor monitor) throws Exception {
+    long start = System.nanoTime();
 
-        ILayer layer = (ILayer) target;
-        IBlackboard mapboard = layer.getMap().getBlackboard();
+    ILayer layer = (ILayer) target;
+    IBlackboard mapboard = layer.getMap().getBlackboard();
 
-        if ( !mapboard.contains( "graph" ) || !mapboard.contains( "waypoints" ) ) {
-            return;
-        }
+    if (!mapboard.contains("graph") || !mapboard.contains("waypoints")) {
+      return;
+    }
 
-        Graph graph = (Graph ) mapboard.get( "graph" );
-        ArrayList<Node> list = (ArrayList<Node> ) mapboard.get( "waypoints" );
-        if ( list.size() < 2 ) {
-            return;
-        }
+    Graph graph = (Graph) mapboard.get("graph");
+    ArrayList<Node> list = (ArrayList<Node>) mapboard.get("waypoints");
+    if (list.size() < 2) {
+      return;
+    }
 
-        DijkstraIterator.EdgeWeighter weighter = new DijkstraIterator.EdgeWeighter() {
-            public double getWeight( Edge e ) {
-                Point a = (Point ) e.getNodeA().getObject();
-                Point b = (Point ) e.getNodeB().getObject();
-                double dx = a.getX() - b.getX();
-                double dy = a.getY() - b.getY();
+    DijkstraIterator.EdgeWeighter weighter =
+        new DijkstraIterator.EdgeWeighter() {
+          public double getWeight(Edge e) {
+            Point a = (Point) e.getNodeA().getObject();
+            Point b = (Point) e.getNodeB().getObject();
+            double dx = a.getX() - b.getX();
+            double dy = a.getY() - b.getY();
 
-                return Math.sqrt( dx * dx + dy * dy );
-            }
+            return Math.sqrt(dx * dx + dy * dy);
+          }
         };
 
-        List<Edge> edgeList = new ArrayList<Edge>();
-        for ( int i = 0; i < list.size() - 1; i++ ) {
-            DijkstraShortestPathFinder pf = new DijkstraShortestPathFinder( graph, list.get( i ), weighter );
-            pf.calculate();
-            Path path = pf.getPath( list.get( i + 1 ) );
-            if ( path != null ) {
-                edgeList.addAll( path.getEdges() );
-            }
-        }
-        mapboard.put( "path", edgeList );
-        layer.refresh( null );
-
-        monitor.done();
-        long end = System.nanoTime();
-        System.out.println( Double.toString( ((end - start) / 1000) / 1000.0 ) + "ms" );
+    List<Edge> edgeList = new ArrayList<Edge>();
+    for (int i = 0; i < list.size() - 1; i++) {
+      DijkstraShortestPathFinder pf = new DijkstraShortestPathFinder(graph, list.get(i), weighter);
+      pf.calculate();
+      Path path = pf.getPath(list.get(i + 1));
+      if (path != null) {
+        edgeList.addAll(path.getEdges());
+      }
     }
+    mapboard.put("path", edgeList);
+    layer.refresh(null);
+
+    monitor.done();
+    long end = System.nanoTime();
+    System.out.println(Double.toString(((end - start) / 1000) / 1000.0) + "ms");
+  }
 }

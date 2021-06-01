@@ -11,49 +11,47 @@ package org.locationtech.udig.document.model;
 
 import java.net.URL;
 import java.util.List;
-
 import org.locationtech.udig.catalog.document.IHotlinkSource.HotlinkDescriptor;
 
 /**
  * Document model for hotlink web documents.
- * 
+ *
  * @author Naz Chan
  */
 public class WebHotlinkDocument extends AbstractHotlinkDocument {
 
-    protected URL url;
+  protected URL url;
 
-    public WebHotlinkDocument(String info, List<HotlinkDescriptor> descriptors) {
-        super(info, descriptors);
-    }
-    
-    @Override
-    public void setInfo(String info) {
-        super.setInfo(info);
-        url = AbstractDocument.createUrl(info);
-    }
-    
-    @Override
-    public Object getContent() {
-        return url;
-    }
+  public WebHotlinkDocument(String info, List<HotlinkDescriptor> descriptors) {
+    super(info, descriptors);
+  }
 
-    @Override
-    public String getContentName() {
-        if (!isEmpty()) {
-            return url.toString();
-        }
-        return null;
-    }
-    
-    @Override
-    public boolean open() {
-        return AbstractDocument.openUrl(url);
-    }
+  @Override
+  public void setInfo(String info) {
+    super.setInfo(info);
+    url = AbstractDocument.createUrl(info);
+  }
 
-    @Override
-    public boolean isEmpty() {
-        return (url == null);
-    }
+  @Override
+  public Object getContent() {
+    return url;
+  }
 
+  @Override
+  public String getContentName() {
+    if (!isEmpty()) {
+      return url.toString();
+    }
+    return null;
+  }
+
+  @Override
+  public boolean open() {
+    return AbstractDocument.openUrl(url);
+  }
+
+  @Override
+  public boolean isEmpty() {
+    return (url == null);
+  }
 }

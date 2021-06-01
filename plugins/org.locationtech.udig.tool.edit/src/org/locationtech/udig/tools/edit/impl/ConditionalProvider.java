@@ -15,25 +15,25 @@ import org.locationtech.udig.tools.edit.EditToolHandler;
 
 /**
  * Returns one message when creating and another in other edit states.
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class ConditionalProvider implements IProvider<String> {
-    
-    private EditToolHandler handler;
-    private String creatingMessage;
-    private String defaultMessage;
 
-    public ConditionalProvider(EditToolHandler handler, String defaultMessage, String creatingMessage){
-        this.handler=handler;
-        this.creatingMessage=creatingMessage;
-        this.defaultMessage=defaultMessage;
-    }
-    
-    public String get(Object... params) {
-        if( handler.getCurrentState()==EditState.CREATING)
-            return creatingMessage;
-        return defaultMessage;
-    }
+  private EditToolHandler handler;
+  private String creatingMessage;
+  private String defaultMessage;
 
+  public ConditionalProvider(
+      EditToolHandler handler, String defaultMessage, String creatingMessage) {
+    this.handler = handler;
+    this.creatingMessage = creatingMessage;
+    this.defaultMessage = defaultMessage;
+  }
+
+  public String get(Object... params) {
+    if (handler.getCurrentState() == EditState.CREATING) return creatingMessage;
+    return defaultMessage;
+  }
 }

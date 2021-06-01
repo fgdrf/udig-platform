@@ -1,6 +1,6 @@
 /*
  * uDig - User Friendly Desktop Internet GIS client
- * (C) HydroloGIS - www.hydrologis.com 
+ * (C) HydroloGIS - www.hydrologis.com
  *
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License v1.0
@@ -13,27 +13,27 @@ import org.locationtech.udig.omsbox.core.ModuleDescription;
 
 /**
  * A modules wrapper.
- * 
+ *
  * @author Andrea Antonello (www.hydrologis.com)
  */
 public class ViewerModule {
-    private final ModuleDescription moduleDescription;
+  private final ModuleDescription moduleDescription;
 
-    private ViewerFolder parentFolder;
+  private ViewerFolder parentFolder;
 
-    public ViewerModule( ModuleDescription moduleDescription ) {
-        this.moduleDescription = moduleDescription;
-    }
-    
-    public ModuleDescription getModuleDescription() {
-        return moduleDescription;
-    }
+  public ViewerModule(ModuleDescription moduleDescription) {
+    this.moduleDescription = moduleDescription;
+  }
 
-    public void setParentFolder( ViewerFolder parentFolder ) {
-        this.parentFolder = parentFolder;
-    }
+  public ModuleDescription getModuleDescription() {
+    return moduleDescription;
+  }
 
-    public ViewerFolder getParentFolder() {
-        return parentFolder;
-    }
+  public void setParentFolder(ViewerFolder parentFolder) {
+    this.parentFolder = parentFolder;
+  }
+
+  public ViewerFolder getParentFolder() {
+    return parentFolder;
+  }
 }

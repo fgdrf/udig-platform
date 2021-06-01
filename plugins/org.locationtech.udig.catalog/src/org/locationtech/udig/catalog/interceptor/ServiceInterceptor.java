@@ -13,36 +13,30 @@ import org.locationtech.udig.catalog.IService;
 
 /**
  * An interceptor that is ran on a service.
- * 
+ *
  * @author Jody
  * @since 1.2.0
  */
 public interface ServiceInterceptor {
-    /**
-     * Extension Point ID of Service interceptors
-     */
-    String EXTENSION_ID = "org.locationtech.udig.catalog.serviceInterceptor"; //$NON-NLS-1$
-    
-    /**
-     * Attribute name of layer created interceptors; called when service is created
-     */
-    String CREATED_ID = "serviceCreated"; //$NON-NLS-1$
-    
-    /**
-     * Attribute name of service added interceptors, called when service is added to the local repository
-     */
-    String ADDED_ID = "serviceAdded"; //$NON-NLS-1$
-    
-    /**
-     * Attribute name of service removed interceptors
-     */
-    String REMOVED_ID = "serviceRemoved"; //$NON-NLS-1$
+  /** Extension Point ID of Service interceptors */
+  String EXTENSION_ID = "org.locationtech.udig.catalog.serviceInterceptor"; // $NON-NLS-1$
 
-    /**
-     * Performs an action on the service.
-     *
-     * @param service
-     */
-    public void run(IService service);
-    
+  /** Attribute name of layer created interceptors; called when service is created */
+  String CREATED_ID = "serviceCreated"; // $NON-NLS-1$
+
+  /**
+   * Attribute name of service added interceptors, called when service is added to the local
+   * repository
+   */
+  String ADDED_ID = "serviceAdded"; // $NON-NLS-1$
+
+  /** Attribute name of service removed interceptors */
+  String REMOVED_ID = "serviceRemoved"; // $NON-NLS-1$
+
+  /**
+   * Performs an action on the service.
+   *
+   * @param service
+   */
+  public void run(IService service);
 }

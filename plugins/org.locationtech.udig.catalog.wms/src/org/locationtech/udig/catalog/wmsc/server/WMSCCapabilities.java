@@ -14,30 +14,30 @@ import org.geotools.data.ows.Service;
 
 /**
  * A class to represent the WMSC Capabilities document.
- * <p>
- * http://wiki.osgeo.org/wiki/WMS_Tiling_Client_Recommendation#GetCapabilities_Responses
- * </p>
- * 
+ *
+ * <p>http://wiki.osgeo.org/wiki/WMS_Tiling_Client_Recommendation#GetCapabilities_Responses
+ *
  * @author Emily Gouge (Refractions Research, Inc)
  * @since 1.1.0
  */
 public class WMSCCapabilities extends Capabilities {
 
-    private Capability vs = null;
-    private Service service = null;
+  private Capability vs = null;
+  private Service service = null;
 
-    public void setCapabilitiy( Capability vs ) {
-        this.vs = vs;
-    }
+  public void setCapabilitiy(Capability vs) {
+    this.vs = vs;
+  }
 
-    public Capability getCapability() {
-        return this.vs;
-    }
-    
-    public Service getService(){
-        return this.service;
-    }
-    public void setService(Service s){
-        this.service = s;
-    }
+  public Capability getCapability() {
+    return this.vs;
+  }
+
+  public Service getService() {
+    return this.service;
+  }
+
+  public void setService(Service s) {
+    this.service = s;
+  }
 }

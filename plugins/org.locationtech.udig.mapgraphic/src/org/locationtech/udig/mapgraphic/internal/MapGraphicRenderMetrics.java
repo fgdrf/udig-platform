@@ -13,7 +13,7 @@ package org.locationtech.udig.mapgraphic.internal;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
-
+import org.geotools.util.Range;
 import org.locationtech.udig.mapgraphic.MapGraphic;
 import org.locationtech.udig.project.ILayer;
 import org.locationtech.udig.project.internal.render.Renderer;
@@ -21,39 +21,35 @@ import org.locationtech.udig.project.render.AbstractRenderMetrics;
 import org.locationtech.udig.project.render.IRenderContext;
 import org.locationtech.udig.project.render.IRenderMetricsFactory;
 
-import org.geotools.util.Range;
+/** Used to describe the rendering abilities of MapGraphicRenderer */
+public class MapGraphicRenderMetrics extends AbstractRenderMetrics {
 
-/**
- * Used to describe the rendering abilities of MapGraphicRenderer
- */
-public class MapGraphicRenderMetrics extends AbstractRenderMetrics{
+  /**
+   * Construct <code>MapGraphicRenderMetrics</code>.
+   *
+   * @param context
+   * @param factory
+   */
+  public MapGraphicRenderMetrics(IRenderContext context, IRenderMetricsFactory factory) {
+    super(context, factory, new ArrayList<String>());
+  }
 
-    /**
-     * Construct <code>MapGraphicRenderMetrics</code>.
-     * 
-     * @param context
-     * @param factory
-     */
-    public MapGraphicRenderMetrics( IRenderContext context, IRenderMetricsFactory factory) {
-        super(context, factory, new ArrayList<String>());
-    }
-    
-    public Renderer createRenderer() {
-        MapGraphicRenderer renderer = new MapGraphicRenderer();
-        renderer.setContext(context);
-        return renderer;
-    }
+  public Renderer createRenderer() {
+    MapGraphicRenderer renderer = new MapGraphicRenderer();
+    renderer.setContext(context);
+    return renderer;
+  }
 
-    public boolean canAddLayer( ILayer layer ) {
-        if ( layer.hasResource(MapGraphic.class) )
-        	return true;
-        return false;
-    }
-    public boolean canStyle( String SyleID, Object value ) {
-        return true;
-    }
-    
-    public Set<Range<Double>> getValidScaleRanges() {
-        return new HashSet<Range<Double>>();
-    }
+  public boolean canAddLayer(ILayer layer) {
+    if (layer.hasResource(MapGraphic.class)) return true;
+    return false;
+  }
+
+  public boolean canStyle(String SyleID, Object value) {
+    return true;
+  }
+
+  public Set<Range<Double>> getValidScaleRanges() {
+    return new HashSet<Range<Double>>();
+  }
 }

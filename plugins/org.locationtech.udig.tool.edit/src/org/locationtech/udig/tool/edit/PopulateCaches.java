@@ -9,21 +9,20 @@
  */
 package org.locationtech.udig.tool.edit;
 
+import org.eclipse.ui.IStartup;
 import org.locationtech.udig.tools.edit.EditBlackboardUtil;
 import org.locationtech.udig.tools.edit.support.EditBlackboard;
 
-import org.eclipse.ui.IStartup;
-
 /**
  * Temporary until we have good caching of MathTransforms and CRS objects
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class PopulateCaches implements IStartup {
 
-    public void earlyStartup() {
-        @SuppressWarnings("unused")
-        EditBlackboard bb = EditBlackboardUtil.EMPTY_BLACKBOARD;
-    }
-
+  public void earlyStartup() {
+    @SuppressWarnings("unused")
+    EditBlackboard bb = EditBlackboardUtil.EMPTY_BLACKBOARD;
+  }
 }

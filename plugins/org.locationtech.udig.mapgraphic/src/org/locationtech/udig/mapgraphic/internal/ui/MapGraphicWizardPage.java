@@ -13,7 +13,11 @@ import java.lang.reflect.InvocationTargetException;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
-
+import org.eclipse.core.runtime.IProgressMonitor;
+import org.eclipse.core.runtime.NullProgressMonitor;
+import org.eclipse.jface.operation.IRunnableWithProgress;
+import org.eclipse.swt.SWT;
+import org.eclipse.swt.widgets.Composite;
 import org.locationtech.udig.catalog.CatalogPlugin;
 import org.locationtech.udig.catalog.IService;
 import org.locationtech.udig.catalog.IServiceFactory;
@@ -24,90 +28,86 @@ import org.locationtech.udig.catalog.ui.workflow.State;
 import org.locationtech.udig.mapgraphic.internal.MapGraphicService;
 import org.locationtech.udig.mapgraphic.internal.Messages;
 
-import org.eclipse.core.runtime.IProgressMonitor;
-import org.eclipse.core.runtime.NullProgressMonitor;
-import org.eclipse.jface.operation.IRunnableWithProgress;
-import org.eclipse.swt.SWT;
-import org.eclipse.swt.widgets.Composite;
+public class MapGraphicWizardPage extends AbstractUDIGImportPage
+    implements UDIGConnectionPage, Listener {
 
-public class MapGraphicWizardPage extends AbstractUDIGImportPage implements UDIGConnectionPage, Listener {
+  public static final String ID = "org.locationtech.udig.mapgraphic.wizardPageId"; // $NON-NLS-1$
 
-    public static final String ID = "org.locationtech.udig.mapgraphic.wizardPageId"; //$NON-NLS-1$
+  public MapGraphicWizardPage() {
+    super(Messages.MapGraphic_title);
+  }
 
-    public MapGraphicWizardPage() {
-        super(Messages.MapGraphic_title); 
-    }
+  public List<IService> getResources(IProgressMonitor monitor) throws Exception {
+    IServiceFactory factory = CatalogPlugin.getDefault().getServiceFactory();
+    List<IService> services = factory.createService(MapGraphicService.SERVICE_URL);
 
-    public List<IService> getResources( IProgressMonitor monitor ) throws Exception {
-        IServiceFactory factory = CatalogPlugin.getDefault().getServiceFactory();
-        List<IService> services = factory.createService(MapGraphicService.SERVICE_URL);
+    return services;
+  }
 
-        return services;
-    }
+  public String getId() {
+    return ID;
+  }
 
-    public String getId() {
-        return ID;
-    }
+  @Override
+  public Collection<IService> getServices() {
+    IService service =
+        CatalogPlugin.getDefault()
+            .getLocalCatalog()
+            .getById(IService.class, MapGraphicService.SERVICE_ID, new NullProgressMonitor());
+    return Collections.singleton(service);
+  }
 
-    @Override
-    public Collection<IService> getServices() {
-        IService service = CatalogPlugin.getDefault().getLocalCatalog().getById(IService.class, MapGraphicService.SERVICE_ID, new NullProgressMonitor());
-        return Collections.singleton(service);
-    }
+  public void createControl(Composite parent) {
+    setControl(new Composite(parent, SWT.NONE));
+    IRunnableWithProgress runnable =
+        new IRunnableWithProgress() {
 
-    public void createControl( Composite parent ) {
-        setControl(new Composite(parent, SWT.NONE));
-        IRunnableWithProgress runnable = new IRunnableWithProgress(){
-
-            public void run( IProgressMonitor monitor ) throws InvocationTargetException,
-                    InterruptedException {
-                getWizard().getWorkflow().next();
-            }
-            
+          public void run(IProgressMonitor monitor)
+              throws InvocationTargetException, InterruptedException {
+            getWizard().getWorkflow().next();
+          }
         };
-        try {
-            getContainer().run(true, false, runnable);
-        } catch (InvocationTargetException e) {
-            throw (RuntimeException) new RuntimeException( ).initCause( e );
-        } catch (InterruptedException e) {
-            throw (RuntimeException) new RuntimeException( ).initCause( e );
-        }
+    try {
+      getContainer().run(true, false, runnable);
+    } catch (InvocationTargetException e) {
+      throw (RuntimeException) new RuntimeException().initCause(e);
+    } catch (InterruptedException e) {
+      throw (RuntimeException) new RuntimeException().initCause(e);
     }
-    
-    @Override
-    public void setState( State state ) {
-        super.setState(state);
-        state.getWorkflow().addListener(this);
-    }
-    
-    void close() {
-        if( getContainer()!=null && getContainer().getShell()!=null && !getContainer().getShell().isDisposed() ){
-            getContainer().getShell().close();
-        }
-    }
+  }
 
-    public void backward( State current, State next ) {
-        if( current == getState() ){
-            current.getWorkflow().previous();
-            current.getWorkflow().removeListener(this);
-        }
-    }
+  @Override
+  public void setState(State state) {
+    super.setState(state);
+    state.getWorkflow().addListener(this);
+  }
 
-    public void finished( State last ) {
+  void close() {
+    if (getContainer() != null
+        && getContainer().getShell() != null
+        && !getContainer().getShell().isDisposed()) {
+      getContainer().getShell().close();
     }
+  }
 
-    public void forward( State current, State prev ) {
-        if( current == getState() ){
-            current.getWorkflow().next();
-        }
+  public void backward(State current, State next) {
+    if (current == getState()) {
+      current.getWorkflow().previous();
+      current.getWorkflow().removeListener(this);
     }
+  }
 
-    public void started( State first ) {
-    }
+  public void finished(State last) {}
 
-    public void stateFailed( State state ) {
+  public void forward(State current, State prev) {
+    if (current == getState()) {
+      current.getWorkflow().next();
     }
+  }
 
-    public void statePassed( State state ) {
-    }
+  public void started(State first) {}
+
+  public void stateFailed(State state) {}
+
+  public void statePassed(State state) {}
 }

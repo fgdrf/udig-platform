@@ -11,5 +11,5 @@
 package org.locationtech.udig.catalog.csw;
 
 public class PreferenceConstants {
-	public static final String CSW_CATALOGS = "";
+  public static final String CSW_CATALOGS = "";
 }

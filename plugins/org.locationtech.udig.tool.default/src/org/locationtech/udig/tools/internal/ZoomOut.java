@@ -15,24 +15,22 @@ import org.locationtech.udig.project.ui.tool.AbstractActionTool;
 
 /**
  * Tool that zooms out a fixed amount.
- * 
+ *
  * @author jgarnett
  * @since 0.6.0
  */
-public class ZoomOut extends AbstractActionTool{
+public class ZoomOut extends AbstractActionTool {
 
-    
-    /*
-     * @see org.locationtech.udig.project.ui.tool.ActionTool#run()
-     */
-    public void run() {
-        NavigationUpdateThread.getUpdater().zoom(-10, getContext(), NavigationUpdateThread.DEFAULT_DELAY);
-    }
+  /*
+   * @see org.locationtech.udig.project.ui.tool.ActionTool#run()
+   */
+  public void run() {
+    NavigationUpdateThread.getUpdater()
+        .zoom(-10, getContext(), NavigationUpdateThread.DEFAULT_DELAY);
+  }
 
-    /*
-     * @see org.locationtech.udig.project.ui.tool.Tool#dispose()
-     */
-    public void dispose() {
-    }
-
+  /*
+   * @see org.locationtech.udig.project.ui.tool.Tool#dispose()
+   */
+  public void dispose() {}
 }

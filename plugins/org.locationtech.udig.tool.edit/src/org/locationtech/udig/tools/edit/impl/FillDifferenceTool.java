@@ -11,7 +11,11 @@ package org.locationtech.udig.tools.edit.impl;
 
 import java.util.List;
 import java.util.Set;
-
+import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.geom.LineString;
+import org.locationtech.jts.geom.MultiLineString;
+import org.locationtech.jts.geom.MultiPolygon;
+import org.locationtech.jts.geom.Polygon;
 import org.locationtech.udig.tools.edit.AbstractEditTool;
 import org.locationtech.udig.tools.edit.Activator;
 import org.locationtech.udig.tools.edit.Behaviour;
@@ -19,10 +23,10 @@ import org.locationtech.udig.tools.edit.DefaultEditToolBehaviour;
 import org.locationtech.udig.tools.edit.EditToolConfigurationHelper;
 import org.locationtech.udig.tools.edit.EnablementBehaviour;
 import org.locationtech.udig.tools.edit.activator.DrawGeomsActivator;
+import org.locationtech.udig.tools.edit.activator.DrawGeomsActivator.DrawType;
 import org.locationtech.udig.tools.edit.activator.GridActivator;
 import org.locationtech.udig.tools.edit.activator.ResetAllStateActivator;
 import org.locationtech.udig.tools.edit.activator.SetSnapBehaviourCommandHandlerActivator;
-import org.locationtech.udig.tools.edit.activator.DrawGeomsActivator.DrawType;
 import org.locationtech.udig.tools.edit.behaviour.AcceptOnDoubleClickBehaviour;
 import org.locationtech.udig.tools.edit.behaviour.AcceptWhenOverFirstVertexBehaviour;
 import org.locationtech.udig.tools.edit.behaviour.AddVertexWhileCreatingBehaviour;
@@ -34,68 +38,68 @@ import org.locationtech.udig.tools.edit.enablement.ValidToolDetectionActivator;
 import org.locationtech.udig.tools.edit.enablement.WithinLegalLayerBoundsBehaviour;
 import org.locationtech.udig.tools.edit.support.ShapeType;
 
-import org.locationtech.jts.geom.Geometry;
-import org.locationtech.jts.geom.LineString;
-import org.locationtech.jts.geom.MultiLineString;
-import org.locationtech.jts.geom.MultiPolygon;
-import org.locationtech.jts.geom.Polygon;
-
 /**
- * Creates a new SimpleFeature by calculating the difference between
- * the current shape and other shapes in the same layer.
+ * Creates a new SimpleFeature by calculating the difference between the current shape and other
+ * shapes in the same layer.
+ *
  * <p>
+ *
  * @see DifferenceFeatureAcceptor
- * 
  * @author jones
  * @since 1.1.0
  */
-public class FillDifferenceTool extends AbstractEditTool{
+public class FillDifferenceTool extends AbstractEditTool {
 
-    @Override
-    protected void initActivators( Set<Activator> activators ) {
-        DrawType type = DrawGeomsActivator.DrawType.LINE;
-        Set<Activator> defaults = DefaultEditToolBehaviour.createDefaultCreateActivators(type);
-        activators.addAll(defaults);
+  @Override
+  protected void initActivators(Set<Activator> activators) {
+    DrawType type = DrawGeomsActivator.DrawType.LINE;
+    Set<Activator> defaults = DefaultEditToolBehaviour.createDefaultCreateActivators(type);
+    activators.addAll(defaults);
 
-        activators.add(new ResetAllStateActivator());
-        activators.add(new SetSnapBehaviourCommandHandlerActivator());
-        activators.add(new GridActivator());
-    }
+    activators.add(new ResetAllStateActivator());
+    activators.add(new SetSnapBehaviourCommandHandlerActivator());
+    activators.add(new GridActivator());
+  }
 
-    @Override
-    protected void initAcceptBehaviours( List<Behaviour> acceptBehaviours ) {
-        acceptBehaviours.add(new DifferenceFeatureAcceptBehaviour());
-    }
+  @Override
+  protected void initAcceptBehaviours(List<Behaviour> acceptBehaviours) {
+    acceptBehaviours.add(new DifferenceFeatureAcceptBehaviour());
+  }
 
-    @Override
-    protected void initCancelBehaviours( List<Behaviour> cancelBehaviours ) {
-        cancelBehaviours.add(new DefaultCancelBehaviour());
-    }
+  @Override
+  protected void initCancelBehaviours(List<Behaviour> cancelBehaviours) {
+    cancelBehaviours.add(new DefaultCancelBehaviour());
+  }
 
-    @Override
-    protected void initEventBehaviours( EditToolConfigurationHelper helper ) {
-        helper.add( new DrawCreateVertexSnapAreaBehaviour());
-        helper.startMutualExclusiveList();
-        
-        helper.startOrderedList(false);
-        helper.add( new AddVertexWhileCreatingBehaviour());
-        helper.add( new AcceptWhenOverFirstVertexBehaviour());
-        helper.stopOrderedList();
-        
-        //override so that editing will not be started if there are no geometries on the blackboard.
-        helper.add( new StartEditingBehaviour(ShapeType.POLYGON) );
-        helper.stopMutualExclusiveList();
+  @Override
+  protected void initEventBehaviours(EditToolConfigurationHelper helper) {
+    helper.add(new DrawCreateVertexSnapAreaBehaviour());
+    helper.startMutualExclusiveList();
 
+    helper.startOrderedList(false);
+    helper.add(new AddVertexWhileCreatingBehaviour());
+    helper.add(new AcceptWhenOverFirstVertexBehaviour());
+    helper.stopOrderedList();
 
-        helper.add( new AcceptOnDoubleClickBehaviour() );
-        helper.done();
-    }
+    // override so that editing will not be started if there are no geometries on the blackboard.
+    helper.add(new StartEditingBehaviour(ShapeType.POLYGON));
+    helper.stopMutualExclusiveList();
 
-    @Override
-    protected void initEnablementBehaviours( List<EnablementBehaviour> helper ) {
-        helper.add(new WithinLegalLayerBoundsBehaviour());
-        helper.add(new ValidToolDetectionActivator(new Class[]{Geometry.class, LineString.class, MultiLineString.class,
-                Polygon.class, MultiPolygon.class}));
-    }
+    helper.add(new AcceptOnDoubleClickBehaviour());
+    helper.done();
+  }
 
+  @Override
+  protected void initEnablementBehaviours(List<EnablementBehaviour> helper) {
+    helper.add(new WithinLegalLayerBoundsBehaviour());
+    helper.add(
+        new ValidToolDetectionActivator(
+            new Class[] {
+              Geometry.class,
+              LineString.class,
+              MultiLineString.class,
+              Polygon.class,
+              MultiPolygon.class
+            }));
+  }
 }

@@ -9,33 +9,31 @@
  */
 package org.locationtech.udig.printing.ui.internal.editor.commands;
 
+import org.eclipse.gef.ui.actions.DirectEditAction;
+import org.eclipse.jface.action.Action;
+import org.eclipse.ui.IWorkbenchPart;
 import org.locationtech.udig.printing.ui.EditActionFactory;
 import org.locationtech.udig.printing.ui.actions.EditMapAction;
 import org.locationtech.udig.printing.ui.internal.editor.policies.LabelDirectEditPolicy;
 import org.locationtech.udig.printing.ui.internal.editor.policies.MapEditPolicy;
 
-import org.eclipse.gef.ui.actions.DirectEditAction;
-import org.eclipse.jface.action.Action;
-import org.eclipse.ui.IWorkbenchPart;
-
 /**
  * Factory that creates actions for MapEditPolicies and LabelDirectEditPolicies.
- * 
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class StandardEditActionFactory implements EditActionFactory {
 
-    public Action create( IWorkbenchPart part, Object policy ) {
-        if (policy instanceof LabelDirectEditPolicy) {
-            return new DirectEditAction(part);
-        }
-        
-        if (policy instanceof MapEditPolicy ) {
-            return new EditMapAction(part);
-        }
-        
-        return null;
+  public Action create(IWorkbenchPart part, Object policy) {
+    if (policy instanceof LabelDirectEditPolicy) {
+      return new DirectEditAction(part);
     }
 
+    if (policy instanceof MapEditPolicy) {
+      return new EditMapAction(part);
+    }
+
+    return null;
+  }
 }

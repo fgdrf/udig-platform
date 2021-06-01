@@ -10,14 +10,15 @@
 package org.locationtech.udig.issues;
 
 /**
- * Collection of public constants 
+ * Collection of public constants
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public interface IssueConstants {
-    static final String VIEW_ID = "org.locationtech.udig.issues.view.issues"; //$NON-NLS-1$
-    static final String ISSUES_LIST_EXTENSION_ID = "org.locationtech.udig.issues.issuesList"; //$NON-NLS-1$
-    static final String ISSUES_EXTENSION_ID = "org.locationtech.udig.issues.issue"; //$NON-NLS-1$
-    static final String EXTENSION_CLASS_ATTR = "class"; //$NON-NLS-1$
-
+  static final String VIEW_ID = "org.locationtech.udig.issues.view.issues"; // $NON-NLS-1$
+  static final String ISSUES_LIST_EXTENSION_ID =
+      "org.locationtech.udig.issues.issuesList"; //$NON-NLS-1$
+  static final String ISSUES_EXTENSION_ID = "org.locationtech.udig.issues.issue"; // $NON-NLS-1$
+  static final String EXTENSION_CLASS_ATTR = "class"; // $NON-NLS-1$
 }

@@ -26,64 +26,58 @@ import org.locationtech.udig.project.ui.ApplicationGIS;
 
 /**
  * Turns on/off the Mylar effect
- * 
+ *
  * @author Jesse
  * @since 1.0.0
  */
-public class MylarAction extends ActionDelegate implements IViewActionDelegate, IWorkbenchWindowActionDelegate {
+public class MylarAction extends ActionDelegate
+    implements IViewActionDelegate, IWorkbenchWindowActionDelegate {
 
-    public static final String KEY = "MYLAR"; //$NON-NLS-1$
+  public static final String KEY = "MYLAR"; // $NON-NLS-1$
 
-    
-    IEditManagerListener selectedLayerListener = new IEditManagerListener(){
-        
-        public void changed( EditManagerEvent event ) {
-            IMap map = event.getSource().getMap();
-            if( map!=currentMap){
-                map.getEditManager().removeListener(this);
-            }
-            if (event.getOldValue() != event.getNewValue()) {
-                //update image
-                ((RenderManager)map.getRenderManager()).refreshImage();
-            }
+  IEditManagerListener selectedLayerListener =
+      new IEditManagerListener() {
+
+        public void changed(EditManagerEvent event) {
+          IMap map = event.getSource().getMap();
+          if (map != currentMap) {
+            map.getEditManager().removeListener(this);
+          }
+          if (event.getOldValue() != event.getNewValue()) {
+            // update image
+            ((RenderManager) map.getRenderManager()).refreshImage();
+          }
         }
+      };
+  private Map currentMap;
 
-    };
-    private Map currentMap;
-    
-    @Override
-    public void runWithEvent( IAction action, Event event ) {
-        currentMap = (Map) ApplicationGIS.getActiveMap();
-        if (currentMap == ApplicationGIS.NO_MAP)
-            return;
-        Boolean temp = (Boolean)currentMap.getBlackboard().get(KEY);
-        boolean currentStatus=temp==null?false:temp;
-        if( !currentStatus ){
-            currentMap.getEditManager().addListener(selectedLayerListener);
-        }else{
-            currentMap.getEditManager().removeListener(selectedLayerListener);
-        }
-        currentMap.getBlackboard().put(KEY, !currentStatus);
-        action.setChecked(!currentStatus);
-        //update image
-        currentMap.getRenderManagerInternal().refreshImage();
+  @Override
+  public void runWithEvent(IAction action, Event event) {
+    currentMap = (Map) ApplicationGIS.getActiveMap();
+    if (currentMap == ApplicationGIS.NO_MAP) return;
+    Boolean temp = (Boolean) currentMap.getBlackboard().get(KEY);
+    boolean currentStatus = temp == null ? false : temp;
+    if (!currentStatus) {
+      currentMap.getEditManager().addListener(selectedLayerListener);
+    } else {
+      currentMap.getEditManager().removeListener(selectedLayerListener);
     }
+    currentMap.getBlackboard().put(KEY, !currentStatus);
+    action.setChecked(!currentStatus);
+    // update image
+    currentMap.getRenderManagerInternal().refreshImage();
+  }
 
-    public void init( IWorkbenchWindow window ) {
-    }
-    
-    @Override
-    public void selectionChanged( IAction action, ISelection selection ) {
-        currentMap = (Map) ApplicationGIS.getActiveMap();
-        if (currentMap == ApplicationGIS.NO_MAP)
-            return;
-        Boolean temp = (Boolean)currentMap.getBlackboard().get(KEY);
+  public void init(IWorkbenchWindow window) {}
 
-        action.setChecked(temp==null?false:temp);
-        
-    }
+  @Override
+  public void selectionChanged(IAction action, ISelection selection) {
+    currentMap = (Map) ApplicationGIS.getActiveMap();
+    if (currentMap == ApplicationGIS.NO_MAP) return;
+    Boolean temp = (Boolean) currentMap.getBlackboard().get(KEY);
 
-    public void init( IViewPart view ) {
-    }
+    action.setChecked(temp == null ? false : temp);
+  }
 
+  public void init(IViewPart view) {}
 }

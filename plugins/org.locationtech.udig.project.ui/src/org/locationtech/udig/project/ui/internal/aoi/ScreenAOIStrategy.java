@@ -23,68 +23,65 @@ import org.opengis.referencing.crs.CoordinateReferenceSystem;
 
 /**
  * Returns an empty ReferencedEnvelope so that zoom to extent goes to all
- * @author pfeiffp
  *
+ * @author pfeiffp
  */
 public class ScreenAOIStrategy extends IAOIStrategy {
 
-	private static String name = "Screen";
-	
-    protected IViewportModelListener watcher = new IViewportModelListener(){
+  private static String name = "Screen";
+
+  protected IViewportModelListener watcher =
+      new IViewportModelListener() {
         @Override
-        public void changed( ViewportModelEvent viewportEvent ) {
-            AOIListener.Event aoiEvent = new AOIListener.Event( ScreenAOIStrategy.this);            
-            if( viewportEvent.getType() == ViewportModelEvent.EventType.BOUNDS ){                
-                aoiEvent.bounds = (ReferencedEnvelope) viewportEvent.getNewValue();
-            }
-            else {
-                aoiEvent.bounds = viewportEvent.getSource().getBounds();
-            }
-            notifyListeners( aoiEvent);
+        public void changed(ViewportModelEvent viewportEvent) {
+          AOIListener.Event aoiEvent = new AOIListener.Event(ScreenAOIStrategy.this);
+          if (viewportEvent.getType() == ViewportModelEvent.EventType.BOUNDS) {
+            aoiEvent.bounds = (ReferencedEnvelope) viewportEvent.getNewValue();
+          } else {
+            aoiEvent.bounds = viewportEvent.getSource().getBounds();
+          }
+          notifyListeners(aoiEvent);
         }
-    };
-    
-    
-    
-	public ScreenAOIStrategy() {
-	    listenToViewport();
-	}
-	
-    private void listenToViewport() {
-        IViewportModel viewportModel = ApplicationGIS.getActiveMap().getViewportModel();
-	    viewportModel.addViewportModelListener(watcher);
+      };
+
+  public ScreenAOIStrategy() {
+    listenToViewport();
+  }
+
+  private void listenToViewport() {
+    IViewportModel viewportModel = ApplicationGIS.getActiveMap().getViewportModel();
+    viewportModel.addViewportModelListener(watcher);
+  }
+
+  @Override
+  public ReferencedEnvelope getExtent() {
+    IMap currentMap = ApplicationGIS.getActiveMap();
+    if (!currentMap.equals(ApplicationGIS.NO_MAP)) {
+      return currentMap.getViewportModel().getBounds();
     }
-	
-	@Override
-	public ReferencedEnvelope getExtent() {
-		IMap currentMap = ApplicationGIS.getActiveMap();
-		if (!currentMap.equals(ApplicationGIS.NO_MAP)) {
-			return currentMap.getViewportModel().getBounds();
-		}
-		return null;
-	}
+    return null;
+  }
 
-	@Override
-	public Geometry getGeometry() {
-		ReferencedEnvelope extent = this.getExtent();
-		if (extent != null) {
-			return new GeometryFactory().toGeometry(extent);
-		}
-		return null;
-	}
-	
-	@Override
-	public CoordinateReferenceSystem getCrs() {
-		IMap currentMap = ApplicationGIS.getActiveMap();
-		if (!currentMap.equals(ApplicationGIS.NO_MAP)) {
-			return currentMap.getViewportModel().getCRS();
-		}
-		return null;
-	}
+  @Override
+  public Geometry getGeometry() {
+    ReferencedEnvelope extent = this.getExtent();
+    if (extent != null) {
+      return new GeometryFactory().toGeometry(extent);
+    }
+    return null;
+  }
 
-	@Override
-	public String getName() {
-		return name;
-	}
+  @Override
+  public CoordinateReferenceSystem getCrs() {
+    IMap currentMap = ApplicationGIS.getActiveMap();
+    if (!currentMap.equals(ApplicationGIS.NO_MAP)) {
+      return currentMap.getViewportModel().getCRS();
+    }
+    return null;
+  }
 
+  @Override
+  public String getName() {
+    return name;
+  }
 }

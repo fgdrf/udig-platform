@@ -25,207 +25,197 @@ import org.eclipse.ui.actions.ActionDelegate;
 import org.locationtech.udig.project.ui.internal.wizard.MapImport;
 
 /**
- * Performs the open action from the file menu of uDig. It is responsible for creating new maps
- * from selected resources.
- * 
+ * Performs the open action from the file menu of uDig. It is responsible for creating new maps from
+ * selected resources.
+ *
  * @author rgould
  * @since 0.9.0
  */
 public class AddLayersAction extends ActionDelegate
-        implements
-            IWorkbenchWindowActionDelegate,
-            IObjectActionDelegate,
-            IAction{
+    implements IWorkbenchWindowActionDelegate, IObjectActionDelegate, IAction {
 
-    /** <code>ID</code> field */
-    public static final String ID = "org.locationtech.udig.project.ui.openAction"; //$NON-NLS-1$
+  /** <code>ID</code> field */
+  public static final String ID = "org.locationtech.udig.project.ui.openAction"; // $NON-NLS-1$
 
-    /**
-     * @see org.eclipse.ui.actions.ActionDelegate#runWithEvent(org.eclipse.jface.action.IAction,
-     *      org.eclipse.swt.widgets.Event)
-     */
-    @Override
-    public void runWithEvent( IAction action, Event event ) {
-        MapImport mapImport = new MapImport();
-        mapImport.getDialog().open();
-    }
+  /**
+   * @see org.eclipse.ui.actions.ActionDelegate#runWithEvent(org.eclipse.jface.action.IAction,
+   *     org.eclipse.swt.widgets.Event)
+   */
+  @Override
+  public void runWithEvent(IAction action, Event event) {
+    MapImport mapImport = new MapImport();
+    mapImport.getDialog().open();
+  }
 
-    /**
-     * @see org.eclipse.ui.actions.ActionDelegate#run(org.eclipse.jface.action.IAction)
-     */
-    public void run( IAction action ) {
-        runWithEvent(action, null);
-    }
-    /**
-     * @see org.eclipse.ui.IWorkbenchWindowActionDelegate#init(org.eclipse.ui.IWorkbenchWindow)
-     */
-    public void init( IWorkbenchWindow window ) {
-    }
+  /** @see org.eclipse.ui.actions.ActionDelegate#run(org.eclipse.jface.action.IAction) */
+  public void run(IAction action) {
+    runWithEvent(action, null);
+  }
+  /** @see org.eclipse.ui.IWorkbenchWindowActionDelegate#init(org.eclipse.ui.IWorkbenchWindow) */
+  public void init(IWorkbenchWindow window) {}
 
-    /**
-     * @see org.eclipse.ui.IObjectActionDelegate#setActivePart(org.eclipse.jface.action.IAction,
-     *      org.eclipse.ui.IWorkbenchPart)
-     */
-    public void setActivePart( IAction action, IWorkbenchPart targetPart ) {
-    }
+  /**
+   * @see org.eclipse.ui.IObjectActionDelegate#setActivePart(org.eclipse.jface.action.IAction,
+   *     org.eclipse.ui.IWorkbenchPart)
+   */
+  public void setActivePart(IAction action, IWorkbenchPart targetPart) {}
 
-    public void addPropertyChangeListener( IPropertyChangeListener listener ) {
-        // TODO Auto-generated method stub
-        
-    }
+  public void addPropertyChangeListener(IPropertyChangeListener listener) {
+    // TODO Auto-generated method stub
 
-    public int getAccelerator() {
-        // TODO Auto-generated method stub
-        return 0;
-    }
+  }
 
-    public String getActionDefinitionId() {
-        // TODO Auto-generated method stub
-        return null;
-    }
+  public int getAccelerator() {
+    // TODO Auto-generated method stub
+    return 0;
+  }
 
-    public String getDescription() {
-        // TODO Auto-generated method stub
-        return null;
-    }
+  public String getActionDefinitionId() {
+    // TODO Auto-generated method stub
+    return null;
+  }
 
-    public ImageDescriptor getDisabledImageDescriptor() {
-        // TODO Auto-generated method stub
-        return null;
-    }
+  public String getDescription() {
+    // TODO Auto-generated method stub
+    return null;
+  }
 
-    public HelpListener getHelpListener() {
-        // TODO Auto-generated method stub
-        return null;
-    }
+  public ImageDescriptor getDisabledImageDescriptor() {
+    // TODO Auto-generated method stub
+    return null;
+  }
 
-    public ImageDescriptor getHoverImageDescriptor() {
-        // TODO Auto-generated method stub
-        return null;
-    }
+  public HelpListener getHelpListener() {
+    // TODO Auto-generated method stub
+    return null;
+  }
 
-    public String getId() {
-        // TODO Auto-generated method stub
-        return null;
-    }
+  public ImageDescriptor getHoverImageDescriptor() {
+    // TODO Auto-generated method stub
+    return null;
+  }
 
-    public ImageDescriptor getImageDescriptor() {
-        // TODO Auto-generated method stub
-        return null;
-    }
+  public String getId() {
+    // TODO Auto-generated method stub
+    return null;
+  }
 
-    public IMenuCreator getMenuCreator() {
-        // TODO Auto-generated method stub
-        return null;
-    }
+  public ImageDescriptor getImageDescriptor() {
+    // TODO Auto-generated method stub
+    return null;
+  }
 
-    public int getStyle() {
-        // TODO Auto-generated method stub
-        return 0;
-    }
+  public IMenuCreator getMenuCreator() {
+    // TODO Auto-generated method stub
+    return null;
+  }
 
-    public String getText() {
-        // TODO Auto-generated method stub
-        return null;
-    }
+  public int getStyle() {
+    // TODO Auto-generated method stub
+    return 0;
+  }
 
-    public String getToolTipText() {
-        // TODO Auto-generated method stub
-        return null;
-    }
+  public String getText() {
+    // TODO Auto-generated method stub
+    return null;
+  }
 
-    public boolean isChecked() {
-        // TODO Auto-generated method stub
-        return false;
-    }
+  public String getToolTipText() {
+    // TODO Auto-generated method stub
+    return null;
+  }
 
-    public boolean isEnabled() {
-        // TODO Auto-generated method stub
-        return false;
-    }
+  public boolean isChecked() {
+    // TODO Auto-generated method stub
+    return false;
+  }
 
-    public boolean isHandled() {
-        // TODO Auto-generated method stub
-        return false;
-    }
+  public boolean isEnabled() {
+    // TODO Auto-generated method stub
+    return false;
+  }
 
-    public void removePropertyChangeListener( IPropertyChangeListener listener ) {
-        // TODO Auto-generated method stub
-        
-    }
+  public boolean isHandled() {
+    // TODO Auto-generated method stub
+    return false;
+  }
 
-    public void run() {
-        run(this);
-    }
+  public void removePropertyChangeListener(IPropertyChangeListener listener) {
+    // TODO Auto-generated method stub
 
-    public void runWithEvent( Event event ) {
-        // TODO Auto-generated method stub
-        
-    }
+  }
 
-    public void setActionDefinitionId( String id ) {
-        // TODO Auto-generated method stub
-        
-    }
+  public void run() {
+    run(this);
+  }
 
-    public void setChecked( boolean checked ) {
-        // TODO Auto-generated method stub
-        
-    }
+  public void runWithEvent(Event event) {
+    // TODO Auto-generated method stub
 
-    public void setDescription( String text ) {
-        // TODO Auto-generated method stub
-        
-    }
+  }
 
-    public void setDisabledImageDescriptor( ImageDescriptor newImage ) {
-        // TODO Auto-generated method stub
-        
-    }
+  public void setActionDefinitionId(String id) {
+    // TODO Auto-generated method stub
 
-    public void setEnabled( boolean enabled ) {
-        // TODO Auto-generated method stub
-        
-    }
+  }
 
-    public void setHelpListener( HelpListener listener ) {
-        // TODO Auto-generated method stub
-        
-    }
+  public void setChecked(boolean checked) {
+    // TODO Auto-generated method stub
 
-    public void setHoverImageDescriptor( ImageDescriptor newImage ) {
-        // TODO Auto-generated method stub
-        
-    }
+  }
 
-    public void setId( String id ) {
-        // TODO Auto-generated method stub
-        
-    }
+  public void setDescription(String text) {
+    // TODO Auto-generated method stub
 
-    public void setImageDescriptor( ImageDescriptor newImage ) {
-        // TODO Auto-generated method stub
-        
-    }
+  }
 
-    public void setMenuCreator( IMenuCreator creator ) {
-        // TODO Auto-generated method stub
-        
-    }
+  public void setDisabledImageDescriptor(ImageDescriptor newImage) {
+    // TODO Auto-generated method stub
 
-    public void setText( String text ) {
-        // TODO Auto-generated method stub
-        
-    }
+  }
 
-    public void setToolTipText( String text ) {
-        // TODO Auto-generated method stub
-        
-    }
+  public void setEnabled(boolean enabled) {
+    // TODO Auto-generated method stub
 
-    public void setAccelerator( int keycode ) {
-        // TODO Auto-generated method stub
-        
-    }
+  }
 
+  public void setHelpListener(HelpListener listener) {
+    // TODO Auto-generated method stub
+
+  }
+
+  public void setHoverImageDescriptor(ImageDescriptor newImage) {
+    // TODO Auto-generated method stub
+
+  }
+
+  public void setId(String id) {
+    // TODO Auto-generated method stub
+
+  }
+
+  public void setImageDescriptor(ImageDescriptor newImage) {
+    // TODO Auto-generated method stub
+
+  }
+
+  public void setMenuCreator(IMenuCreator creator) {
+    // TODO Auto-generated method stub
+
+  }
+
+  public void setText(String text) {
+    // TODO Auto-generated method stub
+
+  }
+
+  public void setToolTipText(String text) {
+    // TODO Auto-generated method stub
+
+  }
+
+  public void setAccelerator(int keycode) {
+    // TODO Auto-generated method stub
+
+  }
 }

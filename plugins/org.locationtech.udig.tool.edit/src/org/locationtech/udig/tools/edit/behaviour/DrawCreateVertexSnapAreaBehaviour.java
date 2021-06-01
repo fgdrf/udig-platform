@@ -24,50 +24,56 @@ import org.locationtech.udig.tools.edit.support.SnapBehaviour;
 
 /**
  * Shows the snap area around the cursor if snapping is on.
- * 
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class DrawCreateVertexSnapAreaBehaviour implements EventBehaviour {
 
-    private IDrawCommand command;
-    Provider provider=new Provider();
-    private static class Provider implements IProvider<Point>{
-        MapMouseEvent e;
-        public Point get(Object... params) {
-            return Point.valueOf(e.x, e.y);
-        }
-        
-    }
-    
-    public UndoableMapCommand getCommand( EditToolHandler handler, final MapMouseEvent e,
-            EventType eventType ) {
-        provider.e=e;
-        boolean exiting=EventType.EXITED==eventType;
-        boolean snapping = PreferenceUtil.instance().getSnapBehaviour()!=SnapBehaviour.OFF&&PreferenceUtil.instance().getSnapBehaviour()!=SnapBehaviour.GRID;
-        if( command==null && snapping && !exiting){
-            command=new DrawSnapAreaCommand(provider);
-            handler.getContext().sendASyncCommand(command);
-            handler.getDrawCommands().add(command);
-        }else if( !snapping ||exiting ){
-            command.setValid(false);
-            handler.getDrawCommands().remove(command);
-            command=null;
-        }
-        handler.repaint();
-        return null;
-    }
+  private IDrawCommand command;
+  Provider provider = new Provider();
 
-    public void handleError( EditToolHandler handler, Throwable error, UndoableMapCommand command ) {
-        EditPlugin.log("", error); //$NON-NLS-1$
-    }
+  private static class Provider implements IProvider<Point> {
+    MapMouseEvent e;
 
-    public boolean isValid( EditToolHandler handler, MapMouseEvent e, EventType eventType ) {
-        boolean snapOn = PreferenceUtil.instance().getSnapBehaviour()!=SnapBehaviour.OFF&&PreferenceUtil.instance().getSnapBehaviour()!=SnapBehaviour.GRID;
-        boolean mouseMoving = (eventType==EventType.MOVED || eventType==EventType.DRAGGED || eventType!=EventType.EXITED);
-        boolean shouldTurnOff = (command!=null
-                &&eventType!=EventType.HOVERED);
-        return shouldTurnOff || (snapOn && mouseMoving);
+    public Point get(Object... params) {
+      return Point.valueOf(e.x, e.y);
     }
+  }
 
+  public UndoableMapCommand getCommand(
+      EditToolHandler handler, final MapMouseEvent e, EventType eventType) {
+    provider.e = e;
+    boolean exiting = EventType.EXITED == eventType;
+    boolean snapping =
+        PreferenceUtil.instance().getSnapBehaviour() != SnapBehaviour.OFF
+            && PreferenceUtil.instance().getSnapBehaviour() != SnapBehaviour.GRID;
+    if (command == null && snapping && !exiting) {
+      command = new DrawSnapAreaCommand(provider);
+      handler.getContext().sendASyncCommand(command);
+      handler.getDrawCommands().add(command);
+    } else if (!snapping || exiting) {
+      command.setValid(false);
+      handler.getDrawCommands().remove(command);
+      command = null;
+    }
+    handler.repaint();
+    return null;
+  }
+
+  public void handleError(EditToolHandler handler, Throwable error, UndoableMapCommand command) {
+    EditPlugin.log("", error); // $NON-NLS-1$
+  }
+
+  public boolean isValid(EditToolHandler handler, MapMouseEvent e, EventType eventType) {
+    boolean snapOn =
+        PreferenceUtil.instance().getSnapBehaviour() != SnapBehaviour.OFF
+            && PreferenceUtil.instance().getSnapBehaviour() != SnapBehaviour.GRID;
+    boolean mouseMoving =
+        (eventType == EventType.MOVED
+            || eventType == EventType.DRAGGED
+            || eventType != EventType.EXITED);
+    boolean shouldTurnOff = (command != null && eventType != EventType.HOVERED);
+    return shouldTurnOff || (snapOn && mouseMoving);
+  }
 }

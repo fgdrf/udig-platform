@@ -13,27 +13,26 @@ import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.jface.resource.ImageDescriptor;
 
 /**
- * An element that is part of the IResolve Hierarchy but is there only for structural purposes.  It can have a Title and a Icon associated 
- * so the folder can be displayed in the UI.
- * 
+ * An element that is part of the IResolve Hierarchy but is there only for structural purposes. It
+ * can have a Title and a Icon associated so the folder can be displayed in the UI.
+ *
  * @author jesse
  * @since 1.1.0
  */
 public interface IResolveFolder extends IResolve {
-    /**
-     * Loads an image from some source that represents this folder.
-     *
-     * @param monitor a monitor to display the progress of obtaining the image.
-     * @return an image from some source that represents this folder.
-     */
-    public ImageDescriptor getIcon( IProgressMonitor monitor );
-    /**
-     * Obtains a title to use for when displaying this resolve in the ui
-     *
-     * @return a title to use for when displaying this resolve in the ui
-     */
-    public String getTitle();
-    
-    public IService getService( IProgressMonitor monitor );
-    
+  /**
+   * Loads an image from some source that represents this folder.
+   *
+   * @param monitor a monitor to display the progress of obtaining the image.
+   * @return an image from some source that represents this folder.
+   */
+  public ImageDescriptor getIcon(IProgressMonitor monitor);
+  /**
+   * Obtains a title to use for when displaying this resolve in the ui
+   *
+   * @return a title to use for when displaying this resolve in the ui
+   */
+  public String getTitle();
+
+  public IService getService(IProgressMonitor monitor);
 }

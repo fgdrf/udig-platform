@@ -10,13 +10,11 @@
 package org.locationtech.udig.issues.listeners;
 
 /**
- * TODO Purpose of 
+ * TODO Purpose of
+ *
  * <p>
  *
- * </p>
  * @author Jesse
  * @since 1.1.0
  */
-public enum IIssuesManagerEventType {
-
-}
+public enum IIssuesManagerEventType {}

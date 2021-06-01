@@ -19,22 +19,18 @@ import org.eclipse.ui.IActionBars;
 
 /**
  * Allows a feature panel to contribute to the action bars.
- * <p>
- * The most frequent use of setActionBars() is to retarget the global actions
- * for undo and redo based on the active tabbed properties view contributor.
- * </p>
+ *
+ * <p>The most frequent use of setActionBars() is to retarget the global actions for undo and redo
+ * based on the active tabbed properties view contributor.
  */
 public interface ActionProvider {
 
-    /**
-     * Allows the page to make contributions to the given action bars. The
-     * contributions will be visible when the page is visible.
-     * 
-     * @param contributor
-     *            the feature panel page contributor.
-     * @param actionBars
-     *            the action bars for this page
-     */
-    public void setActionBars(FeaturePanelPageContributor contributor,
-            IActionBars actionBars);
+  /**
+   * Allows the page to make contributions to the given action bars. The contributions will be
+   * visible when the page is visible.
+   *
+   * @param contributor the feature panel page contributor.
+   * @param actionBars the action bars for this page
+   */
+  public void setActionBars(FeaturePanelPageContributor contributor, IActionBars actionBars);
 }

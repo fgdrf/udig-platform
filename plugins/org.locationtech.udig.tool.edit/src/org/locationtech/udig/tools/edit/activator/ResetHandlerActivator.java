@@ -15,24 +15,20 @@ import org.locationtech.udig.tools.edit.EditToolHandler;
 
 /**
  * Resets the state of the EditToolHandler.
- * 
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class ResetHandlerActivator implements Activator {
 
-    public void activate( EditToolHandler handler ) {
-        handler.setCurrentShape(null);
-        handler.setCurrentState(EditState.NONE);
-    }
+  public void activate(EditToolHandler handler) {
+    handler.setCurrentShape(null);
+    handler.setCurrentState(EditState.NONE);
+  }
 
-    public void deactivate( EditToolHandler handler ) {
-    }
+  public void deactivate(EditToolHandler handler) {}
 
-    public void handleActivateError( EditToolHandler handler, Throwable error ) {
-    }
+  public void handleActivateError(EditToolHandler handler, Throwable error) {}
 
-    public void handleDeactivateError( EditToolHandler handler, Throwable error ) {
-    }
-
+  public void handleDeactivateError(EditToolHandler handler, Throwable error) {}
 }

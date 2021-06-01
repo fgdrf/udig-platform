@@ -11,12 +11,11 @@ package org.locationtech.udig.project;
 
 /**
  * Item listing a layer in the legend to be displayed in a legend view or map decorator.
- * 
+ *
  * @author paul.pfeiffer
  */
 public interface ILayerLegendItem extends ILegendItem {
 
-    /** Access to the layer being represented by this legend */
-    public ILayer getLayer();
-
+  /** Access to the layer being represented by this legend */
+  public ILayer getLayer();
 }

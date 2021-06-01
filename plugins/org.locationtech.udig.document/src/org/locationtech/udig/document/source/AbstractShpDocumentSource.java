@@ -14,19 +14,18 @@ import org.locationtech.udig.catalog.internal.shp.ShpGeoResourceImpl;
 /**
  * The base class for shape document sources. This sets up needs utility objects like the document
  * factory and the property file parser.
- * 
- * @author Naz Chan 
+ *
+ * @author Naz Chan
  */
 public abstract class AbstractShpDocumentSource extends AbstractDocumentSource {
 
-    protected ShpDocPropertyParser propParser;
-    protected ShpDocFactory docFactory;
-    
-    public AbstractShpDocumentSource(ShpGeoResourceImpl resource) {
-        super(resource);
-        this.url = resource.service().getIdentifier();
-        this.docFactory = new ShpDocFactory(this);
-        this.propParser = new ShpDocPropertyParser(url);
-    }
-    
+  protected ShpDocPropertyParser propParser;
+  protected ShpDocFactory docFactory;
+
+  public AbstractShpDocumentSource(ShpGeoResourceImpl resource) {
+    super(resource);
+    this.url = resource.service().getIdentifier();
+    this.docFactory = new ShpDocFactory(this);
+    this.propParser = new ShpDocPropertyParser(url);
+  }
 }

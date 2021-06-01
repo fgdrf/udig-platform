@@ -14,33 +14,32 @@ import org.locationtech.udig.catalog.internal.shp.ShpGeoResourceImpl;
 
 /**
  * Shapefile feature hotlink support. This implements getter and setters for hotlinks.
- * <p>
- * Provides an implementation of getters and setters to the document linked attributes and their
+ *
+ * <p>Provides an implementation of getters and setters to the document linked attributes and their
  * values.
- * 
+ *
  * @author Naz Chan
  */
 public class ShpHotlinkSource extends BasicHotlinkSource {
 
-    public ShpHotlinkSource(ShpGeoResourceImpl resource) {
-        super(resource);
-        this.url = resource.service().getIdentifier();
-    }
+  public ShpHotlinkSource(ShpGeoResourceImpl resource) {
+    super(resource);
+    this.url = resource.service().getIdentifier();
+  }
 
-    @Override
-    protected String decodeInfo(ContentType contentType, String featureInfo) {
-        if (ContentType.FILE == contentType) {
-            return ShpDocUtils.getAbsolutePath(url, featureInfo);
-        }
-        return super.decodeInfo(contentType, featureInfo);
+  @Override
+  protected String decodeInfo(ContentType contentType, String featureInfo) {
+    if (ContentType.FILE == contentType) {
+      return ShpDocUtils.getAbsolutePath(url, featureInfo);
     }
+    return super.decodeInfo(contentType, featureInfo);
+  }
 
-    @Override
-    protected String encodeInfo(ContentType contentType, String documentInfo) {
-        if (ContentType.FILE == contentType) {
-            return ShpDocUtils.getRelativePath(url, documentInfo);
-        }
-        return super.encodeInfo(contentType, documentInfo);
+  @Override
+  protected String encodeInfo(ContentType contentType, String documentInfo) {
+    if (ContentType.FILE == contentType) {
+      return ShpDocUtils.getRelativePath(url, documentInfo);
     }
-    
+    return super.encodeInfo(contentType, documentInfo);
+  }
 }

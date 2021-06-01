@@ -11,32 +11,29 @@ package org.locationtech.udig.catalog.ui;
 
 import java.util.HashMap;
 import java.util.Map;
-
+import org.eclipse.jface.viewers.ViewerSorter;
 import org.locationtech.udig.catalog.IGeoResource;
 
-import org.eclipse.jface.viewers.ViewerSorter;
 /**
  * Sorts the Catalog Viewers so that like Services are listed together.
- * 
+ *
  * @author jones
  * @since 1.0.0
  */
 public class CatalogViewerSorter extends ViewerSorter {
 
-    Map<Class, Integer> categories = new HashMap<Class, Integer>();
-    int index = 0;
-    @Override
-    public int category( Object element ) {
-        if (element instanceof IGeoResource)
-            return Integer.MAX_VALUE;
+  Map<Class, Integer> categories = new HashMap<Class, Integer>();
+  int index = 0;
 
-        if (categories.containsKey(element.getClass())) {
-            return categories.get(element.getClass());
-        }
-        index++;
-        categories.put(element.getClass(), index);
-        return index;
+  @Override
+  public int category(Object element) {
+    if (element instanceof IGeoResource) return Integer.MAX_VALUE;
 
+    if (categories.containsKey(element.getClass())) {
+      return categories.get(element.getClass());
     }
-
+    index++;
+    categories.put(element.getClass(), index);
+    return index;
+  }
 }

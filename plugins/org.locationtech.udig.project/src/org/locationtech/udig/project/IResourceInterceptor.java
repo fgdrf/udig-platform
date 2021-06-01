@@ -10,21 +10,22 @@
 package org.locationtech.udig.project;
 
 /**
- * Modifies an IGeoResource based before returned to caller of 
- * {@link ILayer#getResource(Class, org.eclipse.core.runtime.IProgressMonitor)}.
- * 
+ * Modifies an IGeoResource based before returned to caller of {@link ILayer#getResource(Class,
+ * org.eclipse.core.runtime.IProgressMonitor)}.
+ *
  * @param <T> the type of resources that this interceptor can work on.
  * @author Jesse
  * @since 1.1.0
  */
 public interface IResourceInterceptor<T> {
-    /**
-     * Modifies the resource that is returned.  The returned value is not necessarily the value passed in as a parameter
-     *
-     * @param layer the layer that the resources is being obtained from.
-     * @param resource The resource obtained from the IGeoResource.
-     * @param requestedType the type that the caller requested.
-     * @return the resource to return to the caller.  May be a new instance or the same instance.
-     */
-    T run( ILayer layer, T resource, Class<? super T> requestedType );
+  /**
+   * Modifies the resource that is returned. The returned value is not necessarily the value passed
+   * in as a parameter
+   *
+   * @param layer the layer that the resources is being obtained from.
+   * @param resource The resource obtained from the IGeoResource.
+   * @param requestedType the type that the caller requested.
+   * @return the resource to return to the caller. May be a new instance or the same instance.
+   */
+  T run(ILayer layer, T resource, Class<? super T> requestedType);
 }

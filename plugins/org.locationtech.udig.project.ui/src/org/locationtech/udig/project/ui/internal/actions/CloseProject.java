@@ -12,7 +12,6 @@
 package org.locationtech.udig.project.ui.internal.actions;
 
 import java.util.Iterator;
-
 import org.eclipse.jface.action.IAction;
 import org.eclipse.jface.viewers.ISelection;
 import org.eclipse.jface.viewers.IStructuredSelection;
@@ -30,53 +29,43 @@ import org.locationtech.udig.project.ui.internal.UDIGEditorInputDescriptor;
 
 /**
  * Closes the selected projects
- * 
+ *
  * @author jeichar
  * @since 0.6.0
  */
 public class CloseProject implements IWorkbenchWindowActionDelegate {
-    private IStructuredSelection selection;
+  private IStructuredSelection selection;
 
-    /**
-     * @see org.eclipse.ui.actions.ActionDelegate#run(org.eclipse.jface.action.IAction)
-     */
-    public void run( IAction action ) {
-        for( Iterator iter = selection.iterator(); iter.hasNext(); ) {
-            IProject project = (IProject) iter.next();
-            for( IProjectElement element : project.getElements() ) {
-                for( UDIGEditorInputDescriptor desc : ApplicationGIS.getEditorInputs(element) ) {
-                    IWorkbenchPage page = PlatformUI.getWorkbench().getActiveWorkbenchWindow()
-                            .getActivePage();
-                    IEditorPart editor = page.findEditor(desc.createInput(element));
-                    if (editor != null)
-                        page.closeEditor(editor, false);
-                }
-            }
-            ProjectExplorer explorer = ProjectExplorer.getProjectExplorer();
-            explorer.collapseToLevel(project, 1);
+  /** @see org.eclipse.ui.actions.ActionDelegate#run(org.eclipse.jface.action.IAction) */
+  public void run(IAction action) {
+    for (Iterator iter = selection.iterator(); iter.hasNext(); ) {
+      IProject project = (IProject) iter.next();
+      for (IProjectElement element : project.getElements()) {
+        for (UDIGEditorInputDescriptor desc : ApplicationGIS.getEditorInputs(element)) {
+          IWorkbenchPage page =
+              PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage();
+          IEditorPart editor = page.findEditor(desc.createInput(element));
+          if (editor != null) page.closeEditor(editor, false);
         }
+      }
+      ProjectExplorer explorer = ProjectExplorer.getProjectExplorer();
+      explorer.collapseToLevel(project, 1);
     }
+  }
 
-    /**
-     * @see org.eclipse.ui.actions.ActionDelegate#selectionChanged(org.eclipse.jface.action.IAction,
-     *      org.eclipse.jface.viewers.ISelection)
-     */
-    public void selectionChanged( IAction action, ISelection selection ) {
-        if (selection instanceof IStructuredSelection)
-            this.selection = (IStructuredSelection) selection;
-        else
-            this.selection = new StructuredSelection();
-    }
+  /**
+   * @see org.eclipse.ui.actions.ActionDelegate#selectionChanged(org.eclipse.jface.action.IAction,
+   *     org.eclipse.jface.viewers.ISelection)
+   */
+  public void selectionChanged(IAction action, ISelection selection) {
+    if (selection instanceof IStructuredSelection)
+      this.selection = (IStructuredSelection) selection;
+    else this.selection = new StructuredSelection();
+  }
 
-    /**
-     * @see org.eclipse.ui.IWorkbenchWindowActionDelegate#dispose()
-     */
-    public void dispose() {
-    }
+  /** @see org.eclipse.ui.IWorkbenchWindowActionDelegate#dispose() */
+  public void dispose() {}
 
-    /**
-     * @see org.eclipse.ui.IWorkbenchWindowActionDelegate#init(org.eclipse.ui.IWorkbenchWindow)
-     */
-    public void init( IWorkbenchWindow window ) {
-    }
+  /** @see org.eclipse.ui.IWorkbenchWindowActionDelegate#init(org.eclipse.ui.IWorkbenchWindow) */
+  public void init(IWorkbenchWindow window) {}
 }

@@ -20,9 +20,6 @@ import org.locationtech.udig.project.render.IRenderContext;
 import org.locationtech.udig.project.render.IRenderMetricsFactory;
 import org.locationtech.udig.project.render.IRenderer;
 
-import org.geotools.coverage.grid.io.AbstractGridCoverage2DReader;
-
-
 /**
  * The RenderMetricFactory Implementation for the BasicGridCoverageRenderer Extension.
  *
@@ -31,44 +28,45 @@ import org.geotools.coverage.grid.io.AbstractGridCoverage2DReader;
  */
 public class MemoryGridCoverageMetricsFactory implements IRenderMetricsFactory {
 
-    /**
-     * Ensures that we can get an AbstractGridCoverage2DReader out of this class.
-     * 
-     * @see org.locationtech.udig.project.render.RenderMetricsFactory#canRender(org.locationtech.udig.project.render.RenderTools)
-     * @param context
-     * @return true if we can render the provided context using BasicGridCoverageRenderer
-     */
-    public boolean canRender( IRenderContext context ) {
-        if( context instanceof ICompositeRenderContext ){
-            return false;
-        }
-        IGeoResource geoResource = context.getGeoResource();
-        ID id = context.getGeoResource().getID();
-        if( id.isMemory() ){
-            // image already in memory don't double cache!
-            // (this could be handled by not allowing the temp entry
-            //  to resolve to GridCoverageLoader - so this check is a safety)
-            return false;
-        }        
-		if( geoResource.canResolve(GridCoverageLoader.class) ){
-			return true;
-		}
-		return false;
+  /**
+   * Ensures that we can get an AbstractGridCoverage2DReader out of this class.
+   *
+   * @see
+   *     org.locationtech.udig.project.render.RenderMetricsFactory#canRender(org.locationtech.udig.project.render.RenderTools)
+   * @param context
+   * @return true if we can render the provided context using BasicGridCoverageRenderer
+   */
+  public boolean canRender(IRenderContext context) {
+    if (context instanceof ICompositeRenderContext) {
+      return false;
     }
-
-    /**
-     * Strategy object used to indicate how well a renderer can draw.
-     * 
-     * @see org.locationtech.udig.project.render.RenderMetricsFactory#createMetrics(org.locationtech.udig.project.render.RenderTools)
-     * @param context
-     * @return render metrics for the provided context
-     */
-    public AbstractRenderMetrics createMetrics( IRenderContext context ) {
-        return new MemoryGridCoverageMetrics(context, this);
+    IGeoResource geoResource = context.getGeoResource();
+    ID id = context.getGeoResource().getID();
+    if (id.isMemory()) {
+      // image already in memory don't double cache!
+      // (this could be handled by not allowing the temp entry
+      //  to resolve to GridCoverageLoader - so this check is a safety)
+      return false;
     }
-
-    public Class< ? extends IRenderer> getRendererType() {
-        return MemoryGridCoverageRenderer.class;
+    if (geoResource.canResolve(GridCoverageLoader.class)) {
+      return true;
     }
+    return false;
+  }
 
+  /**
+   * Strategy object used to indicate how well a renderer can draw.
+   *
+   * @see
+   *     org.locationtech.udig.project.render.RenderMetricsFactory#createMetrics(org.locationtech.udig.project.render.RenderTools)
+   * @param context
+   * @return render metrics for the provided context
+   */
+  public AbstractRenderMetrics createMetrics(IRenderContext context) {
+    return new MemoryGridCoverageMetrics(context, this);
+  }
+
+  public Class<? extends IRenderer> getRendererType() {
+    return MemoryGridCoverageRenderer.class;
+  }
 }

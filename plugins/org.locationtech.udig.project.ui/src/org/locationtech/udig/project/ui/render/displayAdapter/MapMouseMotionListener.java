@@ -11,31 +11,31 @@ package org.locationtech.udig.project.ui.render.displayAdapter;
 
 /**
  * A Listener that is interested in mouse motion events. API use?
- * 
+ *
  * @author Jones
  * @since 0.3
  */
 public interface MapMouseMotionListener {
-    /**
-     * called when a mouse is moved <b>without </b> buttons down.
-     * 
-     * @param event The event data.
-     * @see MapMouseEvent
-     */
-    public void mouseMoved( MapMouseEvent event );
+  /**
+   * called when a mouse is moved <b>without </b> buttons down.
+   *
+   * @param event The event data.
+   * @see MapMouseEvent
+   */
+  public void mouseMoved(MapMouseEvent event);
 
-    /**
-     * Called when a mouse is moved <b>with </b> buttons down.
-     * 
-     * @param event The event data.
-     * @see MapMouseEvent
-     */
-    public void mouseDragged( MapMouseEvent event );
+  /**
+   * Called when a mouse is moved <b>with </b> buttons down.
+   *
+   * @param event The event data.
+   * @see MapMouseEvent
+   */
+  public void mouseDragged(MapMouseEvent event);
 
-    /**
-     * Called when a mouse is considered to be "hovering"
-     *
-     * @param event
-     */
-    public void mouseHovered( MapMouseEvent event );
+  /**
+   * Called when a mouse is considered to be "hovering"
+   *
+   * @param event
+   */
+  public void mouseHovered(MapMouseEvent event);
 }

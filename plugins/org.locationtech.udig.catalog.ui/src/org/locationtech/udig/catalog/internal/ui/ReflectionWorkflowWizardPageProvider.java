@@ -12,53 +12,49 @@ package org.locationtech.udig.catalog.internal.ui;
 import java.lang.reflect.Constructor;
 import java.util.Map;
 import java.util.WeakHashMap;
-
 import org.locationtech.udig.catalog.ui.workflow.State;
 import org.locationtech.udig.catalog.ui.workflow.WorkflowWizardPage;
 import org.locationtech.udig.catalog.ui.workflow.WorkflowWizardPageProvider;
 
 /**
- * Returns a unique {@link WorkflowWizardPage} for each state.  Uses the class passed to the constructor
- * as a template.
- * 
+ * Returns a unique {@link WorkflowWizardPage} for each state. Uses the class passed to the
+ * constructor as a template.
+ *
  * @author jesse
  * @since 1.1.0
  */
 public class ReflectionWorkflowWizardPageProvider implements WorkflowWizardPageProvider {
 
-    private final Map<State, WorkflowWizardPage> cache = new WeakHashMap<State, WorkflowWizardPage>();
-    private final Constructor< ? extends WorkflowWizardPage> constructor;
+  private final Map<State, WorkflowWizardPage> cache = new WeakHashMap<State, WorkflowWizardPage>();
+  private final Constructor<? extends WorkflowWizardPage> constructor;
 
-    /**
-     * 
-     * @param template
-     */
-    public ReflectionWorkflowWizardPageProvider( Class< ? extends WorkflowWizardPage> template ) {
-        try {
-            this.constructor = template.getConstructor();
-            
-            // make sure that the contructor works.
-            constructor.newInstance();
-        } catch (Exception e) {
-            throw new IllegalArgumentException("The class parameter must have a *public* 0 parameter constructor", e);
-        }
+  /** @param template */
+  public ReflectionWorkflowWizardPageProvider(Class<? extends WorkflowWizardPage> template) {
+    try {
+      this.constructor = template.getConstructor();
+
+      // make sure that the contructor works.
+      constructor.newInstance();
+    } catch (Exception e) {
+      throw new IllegalArgumentException(
+          "The class parameter must have a *public* 0 parameter constructor", e);
     }
+  }
 
-    public synchronized WorkflowWizardPage getWorkflowWizardPage( State state ) {
-        WorkflowWizardPage page = cache.get(state);
-        if( page ==  null ){
-            page = newInstance();
-            cache.put(state, page);
-        }
-        return page;
+  public synchronized WorkflowWizardPage getWorkflowWizardPage(State state) {
+    WorkflowWizardPage page = cache.get(state);
+    if (page == null) {
+      page = newInstance();
+      cache.put(state, page);
     }
+    return page;
+  }
 
-    private WorkflowWizardPage newInstance() {
-        try {
-            return constructor.newInstance();
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+  private WorkflowWizardPage newInstance() {
+    try {
+      return constructor.newInstance();
+    } catch (Exception e) {
+      throw new RuntimeException(e);
     }
-
+  }
 }

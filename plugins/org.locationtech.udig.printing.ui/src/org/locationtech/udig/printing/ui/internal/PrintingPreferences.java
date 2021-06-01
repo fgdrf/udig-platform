@@ -14,9 +14,6 @@ package org.locationtech.udig.printing.ui.internal;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.Map;
-
-import org.locationtech.udig.printing.ui.TemplateFactory;
-
 import org.eclipse.jface.preference.PreferencePage;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.layout.GridData;
@@ -27,101 +24,111 @@ import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.List;
 import org.eclipse.ui.IWorkbench;
 import org.eclipse.ui.IWorkbenchPreferencePage;
+import org.locationtech.udig.printing.ui.TemplateFactory;
 
 /**
  * Provides ...TODO summary sentence
- * <p>
- * TODO Description
- * </p><p>
- * Responsibilities:
+ *
+ * <p>TODO Description
+ *
+ * <p>Responsibilities:
+ *
  * <ul>
- * <li>
- * <li>
+ *   <li>
+ *   <li>
  * </ul>
- * </p><p>
- * Example Use:<pre><code>
+ *
+ * <p>Example Use:
+ *
+ * <pre><code>
  * PrintingPreferences x = new PrintingPreferences( ... );
  * TODO code example
  * </code></pre>
- * </p>
+ *
  * @author Richard Gould
  * @since 0.3
  */
 public class PrintingPreferences extends PreferencePage implements IWorkbenchPreferencePage {
 
-    private String defaultTemplate;
-    private List list;
-    private ArrayList templateIds;
+  private String defaultTemplate;
+  private List list;
+  private ArrayList templateIds;
 
-    /**
-     * TODO summary sentence for createContents ...
-     * 
-     * @see org.eclipse.jface.preference.PreferencePage#createContents(org.eclipse.swt.widgets.Composite)
-     * @param parent
-     * @return
-     */
-    protected Control createContents( Composite parent ) {
-        templateIds = new ArrayList();
-        
-		GridData gridData;
-		Composite composite = new Composite(parent, SWT.NULL);
-		
-		GridLayout gridLayout = new GridLayout();
-		int columns = 1;
-		gridLayout.numColumns = columns;
-		composite.setLayout(gridLayout);
-		
-		gridData = new GridData();
-		
-		Label urlLabel = new Label(composite, SWT.NONE);
-		urlLabel.setText(Messages.PrintingPreferences_label_defaultTemplate); 
-		urlLabel.setLayoutData(gridData);
+  /**
+   * TODO summary sentence for createContents ...
+   *
+   * @see
+   *     org.eclipse.jface.preference.PreferencePage#createContents(org.eclipse.swt.widgets.Composite)
+   * @param parent
+   * @return
+   */
+  protected Control createContents(Composite parent) {
+    templateIds = new ArrayList();
 
-		gridData = new GridData(GridData.FILL_HORIZONTAL);
-		
-		Map templates = PrintingPlugin.getDefault().getTemplateFactories();
+    GridData gridData;
+    Composite composite = new Composite(parent, SWT.NULL);
 
-		list = new List(composite, SWT.SINGLE|SWT.BORDER);
-		list.setLayoutData(gridData);
-		
-		Iterator iter = templates.entrySet().iterator();
-		for(int i = 0; iter.hasNext(); i++) {
-		    Map.Entry entry = (Map.Entry) iter.next();
-		    
-		    TemplateFactory templateFactory = (TemplateFactory) entry.getValue();
-		    
-		    templateIds.add(i, entry.getKey());
-		    
-		    if (defaultTemplate.equals(templateFactory.getName())) {
-		        list.select(i);
-		    }
-		    
-		    list.add(templateFactory.getName());
-		}
-				
-		return composite;
+    GridLayout gridLayout = new GridLayout();
+    int columns = 1;
+    gridLayout.numColumns = columns;
+    composite.setLayout(gridLayout);
+
+    gridData = new GridData();
+
+    Label urlLabel = new Label(composite, SWT.NONE);
+    urlLabel.setText(Messages.PrintingPreferences_label_defaultTemplate);
+    urlLabel.setLayoutData(gridData);
+
+    gridData = new GridData(GridData.FILL_HORIZONTAL);
+
+    Map templates = PrintingPlugin.getDefault().getTemplateFactories();
+
+    list = new List(composite, SWT.SINGLE | SWT.BORDER);
+    list.setLayoutData(gridData);
+
+    Iterator iter = templates.entrySet().iterator();
+    for (int i = 0; iter.hasNext(); i++) {
+      Map.Entry entry = (Map.Entry) iter.next();
+
+      TemplateFactory templateFactory = (TemplateFactory) entry.getValue();
+
+      templateIds.add(i, entry.getKey());
+
+      if (defaultTemplate.equals(templateFactory.getName())) {
+        list.select(i);
+      }
+
+      list.add(templateFactory.getName());
     }
 
-    /**
-     * TODO summary sentence for init ...
-     * 
-     * @see org.eclipse.ui.IWorkbenchPreferencePage#init(org.eclipse.ui.IWorkbench)
-     * @param workbench
-     */
-    public void init( IWorkbench workbench ) {
-        defaultTemplate = PrintingPlugin.getDefault().getPluginPreferences().getString(PrintingPlugin.PREF_DEFAULT_TEMPLATE);
-    }
+    return composite;
+  }
 
-    protected void performDefaults() {
-        super.performDefaults();
-    }
-    public boolean performOk() {
-        int selectionIndex = list.getSelectionIndex();
-        if( selectionIndex==-1 || selectionIndex>templateIds.size()-1 )
-            return super.performOk();
-        defaultTemplate = (String) templateIds.get(selectionIndex);
-        PrintingPlugin.getDefault().getPluginPreferences().setValue(PrintingPlugin.PREF_DEFAULT_TEMPLATE, defaultTemplate);
-        PrintingPlugin.getDefault().savePluginPreferences();
-        return super.performOk();
-    }
+  /**
+   * TODO summary sentence for init ...
+   *
+   * @see org.eclipse.ui.IWorkbenchPreferencePage#init(org.eclipse.ui.IWorkbench)
+   * @param workbench
+   */
+  public void init(IWorkbench workbench) {
+    defaultTemplate =
+        PrintingPlugin.getDefault()
+            .getPluginPreferences()
+            .getString(PrintingPlugin.PREF_DEFAULT_TEMPLATE);
+  }
+
+  protected void performDefaults() {
+    super.performDefaults();
+  }
+
+  public boolean performOk() {
+    int selectionIndex = list.getSelectionIndex();
+    if (selectionIndex == -1 || selectionIndex > templateIds.size() - 1) return super.performOk();
+    defaultTemplate = (String) templateIds.get(selectionIndex);
+    PrintingPlugin.getDefault()
+        .getPluginPreferences()
+        .setValue(PrintingPlugin.PREF_DEFAULT_TEMPLATE, defaultTemplate);
+    PrintingPlugin.getDefault().savePluginPreferences();
+    return super.performOk();
+  }
 }

@@ -12,22 +12,24 @@ package org.locationtech.udig.catalog;
 import java.io.IOException;
 
 /**
- * Creates Temporary Resources.  Used by the temporaryResource extension point and the {@link org.locationtech.udig.catalog.ICatalog#getTemporaryDescriptorClasses()}
- * and {@link org.locationtech.udig.catalog.ICatalog#createTemporaryResource(Object)}.
- * <p>
- * An example is in org.locationtech.udig.catalog.memory plugin.  It takes a FeatureType as the
+ * Creates Temporary Resources. Used by the temporaryResource extension point and the {@link
+ * org.locationtech.udig.catalog.ICatalog#getTemporaryDescriptorClasses()} and {@link
+ * org.locationtech.udig.catalog.ICatalog#createTemporaryResource(Object)}.
+ *
+ * <p>An example is in org.locationtech.udig.catalog.memory plugin. It takes a FeatureType as the
  * param and creates a resource that resolves to a FeatureStore that stores features of the
  * FeatureType.
- * </p>
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public interface TemporaryResourceFactory {
-    /**
-     * Creates an IGeoResource that the implements the {@link ITransientResolve} interface or resolve to that interface.
-     *
-     * @param param A object of the type that is defined in the temporaryResource extension point.  
-     * @return Creates an IGeoResource that the implements the {@link ITransientResolve} interface.
-     */
-    IGeoResource createResource( Object param ) throws IOException;
+  /**
+   * Creates an IGeoResource that the implements the {@link ITransientResolve} interface or resolve
+   * to that interface.
+   *
+   * @param param A object of the type that is defined in the temporaryResource extension point.
+   * @return Creates an IGeoResource that the implements the {@link ITransientResolve} interface.
+   */
+  IGeoResource createResource(Object param) throws IOException;
 }

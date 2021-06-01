@@ -10,48 +10,44 @@
 package org.locationtech.udig.project.ui.summary;
 
 import java.util.Collection;
-
 import org.eclipse.jface.viewers.ICellModifier;
 import org.eclipse.swt.widgets.Item;
 
 /**
- * Delegates to the {@link ICellModifier} object responsible for the modifying the
- * {@link SummaryData} object. (It is obtained from the {@link SummaryData})
- * 
+ * Delegates to the {@link ICellModifier} object responsible for the modifying the {@link
+ * SummaryData} object. (It is obtained from the {@link SummaryData})
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class SummaryCellModifier implements ICellModifier {
 
-    private Collection<SummaryData> data;
+  private Collection<SummaryData> data;
 
-    public SummaryCellModifier( Collection<SummaryData> data ) {
-        this.data = data;
+  public SummaryCellModifier(Collection<SummaryData> data) {
+    this.data = data;
+  }
+
+  public boolean canModify(Object element, String property) {
+    for (SummaryData item : data) {
+      if (item == element) return item.getModifier().canModify(element, property);
+    }
+    return false;
+  }
+
+  public Object getValue(Object element, String property) {
+    for (SummaryData item : data) {
+      if (item == element) return item.getModifier().getValue(element, property);
     }
 
-    public boolean canModify( Object element, String property ) {
-        for( SummaryData item : data ) {
-            if (item == element)
-                return item.getModifier().canModify(element, property);
-        }
-        return false;
+    return null;
+  }
+
+  public void modify(Object element, String property, Object value) {
+    for (SummaryData item : data) {
+      if (item == ((Item) element).getData()) {
+        item.getModifier().modify(element, property, value);
+      }
     }
-
-    public Object getValue( Object element, String property ) {
-        for( SummaryData item : data ) {
-            if (item == element)
-                return item.getModifier().getValue(element, property);
-        }
-
-        return null;
-    }
-
-    public void modify( Object element, String property, Object value ) {
-        for( SummaryData item : data ) {
-            if (item == ((Item)element).getData()){
-                item.getModifier().modify(element, property, value);
-            }
-        }
-    }
-
+  }
 }

@@ -10,7 +10,7 @@
 package org.locationtech.udig.tools.edit.commands.selection;
 
 import java.util.List;
-
+import org.eclipse.core.runtime.IProgressMonitor;
 import org.locationtech.udig.project.command.UndoableComposite;
 import org.locationtech.udig.project.ui.render.displayAdapter.MapMouseEvent;
 import org.locationtech.udig.tools.edit.EditState;
@@ -25,73 +25,67 @@ import org.locationtech.udig.tools.edit.support.EditBlackboard;
 import org.locationtech.udig.tools.edit.support.EditGeom;
 import org.locationtech.udig.tools.edit.support.ShapeType;
 
-import org.eclipse.core.runtime.IProgressMonitor;
-
 /**
  * This is a Deselection strategy that will write out all the changes that occurred and then set the
  * EditState to {@link EditState#CREATING}
- * 
+ *
  * @author jesse
  * @since 1.1.0
  */
 public class WriteModificationsStartEditingStrategy implements DeselectionStrategy {
 
-    private ShapeType typeToCreate;
+  private ShapeType typeToCreate;
 
-    public WriteModificationsStartEditingStrategy( ShapeType typeToCreate ) {
-        this.typeToCreate = typeToCreate;
+  public WriteModificationsStartEditingStrategy(ShapeType typeToCreate) {
+    this.typeToCreate = typeToCreate;
+  }
+
+  public void run(
+      IProgressMonitor monitor, SelectionParameter parameters, UndoableComposite commands) {
+    EditToolHandler handler = parameters.handler;
+    EditBlackboard editBlackboard = handler.getEditBlackboard(handler.getEditLayer());
+
+    if (!parameters.event.isModifierDown(MapMouseEvent.MOD1_DOWN_MASK)
+        && !parameters.event.isShiftDown()
+        && parameters.permitClear) {
+      writeModifiedFeaturesAndStartEditing(monitor, parameters, commands);
+
+      commands.addCommand(handler.getContext().getEditFactory().createNullEditFeatureCommand());
+      commands.addCommand(new ClearEditBlackboardCommand(handler, editBlackboard));
+      commands.addCommand(new SetEditStateCommand(handler, EditState.NONE));
     }
 
-    public void run( IProgressMonitor monitor, SelectionParameter parameters,
-            UndoableComposite commands ) {
-        EditToolHandler handler = parameters.handler;
-        EditBlackboard editBlackboard = handler.getEditBlackboard(handler.getEditLayer());
-
-        if (!parameters.event.isModifierDown(MapMouseEvent.MOD1_DOWN_MASK)
-                && !parameters.event.isShiftDown() && parameters.permitClear) {
-            writeModifiedFeaturesAndStartEditing(monitor, parameters, commands);
-            
-            commands.addCommand(handler.getContext().getEditFactory()
-                    .createNullEditFeatureCommand());
-            commands.addCommand(new ClearEditBlackboardCommand(handler, editBlackboard));
-            commands.addCommand(new SetEditStateCommand(handler, EditState.NONE));
-        }
-
-        if (typeToCreate != null) {
-            if (typeToCreate == ShapeType.POINT) {
-                commands.addCommand(new StartEditingCommand(handler, parameters.event,
-                        typeToCreate, handler.getCurrentState()));
-                commands.addCommand(handler.getCommand(handler.getAcceptBehaviours()));
-            } else {
-                commands.addCommand(new StartEditingCommand(handler, parameters.event,
-                        typeToCreate, EditState.CREATING));
-            }
-        }
-
+    if (typeToCreate != null) {
+      if (typeToCreate == ShapeType.POINT) {
+        commands.addCommand(
+            new StartEditingCommand(
+                handler, parameters.event, typeToCreate, handler.getCurrentState()));
+        commands.addCommand(handler.getCommand(handler.getAcceptBehaviours()));
+      } else {
+        commands.addCommand(
+            new StartEditingCommand(handler, parameters.event, typeToCreate, EditState.CREATING));
+      }
     }
+  }
 
-    private void writeModifiedFeaturesAndStartEditing( final IProgressMonitor monitor,
-            final SelectionParameter parameters, final UndoableComposite commands ) {
-        EditToolHandler handler = parameters.handler;
-        EditBlackboard editBlackboard = handler.getEditBlackboard(handler
-                .getEditLayer());
-        if (hasDirtyGeom(handler)) {
-            commands.addCommand(handler.getCommand(handler.getAcceptBehaviours()));
-            commands.addCommand(new DeselectEditGeomCommand(handler, editBlackboard.getGeoms()));
-        }
+  private void writeModifiedFeaturesAndStartEditing(
+      final IProgressMonitor monitor,
+      final SelectionParameter parameters,
+      final UndoableComposite commands) {
+    EditToolHandler handler = parameters.handler;
+    EditBlackboard editBlackboard = handler.getEditBlackboard(handler.getEditLayer());
+    if (hasDirtyGeom(handler)) {
+      commands.addCommand(handler.getCommand(handler.getAcceptBehaviours()));
+      commands.addCommand(new DeselectEditGeomCommand(handler, editBlackboard.getGeoms()));
     }
-    
-    private boolean hasDirtyGeom(EditToolHandler handler) {
-        if (handler.getCurrentGeom() != null && handler.getCurrentGeom().isChanged())
-            return true;
-        List<EditGeom> geoms = handler.getEditBlackboard(handler.getEditLayer())
-                .getGeoms();
-        for( EditGeom geom : geoms ) {
-            if (geom.isChanged())
-                return true;
-        }
-        return false;
+  }
+
+  private boolean hasDirtyGeom(EditToolHandler handler) {
+    if (handler.getCurrentGeom() != null && handler.getCurrentGeom().isChanged()) return true;
+    List<EditGeom> geoms = handler.getEditBlackboard(handler.getEditLayer()).getGeoms();
+    for (EditGeom geom : geoms) {
+      if (geom.isChanged()) return true;
     }
-
-
+    return false;
+  }
 }

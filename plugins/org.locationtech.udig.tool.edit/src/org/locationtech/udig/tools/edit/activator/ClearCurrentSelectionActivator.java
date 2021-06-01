@@ -17,36 +17,37 @@ import org.locationtech.udig.tools.edit.support.EditUtils;
 
 /**
  * Activator that clear the current selection on the editblackboard and cancel its hide status.
- * 
+ *
  * @author Aritz Dávila (www.axios.es)
  * @author Mauricio Pazos (www.axios.es)
  */
 public class ClearCurrentSelectionActivator implements Activator {
 
-    public void activate( EditToolHandler handler ) {
+  public void activate(EditToolHandler handler) {
 
-        ClearSelection clear = new ClearSelection(handler);
-        clear.run();
+    ClearSelection clear = new ClearSelection(handler);
+    clear.run();
 
-        handler.getContext().sendASyncCommand(
-                handler.getContext().getEditFactory().createSetEditFeatureCommand(null,
-                        handler.getEditLayer()));
-        EditUtils.instance.cancelHideSelection(handler.getEditLayer());
-    }
+    handler
+        .getContext()
+        .sendASyncCommand(
+            handler
+                .getContext()
+                .getEditFactory()
+                .createSetEditFeatureCommand(null, handler.getEditLayer()));
+    EditUtils.instance.cancelHideSelection(handler.getEditLayer());
+  }
 
-    public void deactivate( EditToolHandler handler ) {
-        // do nothing.
+  public void deactivate(EditToolHandler handler) {
+    // do nothing.
 
-    }
+  }
 
-    public void handleActivateError( EditToolHandler handler, Throwable error ) {
-        EditPlugin.log("Error creating and sending command", error); //$NON-NLS-1$
+  public void handleActivateError(EditToolHandler handler, Throwable error) {
+    EditPlugin.log("Error creating and sending command", error); // $NON-NLS-1$
+  }
 
-    }
-
-    public void handleDeactivateError( EditToolHandler handler, Throwable error ) {
-        EditPlugin.log("Error invalidating command", error); //$NON-NLS-1$
-
-    }
-
+  public void handleDeactivateError(EditToolHandler handler, Throwable error) {
+    EditPlugin.log("Error invalidating command", error); // $NON-NLS-1$
+  }
 }

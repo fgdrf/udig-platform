@@ -19,17 +19,18 @@ import org.eclipse.draw2d.geometry.Rectangle;
 
 /**
  * The visual component for a page
+ *
  * @author Richard Gould
  * @author jesse
  * @since 0.3
  */
 public class PageFigure extends Layer {
 
-    private static final int INSETS = 0;
+  private static final int INSETS = 0;
 
-    public PageFigure( Dimension size ) {
-        int twoInsets = INSETS * 2;
-        setBounds(new Rectangle(INSETS, INSETS, size.width + twoInsets, size.height + twoInsets));
-        setBorder(new LineBorder(ColorConstants.gray, INSETS));
-    }
+  public PageFigure(Dimension size) {
+    int twoInsets = INSETS * 2;
+    setBounds(new Rectangle(INSETS, INSETS, size.width + twoInsets, size.height + twoInsets));
+    setBorder(new LineBorder(ColorConstants.gray, INSETS));
+  }
 }

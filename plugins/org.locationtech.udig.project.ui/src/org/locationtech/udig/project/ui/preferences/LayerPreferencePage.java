@@ -19,33 +19,34 @@ import org.locationtech.udig.project.ui.internal.Messages;
 
 /**
  * Preferences for Layer elements
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class LayerPreferencePage extends FieldEditorPreferencePage
-        implements
-            IWorkbenchPreferencePage {
+    implements IWorkbenchPreferencePage {
 
-    public LayerPreferencePage(){
-        super(GRID);
-        setPreferenceStore(ProjectPlugin.getPlugin().getPreferenceStore());
-    }
-    
-    @Override
-    protected void createFieldEditors() {
-        RadioGroupFieldEditor layerSelectionColours = new RadioGroupFieldEditor(
-                   PreferenceConstants.P_HIGHLIGHT, Messages.LayerPreferences_highlight, 1, 
-                   new String[][] {
-                           {Messages.LayerPreferences_none, PreferenceConstants.P_HIGHLIGHT_NONE}, 
-                           {Messages.LayerPreferences_foreground, PreferenceConstants.P_HIGHLIGHT_FOREGROUND}, 
-                           {Messages.LayerPreferences_background, PreferenceConstants.P_HIGHLIGHT_BACKGROUND} 
-                   },
-                   getFieldEditorParent(),
-                   true);
-        addField(layerSelectionColours);
-    }
+  public LayerPreferencePage() {
+    super(GRID);
+    setPreferenceStore(ProjectPlugin.getPlugin().getPreferenceStore());
+  }
 
-    public void init( IWorkbench workbench ) {
-    }
+  @Override
+  protected void createFieldEditors() {
+    RadioGroupFieldEditor layerSelectionColours =
+        new RadioGroupFieldEditor(
+            PreferenceConstants.P_HIGHLIGHT,
+            Messages.LayerPreferences_highlight,
+            1,
+            new String[][] {
+              {Messages.LayerPreferences_none, PreferenceConstants.P_HIGHLIGHT_NONE},
+              {Messages.LayerPreferences_foreground, PreferenceConstants.P_HIGHLIGHT_FOREGROUND},
+              {Messages.LayerPreferences_background, PreferenceConstants.P_HIGHLIGHT_BACKGROUND}
+            },
+            getFieldEditorParent(),
+            true);
+    addField(layerSelectionColours);
+  }
 
+  public void init(IWorkbench workbench) {}
 }

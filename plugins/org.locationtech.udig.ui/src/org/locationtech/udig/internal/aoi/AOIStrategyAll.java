@@ -9,40 +9,37 @@
  */
 package org.locationtech.udig.internal.aoi;
 
-import org.locationtech.udig.aoi.IAOIStrategy;
-
 import org.geotools.geometry.jts.ReferencedEnvelope;
-import org.opengis.referencing.crs.CoordinateReferenceSystem;
-
 import org.locationtech.jts.geom.Geometry;
+import org.locationtech.udig.aoi.IAOIStrategy;
+import org.opengis.referencing.crs.CoordinateReferenceSystem;
 
 /**
  * Returns an empty ReferencedEnvelope so that zoom to extent goes to all
- * @author pfeiffp
  *
+ * @author pfeiffp
  */
 public class AOIStrategyAll extends IAOIStrategy {
 
-	private static String name = "All";
-	
-	@Override
-	public ReferencedEnvelope getExtent() {
-		return null;
-	}
+  private static String name = "All";
 
-	@Override
-	public Geometry getGeometry() {
-		return null;
-	}
+  @Override
+  public ReferencedEnvelope getExtent() {
+    return null;
+  }
 
-	@Override
-	public CoordinateReferenceSystem getCrs() {
-		return null;
-	}
+  @Override
+  public Geometry getGeometry() {
+    return null;
+  }
 
-	@Override
-	public String getName() {
-		return name;
-	}
+  @Override
+  public CoordinateReferenceSystem getCrs() {
+    return null;
+  }
 
+  @Override
+  public String getName() {
+    return name;
+  }
 }

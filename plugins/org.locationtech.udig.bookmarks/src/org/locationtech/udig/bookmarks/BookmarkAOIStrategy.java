@@ -9,75 +9,68 @@
  */
 package org.locationtech.udig.bookmarks;
 
-import org.locationtech.udig.aoi.AOIListener;
-import org.locationtech.udig.aoi.IAOIStrategy;
-
 import org.geotools.geometry.jts.ReferencedEnvelope;
-import org.opengis.referencing.crs.CoordinateReferenceSystem;
-
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.GeometryFactory;
+import org.locationtech.udig.aoi.AOIListener;
+import org.locationtech.udig.aoi.IAOIStrategy;
+import org.opengis.referencing.crs.CoordinateReferenceSystem;
 
 /**
- * Advertise the currently selected bookmark as a AOI (Area of Interest) for use in
- * catalog services and others.
- * 
+ * Advertise the currently selected bookmark as a AOI (Area of Interest) for use in catalog services
+ * and others.
+ *
  * @author paul.pfeiffer
  * @version 1.3.0
  */
 public class BookmarkAOIStrategy extends IAOIStrategy {
-    public static String ID = "org.locationtech.udig.bookmarks.bookmarkAOIStrategy";
-    
-    private IBookmark currentBookmark = null;
-    
-    @Override
-    public ReferencedEnvelope getExtent() {
-        if (currentBookmark != null) {
-            return currentBookmark.getEnvelope();
-        }
-        return null;
-    }
+  public static String ID = "org.locationtech.udig.bookmarks.bookmarkAOIStrategy";
 
-    @Override
-    public Geometry getGeometry() {
-        if (getExtent() != null) {
-            return new GeometryFactory().toGeometry(getExtent());
-        }
-        return null;
-    }
+  private IBookmark currentBookmark = null;
 
-    @Override
-    public CoordinateReferenceSystem getCrs() {
-        if (getExtent() != null) {
-            return getExtent().getCoordinateReferenceSystem();
-        }
-        return null;
+  @Override
+  public ReferencedEnvelope getExtent() {
+    if (currentBookmark != null) {
+      return currentBookmark.getEnvelope();
     }
+    return null;
+  }
 
-    @Override
-    public String getName() {
-        if (currentBookmark != null) {
-            return currentBookmark.getName();
-        }
-        return null;
+  @Override
+  public Geometry getGeometry() {
+    if (getExtent() != null) {
+      return new GeometryFactory().toGeometry(getExtent());
     }
+    return null;
+  }
 
-    /**
-     * @return the currentBookmark
-     */
-    public IBookmark getCurrentBookmark() {
-        return currentBookmark;
+  @Override
+  public CoordinateReferenceSystem getCrs() {
+    if (getExtent() != null) {
+      return getExtent().getCoordinateReferenceSystem();
     }
+    return null;
+  }
 
-    /**
-     * @param currentBookmark the currentBookmark to set
-     */
-    public void setCurrentBookmark( IBookmark bookmark ) {
-        if (!bookmark.equals(currentBookmark)) {
-            currentBookmark = bookmark;
-            // notify everything that is listening for a strategy change
-            this.notifyListeners( new AOIListener.Event(this));
-        }
+  @Override
+  public String getName() {
+    if (currentBookmark != null) {
+      return currentBookmark.getName();
     }
+    return null;
+  }
 
+  /** @return the currentBookmark */
+  public IBookmark getCurrentBookmark() {
+    return currentBookmark;
+  }
+
+  /** @param currentBookmark the currentBookmark to set */
+  public void setCurrentBookmark(IBookmark bookmark) {
+    if (!bookmark.equals(currentBookmark)) {
+      currentBookmark = bookmark;
+      // notify everything that is listening for a strategy change
+      this.notifyListeners(new AOIListener.Event(this));
+    }
+  }
 }

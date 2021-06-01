@@ -15,20 +15,19 @@ import com.lowagie.text.PageSize;
 import com.lowagie.text.Rectangle;
 
 /**
- * Implementation of an legal size Template in landscape mode. 
- * 
+ * Implementation of an legal size Template in landscape mode.
+ *
  * @author Andrea Antonello (www.hydrologis.com)
  */
 public class LegalLandscapeTemplate extends AbstractPrinterPageTemplate {
 
-    protected Rectangle getPaperSize() {
-        Rectangle legal = PageSize.LEGAL;
-        Rectangle legalLandscape = new Rectangle(0f, 0f, legal.getHeight(), legal.getWidth());
-        return legalLandscape;
-    }
+  protected Rectangle getPaperSize() {
+    Rectangle legal = PageSize.LEGAL;
+    Rectangle legalLandscape = new Rectangle(0f, 0f, legal.getHeight(), legal.getWidth());
+    return legalLandscape;
+  }
 
-    public String getAbbreviation() {
-        return "LegL";
-    }
-
+  public String getAbbreviation() {
+    return "LegL";
+  }
 }

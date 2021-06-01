@@ -9,19 +9,14 @@
  */
 package org.locationtech.udig.catalog.internal.wmt;
 
-
-import org.locationtech.udig.catalog.IServiceInfo;
-
-
 import org.eclipse.core.runtime.IProgressMonitor;
-
+import org.locationtech.udig.catalog.IServiceInfo;
 
 class WMTServiceInfo extends IServiceInfo {
 
-    WMTServiceInfo( WMTService service, IProgressMonitor monitor) {
-        this.title = service.getIdentifier().toString();
-        this.description = "Web Map Tiles"; //$NON-NLS-1$
-        this.keywords = new String[]{"Web Map Tiles"};         //$NON-NLS-1$
-    }
-    
+  WMTServiceInfo(WMTService service, IProgressMonitor monitor) {
+    this.title = service.getIdentifier().toString();
+    this.description = "Web Map Tiles"; // $NON-NLS-1$
+    this.keywords = new String[] {"Web Map Tiles"}; // $NON-NLS-1$
+  }
 }

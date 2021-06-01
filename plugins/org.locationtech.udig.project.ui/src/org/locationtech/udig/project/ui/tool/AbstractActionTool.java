@@ -17,80 +17,60 @@ import java.util.Set;
 
 /**
  * Abstract class for action tools.
- * 
- * 
+ *
  * @author Vitalus
  * @since UDIG 1.1
- *
  */
 public abstract class AbstractActionTool implements ActionTool {
 
-	
-	/**
-	 * Tool context.
-	 */
-    protected IToolContext context;
-    
-    private Map<String, Object> properties = new HashMap<String, Object>(5);
-    
-    /**
-     * 
-     * Tool's lifecycle listeners.
-     */
-    private Set<ToolLifecycleListener> listeners = new HashSet<ToolLifecycleListener>();
+  /** Tool context. */
+  protected IToolContext context;
 
-    
-    private boolean enabled = true;
-	
-	public AbstractActionTool() {
-	}
-	
-    /**
-     * @see org.locationtech.udig.project.ui.tool.Tool#setContext(org.locationtech.udig.project.ui.tool.ToolContext)
-     */
-    public void setContext( IToolContext toolContext ) {
-    	this.context = toolContext;
-    }
+  private Map<String, Object> properties = new HashMap<String, Object>(5);
 
-    /**
-     * @see org.locationtech.udig.project.ui.tool.Tool#getContext()
-     */
-	public IToolContext getContext() {
-		return context;
-	}
+  /** Tool's lifecycle listeners. */
+  private Set<ToolLifecycleListener> listeners = new HashSet<ToolLifecycleListener>();
 
-    /**
-     * @see org.locationtech.udig.project.ui.tool.Tool#getProperty()
-     */
-	public Object getProperty(String key) {
-		return properties.get(key);
+  private boolean enabled = true;
 
-	}
+  public AbstractActionTool() {}
 
-    /**
-     * @see org.locationtech.udig.project.ui.tool.Tool#setProperty()
-     */
-	public void setProperty(String key, Object value) {
-		properties.put(key, value);
-	}
-    
-	
-	public boolean isEnabled() {
-		return enabled;
-	}
-	public void setEnabled(boolean enabled) {
-		this.enabled = enabled;
-	}
+  /**
+   * @see
+   *     org.locationtech.udig.project.ui.tool.Tool#setContext(org.locationtech.udig.project.ui.tool.ToolContext)
+   */
+  public void setContext(IToolContext toolContext) {
+    this.context = toolContext;
+  }
 
-	public void addListener(ToolLifecycleListener listener) {
-		listeners.add(listener);
-		
-	}
+  /** @see org.locationtech.udig.project.ui.tool.Tool#getContext() */
+  public IToolContext getContext() {
+    return context;
+  }
 
-	public void removeListener(ToolLifecycleListener listener) {
-		listeners.remove(listener);
-		
-	}
-    
+  /** @see org.locationtech.udig.project.ui.tool.Tool#getProperty() */
+  public Object getProperty(String key) {
+    return properties.get(key);
+  }
 
+  /** @see org.locationtech.udig.project.ui.tool.Tool#setProperty() */
+  public void setProperty(String key, Object value) {
+    properties.put(key, value);
+  }
+
+  public boolean isEnabled() {
+    return enabled;
+  }
+
+  public void setEnabled(boolean enabled) {
+    this.enabled = enabled;
+  }
+
+  public void addListener(ToolLifecycleListener listener) {
+    listeners.add(listener);
+  }
+
+  public void removeListener(ToolLifecycleListener listener) {
+    listeners.remove(listener);
+  }
 }

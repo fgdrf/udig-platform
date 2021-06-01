@@ -10,7 +10,6 @@
 package org.locationtech.udig.project.internal.impl;
 
 import java.io.IOException;
-
 import org.locationtech.udig.catalog.IGeoResourceInfo;
 import org.locationtech.udig.project.interceptor.LayerInterceptor;
 import org.locationtech.udig.project.internal.Layer;
@@ -18,40 +17,40 @@ import org.locationtech.udig.ui.ProgressManager;
 
 /**
  * Sets the name of a newly created layer.
- * 
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class SetLayerNameInterceptor implements LayerInterceptor {
 
-    public void run( Layer layer ) {
-        try {
-            IGeoResourceInfo info = layer.getGeoResource().getInfo(ProgressManager.instance().get());
-            nameLayer(info, layer);
-        } catch (IOException e) {
-            //shouldn't happen
-            throw (RuntimeException) new RuntimeException( ).initCause( e );
-        }
+  public void run(Layer layer) {
+    try {
+      IGeoResourceInfo info = layer.getGeoResource().getInfo(ProgressManager.instance().get());
+      nameLayer(info, layer);
+    } catch (IOException e) {
+      // shouldn't happen
+      throw (RuntimeException) new RuntimeException().initCause(e);
     }
+  }
 
-    /**
-     * Goes through some options for create a layer's default name.
-     * <ol>
-     * <li>info.getTitle() - long title; not the best but is at least human readable
-     * <li>info.getName() - internal name - not really considered human readable
-     *
-     * @param info
-     * @param layer
-     */
-    private void nameLayer( IGeoResourceInfo info, Layer layer ) {
-        String label = info.getTitle(); // may be empty?
-        if( label == null || label.trim().length() == 0){
-            label = info.getName(); // really should not be empty?
-        }
-        if( label == null || label.trim().length() == 0){
-            label = "newLayer";
-        }
-        layer.setName(label);
+  /**
+   * Goes through some options for create a layer's default name.
+   *
+   * <ol>
+   *   <li>info.getTitle() - long title; not the best but is at least human readable
+   *   <li>info.getName() - internal name - not really considered human readable
+   *
+   * @param info
+   * @param layer
+   */
+  private void nameLayer(IGeoResourceInfo info, Layer layer) {
+    String label = info.getTitle(); // may be empty?
+    if (label == null || label.trim().length() == 0) {
+      label = info.getName(); // really should not be empty?
     }
-
+    if (label == null || label.trim().length() == 0) {
+      label = "newLayer";
+    }
+    layer.setName(label);
+  }
 }

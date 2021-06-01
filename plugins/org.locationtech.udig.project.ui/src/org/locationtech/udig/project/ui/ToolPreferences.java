@@ -19,27 +19,32 @@ import org.locationtech.udig.project.ui.preferences.PreferenceConstants;
 
 /**
  * Preference page for all tools.
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class ToolPreferences extends FieldEditorPreferencePage implements IWorkbenchPreferencePage {
-    
-    //attributes are usually utilized during modal tools actions
-    private StringFieldEditor featureAttributeName;
 
-    public ToolPreferences(){
-        super(GRID);
-        setPreferenceStore(ProjectUIPlugin.getDefault().getPreferenceStore());
-    }
+  // attributes are usually utilized during modal tools actions
+  private StringFieldEditor featureAttributeName;
 
-    @Override
-    protected void createFieldEditors() {
-        featureAttributeName = new StringFieldEditor(PreferenceConstants.FEATURE_ATTRIBUTE_NAME, Messages.Feature_Attribute_Name, getFieldEditorParent());
-        addField(featureAttributeName);
-        featureAttributeName.getLabelControl(getFieldEditorParent()).setToolTipText(Messages.Feature_Attribute_Name_tooltip);
-    }
+  public ToolPreferences() {
+    super(GRID);
+    setPreferenceStore(ProjectUIPlugin.getDefault().getPreferenceStore());
+  }
 
-    public void init( IWorkbench workbench ) {
-    }
+  @Override
+  protected void createFieldEditors() {
+    featureAttributeName =
+        new StringFieldEditor(
+            PreferenceConstants.FEATURE_ATTRIBUTE_NAME,
+            Messages.Feature_Attribute_Name,
+            getFieldEditorParent());
+    addField(featureAttributeName);
+    featureAttributeName
+        .getLabelControl(getFieldEditorParent())
+        .setToolTipText(Messages.Feature_Attribute_Name_tooltip);
+  }
 
+  public void init(IWorkbench workbench) {}
 }

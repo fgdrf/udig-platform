@@ -13,35 +13,37 @@ import org.locationtech.udig.issues.IIssuesManager;
 
 /**
  * Encapsulates data about IssuesManager event occurrance.
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class IssuesManagerEvent {
-    private IIssuesManager source;
-    private IssuesManagerEventType type;
-    private Object newValue;
-    private Object oldValue;
+  private IIssuesManager source;
+  private IssuesManagerEventType type;
+  private Object newValue;
+  private Object oldValue;
 
-    public IssuesManagerEvent( IIssuesManager source, IssuesManagerEventType type, Object newValue, Object oldValue){
-        this.source=source;
-        this.type=type;
-        this.newValue=newValue;
-        this.oldValue=oldValue;
-    }
+  public IssuesManagerEvent(
+      IIssuesManager source, IssuesManagerEventType type, Object newValue, Object oldValue) {
+    this.source = source;
+    this.type = type;
+    this.newValue = newValue;
+    this.oldValue = oldValue;
+  }
 
-    public Object getNewValue() {
-        return newValue;
-    }
+  public Object getNewValue() {
+    return newValue;
+  }
 
-    public Object getOldValue() {
-        return oldValue;
-    }
+  public Object getOldValue() {
+    return oldValue;
+  }
 
-    public IIssuesManager getSource() {
-        return source;
-    }
+  public IIssuesManager getSource() {
+    return source;
+  }
 
-    public IssuesManagerEventType getType() {
-        return type;
-    }
+  public IssuesManagerEventType getType() {
+    return type;
+  }
 }

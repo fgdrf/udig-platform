@@ -12,89 +12,90 @@ package org.locationtech.udig.project.internal.render.impl;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-
+import org.eclipse.core.runtime.CoreException;
+import org.eclipse.core.runtime.IConfigurationElement;
+import org.eclipse.core.runtime.IExtension;
 import org.locationtech.udig.core.internal.ExtensionPointProcessor;
 import org.locationtech.udig.project.render.AbstractRenderMetrics;
 import org.locationtech.udig.project.render.IRenderContext;
 import org.locationtech.udig.project.render.IRenderMetricsFactory;
 import org.locationtech.udig.project.render.IRenderer;
 
-import org.eclipse.core.runtime.CoreException;
-import org.eclipse.core.runtime.IConfigurationElement;
-import org.eclipse.core.runtime.IExtension;
-
 /**
- *
  * This class creates a list of render metric factories that are registered.
- * 
- * 
+ *
  * @author Emily Gouge
  * @since 1.2.0
  */
-public class RenderMetricsFactoryExtensionPointProcessor  implements ExtensionPointProcessor {
-     
-    private List<IRenderMetricsFactory> rFactories = new ArrayList<IRenderMetricsFactory>();
+public class RenderMetricsFactoryExtensionPointProcessor implements ExtensionPointProcessor {
 
+  private List<IRenderMetricsFactory> rFactories = new ArrayList<IRenderMetricsFactory>();
 
-    /**
-     * Creates an new instance of Processor
-     * 
-     * @param layer The layer which needs to be rendered
-     */
-    public RenderMetricsFactoryExtensionPointProcessor() {
+  /**
+   * Creates an new instance of Processor
+   *
+   * @param layer The layer which needs to be rendered
+   */
+  public RenderMetricsFactoryExtensionPointProcessor() {}
+
+  /**
+   * @see
+   *     org.locationtech.udig.core.internal.ExtensionPointProcessor#process(org.eclipse.core.runtime.IExtension,
+   *     org.eclipse.core.runtime.IConfigurationElement)
+   */
+  public void process(IExtension extension, IConfigurationElement element) {
+
+    try {
+      IRenderMetricsFactory createExecutableExtension =
+          (IRenderMetricsFactory) element.createExecutableExtension("class"); // $NON-NLS-1$
+
+      InternalRenderMetricsFactory metricsFactory =
+          new InternalRenderMetricsFactory(createExecutableExtension, element);
+      rFactories.add(
+          new IdRenderMetricsFactory(
+              metricsFactory,
+              element.getNamespaceIdentifier()
+                  + "."
+                  + element.getAttribute("id"))); // $NON-NLS-1$ //$NON-NLS-2$);
+
+    } catch (CoreException e) {
+      throw (RuntimeException) new RuntimeException().initCause(e);
+    }
+  }
+
+  public List<IRenderMetricsFactory> getRFactories() {
+    return rFactories;
+  }
+
+  /**
+   * A wrapper class that tracks an id with the render metrics factory extension processor.
+   *
+   * @author Emily Gouge
+   * @since 1.2.0
+   */
+  public static class IdRenderMetricsFactory implements IRenderMetricsFactory {
+    private IRenderMetricsFactory renderMetricsFactory = null;
+    private String id = null;
+
+    public IdRenderMetricsFactory(IRenderMetricsFactory factory, String id) {
+      this.id = id;
+      this.renderMetricsFactory = factory;
     }
 
-    /**
-     * @see org.locationtech.udig.core.internal.ExtensionPointProcessor#process(org.eclipse.core.runtime.IExtension,
-     *      org.eclipse.core.runtime.IConfigurationElement)
-     */
-    public void process( IExtension extension, IConfigurationElement element ) {
-
-        try {
-            IRenderMetricsFactory createExecutableExtension = (IRenderMetricsFactory) element.createExecutableExtension("class"); //$NON-NLS-1$
-            
-            InternalRenderMetricsFactory metricsFactory = new InternalRenderMetricsFactory(createExecutableExtension, element);             
-            rFactories.add(new IdRenderMetricsFactory(metricsFactory, element.getNamespaceIdentifier() + "." + element.getAttribute("id"))); //$NON-NLS-1$ //$NON-NLS-2$);
-            
-        } catch (CoreException e) {
-            throw (RuntimeException)new RuntimeException().initCause(e);
-        } 
+    public boolean canRender(IRenderContext context) throws IOException {
+      return this.renderMetricsFactory.canRender(context);
     }
 
-    public List<IRenderMetricsFactory> getRFactories() {
-        return rFactories;
+    public AbstractRenderMetrics createMetrics(IRenderContext context) {
+      return this.renderMetricsFactory.createMetrics(context);
     }
 
-    /**
-     * A wrapper class that tracks an id with the render metrics factory
-     * extension processor. 
-     * 
-     * @author Emily Gouge
-     * @since 1.2.0
-     */
-    public static class IdRenderMetricsFactory implements IRenderMetricsFactory{
-        private IRenderMetricsFactory renderMetricsFactory = null;
-        private String id = null;
-        
-        public IdRenderMetricsFactory(IRenderMetricsFactory factory , String id){
-            this.id = id;
-            this.renderMetricsFactory = factory;
-        }
-
-        public boolean canRender( IRenderContext context ) throws IOException {
-            return this.renderMetricsFactory.canRender(context);
-        }
-
-        public AbstractRenderMetrics createMetrics( IRenderContext context ) {
-            return this.renderMetricsFactory.createMetrics(context);
-        }
-
-        public Class< ? extends IRenderer> getRendererType() {
-            return this.renderMetricsFactory.getRendererType();
-        }
-        
-        public String getId(){
-            return this.id;
-        }
+    public Class<? extends IRenderer> getRendererType() {
+      return this.renderMetricsFactory.getRendererType();
     }
+
+    public String getId() {
+      return this.id;
+    }
+  }
 }

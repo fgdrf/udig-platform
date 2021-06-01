@@ -12,5 +12,5 @@ package org.locationtech.udig.ui;
 import org.eclipse.swt.dnd.Transfer;
 
 public interface TransferFactory {
-	public Transfer[] getTransfers();
+  public Transfer[] getTransfers();
 }

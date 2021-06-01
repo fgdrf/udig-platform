@@ -16,138 +16,128 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
-
+import org.geotools.gce.arcgrid.ArcGridFormat;
+import org.geotools.gce.arcgrid.ArcGridFormatFactory;
 import org.locationtech.udig.catalog.IService;
 import org.locationtech.udig.catalog.ServiceExtension;
 import org.locationtech.udig.catalog.URLUtils;
 
-import org.geotools.gce.arcgrid.ArcGridFormat;
-import org.geotools.gce.arcgrid.ArcGridFormatFactory;
-
 public class ArcGridServiceExtension implements ServiceExtension {
-	private static ArcGridFormat format;
-	private static ArcGridFormatFactory factory;
-	
-	public final static String URL_PARAM = "URL"; //$NON-NLS-1$
-    public static final String TYPE = "arcgrid"; //$NON-NLS-1$
-	
-	public ArcGridServiceExtension() {
-		super();
-	}
+  private static ArcGridFormat format;
+  private static ArcGridFormatFactory factory;
 
-	public Map<String, Serializable> createParams(URL url) {		
-		if (!canProcess(url))
-			return null;
-		
-		Map<String, Serializable> params = new HashMap<String, Serializable>();
-        if (url != null)
-            params.put(URL_PARAM, url);
-        
-        return params;
-	}
+  public static final String URL_PARAM = "URL"; // $NON-NLS-1$
+  public static final String TYPE = "arcgrid"; // $NON-NLS-1$
 
-	public IService createService(URL url, Map<String, Serializable> params) {
-		URL url2 = url;
-		if (url2 == null)
-			url2 = extractURL(params);
-		
-		if (!canProcess(url2))
-			return null;
-		
-		ArcGridServiceImplementation service = new ArcGridServiceImplementation(url2, getFactory());
-		
-		return service;
-	}
-	
-	private boolean canProcess(URL url) {
-		if (reasonForFailure(url) == null)
-			return true;
-		return false;
-	}
-	
-	public String reasonForFailure(URL url) {
-		String msg;
-		
-		if (url == null) {
-			msg = "URL = null";
-			return msg;
-		}
-		
-		if (!isSupportedExtension(url)) {
-			msg = "Unsupported extension";
-			return msg;
-		}
-		
-		File file = URLUtils.urlToFile(url);
-		if (!file.exists()){
-			msg = "file doesn't exist";
-			return msg;		
-		}
-		
-		msg = arcGridFile(file);
-		if (msg != null) {
-			return msg;
-		}
-		
-		try {
-			if (!getFormat().accepts(file)) {
-				msg = "Unknown format";
-				return msg;
-			}				
-		} catch (RuntimeException e) {
-			msg = "Unknown format";
-			return msg;
-		}
-		
-		return null;
-	}
+  public ArcGridServiceExtension() {
+    super();
+  }
 
-	private boolean isSupportedExtension(URL url) {
-		String file = url.getFile();
-		file = file.toLowerCase();
-		
-		return(file.endsWith(".asc") || file.endsWith(".grd") || file.endsWith(".asc.gz") );
-	}
+  public Map<String, Serializable> createParams(URL url) {
+    if (!canProcess(url)) return null;
 
-	private String arcGridFile(File file) {
-		return null;
-	}
+    Map<String, Serializable> params = new HashMap<String, Serializable>();
+    if (url != null) params.put(URL_PARAM, url);
 
-	private static ArcGridFormat getFormat() {
-		if (format == null)
-			format = (ArcGridFormat) getFactory().createFormat();
-		
-		return format;
-	}
+    return params;
+  }
 
-	private static ArcGridFormatFactory getFactory() {
-		if (factory == null)
-			factory = new ArcGridFormatFactory();
-		
-		return factory;
-	}
+  public IService createService(URL url, Map<String, Serializable> params) {
+    URL url2 = url;
+    if (url2 == null) url2 = extractURL(params);
 
-	private URL extractURL(Map<String, Serializable> params) {
-		URL url;
-		
-		if (params.containsKey(URL_PARAM)) {
-			Object param = params.get(URL_PARAM);
-			if (param instanceof String) {
-				try {
-					url = new URL((String) param);
-				} catch (MalformedURLException e) {
-					return null;
-				}
-			} else if (param instanceof URL) {
-				url = (URL) param;
-			} else {
-				return null;
-			}
-		} else {
-			return null;
-		}
-		
-		return url;
-	}
+    if (!canProcess(url2)) return null;
 
+    ArcGridServiceImplementation service = new ArcGridServiceImplementation(url2, getFactory());
+
+    return service;
+  }
+
+  private boolean canProcess(URL url) {
+    if (reasonForFailure(url) == null) return true;
+    return false;
+  }
+
+  public String reasonForFailure(URL url) {
+    String msg;
+
+    if (url == null) {
+      msg = "URL = null";
+      return msg;
+    }
+
+    if (!isSupportedExtension(url)) {
+      msg = "Unsupported extension";
+      return msg;
+    }
+
+    File file = URLUtils.urlToFile(url);
+    if (!file.exists()) {
+      msg = "file doesn't exist";
+      return msg;
+    }
+
+    msg = arcGridFile(file);
+    if (msg != null) {
+      return msg;
+    }
+
+    try {
+      if (!getFormat().accepts(file)) {
+        msg = "Unknown format";
+        return msg;
+      }
+    } catch (RuntimeException e) {
+      msg = "Unknown format";
+      return msg;
+    }
+
+    return null;
+  }
+
+  private boolean isSupportedExtension(URL url) {
+    String file = url.getFile();
+    file = file.toLowerCase();
+
+    return (file.endsWith(".asc") || file.endsWith(".grd") || file.endsWith(".asc.gz"));
+  }
+
+  private String arcGridFile(File file) {
+    return null;
+  }
+
+  private static ArcGridFormat getFormat() {
+    if (format == null) format = (ArcGridFormat) getFactory().createFormat();
+
+    return format;
+  }
+
+  private static ArcGridFormatFactory getFactory() {
+    if (factory == null) factory = new ArcGridFormatFactory();
+
+    return factory;
+  }
+
+  private URL extractURL(Map<String, Serializable> params) {
+    URL url;
+
+    if (params.containsKey(URL_PARAM)) {
+      Object param = params.get(URL_PARAM);
+      if (param instanceof String) {
+        try {
+          url = new URL((String) param);
+        } catch (MalformedURLException e) {
+          return null;
+        }
+      } else if (param instanceof URL) {
+        url = (URL) param;
+      } else {
+        return null;
+      }
+    } else {
+      return null;
+    }
+
+    return url;
+  }
 }

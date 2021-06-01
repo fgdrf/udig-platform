@@ -11,24 +11,20 @@ package org.locationtech.udig.tool.info;
 
 import org.locationtech.udig.project.ILayer;
 
-/**
- * Class to carry coverage point infos.
- */
+/** Class to carry coverage point infos. */
 public abstract class CoveragePointInfo {
 
-    /**
-     * Layer responsible for providing this information.
-     */
-    ILayer layer;
+  /** Layer responsible for providing this information. */
+  ILayer layer;
 
-    /** Construct an LayerPointInfo for the provided Layer */
-    public CoveragePointInfo( ILayer layer ) {
-        this.layer = layer;
-    }
+  /** Construct an LayerPointInfo for the provided Layer */
+  public CoveragePointInfo(ILayer layer) {
+    this.layer = layer;
+  }
 
-    public ILayer getLayer() {
-        return layer;
-    }
+  public ILayer getLayer() {
+    return layer;
+  }
 
-    public abstract String getInfo();
+  public abstract String getInfo();
 }

@@ -37,75 +37,73 @@ import org.opengis.feature.simple.SimpleFeatureType;
 import org.opengis.filter.Filter;
 import org.opengis.filter.FilterFactory2;
 
-
 public class MakeHole implements IOp {
 
-    /**
-     * Calls a command which makes a spatial filter and puts it on the 
-     * styleBlackboard
-     */
-    public void op( Display display, Object target, IProgressMonitor monitor ) throws Exception {
-        final ILayer layer = (ILayer) target;
-        final IMap map = layer.getMap();
+  /** Calls a command which makes a spatial filter and puts it on the styleBlackboard */
+  public void op(Display display, Object target, IProgressMonitor monitor) throws Exception {
+    final ILayer layer = (ILayer) target;
+    final IMap map = layer.getMap();
 
-        //get all selected features
-        Query query = new Query(layer.getSchema().getTypeName(), layer.getFilter());
-        
-        FeatureSource<SimpleFeatureType, SimpleFeature> featureSource = layer.getResource(FeatureSource.class, new SubProgressMonitor(monitor, 1)); 
-        FeatureCollection<SimpleFeatureType, SimpleFeature>  features = featureSource.getFeatures(query);
-        
-        //combine them into one large polygon
-        final Geometry union[] = new Geometry[1];
-        features.accepts( new FeatureVisitor(){
-            public void visit( Feature feature ) {
-                SimpleFeature simple = (SimpleFeature) feature;
-                Geometry geometry = (Geometry ) simple.getDefaultGeometry();
-                if( union[0] == null ){
-                    union[0] = geometry;
-                }
-                else {
-                    union[0] = union[0].union( geometry );
-                }
-            }                    
-        }, GeoToolsAdapters.progress(monitor) );
-        
-        final Geometry hole = union[0];
-        
-        MapCommand drillHoleCommand = new AbstractCommand(){
-            
-            public void run( IProgressMonitor monitor ) throws Exception {
-                for( Layer targetLayer : getMap().getLayersInternal() ){
-                    //make hole filter for target layer
-                    if( targetLayer == layer ){
-                        continue; // skip the source layer (because that would be silly)
-                    }
-                    SimpleFeatureType targetType = targetLayer.getSchema();
-                    if( targetType == null ){
-                        // must be a grid coverage or something
-                        continue;
-                    }
-                    String targetGeomName = targetType.getGeometryDescriptor().getLocalName();
-    
-                    FilterFactory2 ff = CommonFactoryFinder.getFilterFactory2( GeoTools.getDefaultHints() );
-                    Filter cut= ff.not( ff.within( ff.property( targetGeomName ), ff.literal(hole) ) );
-                    
-                    //put it on style blackboard
-                    //Key:  ProjectBlackboardConstants    String LAYER__DATA_QUERY = "org.locationtech.udig.project.view"; //$NON-NLS-1$
-                    IStyleBlackboard styleBlackboard = layer.getStyleBlackboard();
-                    styleBlackboard.put(ProjectBlackboardConstants.LAYER__DATA_QUERY, cut);
-                }
-            }
+    // get all selected features
+    Query query = new Query(layer.getSchema().getTypeName(), layer.getFilter());
 
-            public Command copy() {
-                return this;
-            }
+    FeatureSource<SimpleFeatureType, SimpleFeature> featureSource =
+        layer.getResource(FeatureSource.class, new SubProgressMonitor(monitor, 1));
+    FeatureCollection<SimpleFeatureType, SimpleFeature> features = featureSource.getFeatures(query);
 
-            public String getName() {
-                return "Create Hole Command"; //$NON-NLS-1$
+    // combine them into one large polygon
+    final Geometry union[] = new Geometry[1];
+    features.accepts(
+        new FeatureVisitor() {
+          public void visit(Feature feature) {
+            SimpleFeature simple = (SimpleFeature) feature;
+            Geometry geometry = (Geometry) simple.getDefaultGeometry();
+            if (union[0] == null) {
+              union[0] = geometry;
+            } else {
+              union[0] = union[0].union(geometry);
             }
-            
+          }
+        },
+        GeoToolsAdapters.progress(monitor));
+
+    final Geometry hole = union[0];
+
+    MapCommand drillHoleCommand =
+        new AbstractCommand() {
+
+          public void run(IProgressMonitor monitor) throws Exception {
+            for (Layer targetLayer : getMap().getLayersInternal()) {
+              // make hole filter for target layer
+              if (targetLayer == layer) {
+                continue; // skip the source layer (because that would be silly)
+              }
+              SimpleFeatureType targetType = targetLayer.getSchema();
+              if (targetType == null) {
+                // must be a grid coverage or something
+                continue;
+              }
+              String targetGeomName = targetType.getGeometryDescriptor().getLocalName();
+
+              FilterFactory2 ff = CommonFactoryFinder.getFilterFactory2(GeoTools.getDefaultHints());
+              Filter cut = ff.not(ff.within(ff.property(targetGeomName), ff.literal(hole)));
+
+              // put it on style blackboard
+              // Key:  ProjectBlackboardConstants    String LAYER__DATA_QUERY =
+              // "org.locationtech.udig.project.view"; //$NON-NLS-1$
+              IStyleBlackboard styleBlackboard = layer.getStyleBlackboard();
+              styleBlackboard.put(ProjectBlackboardConstants.LAYER__DATA_QUERY, cut);
+            }
+          }
+
+          public Command copy() {
+            return this;
+          }
+
+          public String getName() {
+            return "Create Hole Command"; //$NON-NLS-1$
+          }
         };
-        map.sendCommandSync( drillHoleCommand );
-    }
-
+    map.sendCommandSync(drillHoleCommand);
+  }
 }

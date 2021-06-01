@@ -10,6 +10,7 @@
  */
 package org.locationtech.udig.style.cache;
 
+import net.miginfocom.swt.MigLayout;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.events.SelectionAdapter;
 import org.eclipse.swt.events.SelectionEvent;
@@ -23,93 +24,94 @@ import org.locationtech.udig.project.internal.Layer;
 import org.locationtech.udig.style.IStyleConfigurator;
 import org.opengis.coverage.grid.GridCoverage;
 
-import net.miginfocom.swt.MigLayout;
-
 public class CacheConfigurator extends IStyleConfigurator {
 
-    protected Button cacheCheckbox;
-    protected boolean wasSelected;
-    
-    private SelectionListener listener = new SelectionAdapter(){
-        public void widgetSelected( SelectionEvent e ) {
-            boolean isSelected = cacheCheckbox.getSelection();
-            valueChanged( wasSelected, isSelected );
+  protected Button cacheCheckbox;
+  protected boolean wasSelected;
+
+  private SelectionListener listener =
+      new SelectionAdapter() {
+        public void widgetSelected(SelectionEvent e) {
+          boolean isSelected = cacheCheckbox.getSelection();
+          valueChanged(wasSelected, isSelected);
         }
-    };
+      };
 
-    public CacheConfigurator() {
-    }
+  public CacheConfigurator() {}
 
-    @Override
-    public boolean canStyle( Layer aLayer ) {
-        if (aLayer.hasResource(GridCoverage.class) || aLayer.hasResource(FeatureSource.class)
-                || aLayer.hasResource(AbstractGridCoverage2DReader.class)){
-            return true;
-        }
-        return false;
+  @Override
+  public boolean canStyle(Layer aLayer) {
+    if (aLayer.hasResource(GridCoverage.class)
+        || aLayer.hasResource(FeatureSource.class)
+        || aLayer.hasResource(AbstractGridCoverage2DReader.class)) {
+      return true;
     }
+    return false;
+  }
 
-    protected boolean getStyle(){
-        Layer layer = getLayer();
-        assert( canStyle( layer ));
-        
-        Boolean isCached = (Boolean) getStyleBlackboard().get( CacheContent.ID );
-        
-        if( isCached == null ){
-            isCached = false;
-            getStyleBlackboard().put(CacheContent.ID, isCached );
-        }
-        return isCached;
-    }
-    
-    @Override
-    public void createControl( Composite parent ) {
-        parent.setLayout(new MigLayout("", "[right]rel[left, grow]", "30"));
-        
-        Label label = new Label( parent, SWT.NONE );
-        label.setText("Cache");
-        
-        cacheCheckbox = new Button( parent, SWT.CHECK);
-        cacheCheckbox.setLayoutData("span,wrap");
-        
-        cacheCheckbox.addSelectionListener(listener);
-    }
+  protected boolean getStyle() {
+    Layer layer = getLayer();
+    assert (canStyle(layer));
 
-    protected void valueChanged( boolean oldValue, boolean newValue ) {
-        if( oldValue != newValue ){
-            getStyleBlackboard().put(CacheContent.ID, newValue );
-        }        
-    }
+    Boolean isCached = (Boolean) getStyleBlackboard().get(CacheContent.ID);
 
-    @Override
-    protected void refresh() {
-        if( cacheCheckbox == null || cacheCheckbox.isDisposed() ){
-            return;
-        }
-        final boolean style = getStyle();
-        cacheCheckbox.getDisplay().asyncExec(new Runnable(){
-            public void run() {
-                if( cacheCheckbox == null || cacheCheckbox.isDisposed() ){
-                    return; // nothing to do widget is gone
+    if (isCached == null) {
+      isCached = false;
+      getStyleBlackboard().put(CacheContent.ID, isCached);
+    }
+    return isCached;
+  }
+
+  @Override
+  public void createControl(Composite parent) {
+    parent.setLayout(new MigLayout("", "[right]rel[left, grow]", "30"));
+
+    Label label = new Label(parent, SWT.NONE);
+    label.setText("Cache");
+
+    cacheCheckbox = new Button(parent, SWT.CHECK);
+    cacheCheckbox.setLayoutData("span,wrap");
+
+    cacheCheckbox.addSelectionListener(listener);
+  }
+
+  protected void valueChanged(boolean oldValue, boolean newValue) {
+    if (oldValue != newValue) {
+      getStyleBlackboard().put(CacheContent.ID, newValue);
+    }
+  }
+
+  @Override
+  protected void refresh() {
+    if (cacheCheckbox == null || cacheCheckbox.isDisposed()) {
+      return;
+    }
+    final boolean style = getStyle();
+    cacheCheckbox
+        .getDisplay()
+        .asyncExec(
+            new Runnable() {
+              public void run() {
+                if (cacheCheckbox == null || cacheCheckbox.isDisposed()) {
+                  return; // nothing to do widget is gone
                 }
-                if( style != cacheCheckbox.getSelection() ){
-                    cacheCheckbox.removeSelectionListener(listener);
-                    cacheCheckbox.setSelection(style);
-                    wasSelected = style;
-                    cacheCheckbox.addSelectionListener(listener);
+                if (style != cacheCheckbox.getSelection()) {
+                  cacheCheckbox.removeSelectionListener(listener);
+                  cacheCheckbox.setSelection(style);
+                  wasSelected = style;
+                  cacheCheckbox.addSelectionListener(listener);
                 }
-            }
-        });
-    }
-    
-    @Override
-    public void dispose() {
-        if( cacheCheckbox != null ){
-            cacheCheckbox.removeSelectionListener(listener);
-            cacheCheckbox.dispose();
-            cacheCheckbox = null;
-        }
-        super.dispose();
-    }
+              }
+            });
+  }
 
+  @Override
+  public void dispose() {
+    if (cacheCheckbox != null) {
+      cacheCheckbox.removeSelectionListener(listener);
+      cacheCheckbox.dispose();
+      cacheCheckbox = null;
+    }
+    super.dispose();
+  }
 }

@@ -9,31 +9,30 @@
  */
 package org.locationtech.udig.catalog.internal.wmt.ui.wizard.controls;
 
-import org.locationtech.udig.catalog.IService;
-
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
+import org.locationtech.udig.catalog.IService;
 
 /**
  * Used inside the wizard to display informations about an TreeItem.
- * 
+ *
  * @author to.srwn
  * @since 1.1.0
  */
 public abstract class WMTWizardControl {
-    protected Control control;
-    
-    protected abstract Control buildControl(Composite composite);
-    
-    public synchronized Control getControl(Composite composite) {
-        if (control == null) {
-            control = buildControl(composite);
-        }
-        
-        return control;
+  protected Control control;
+
+  protected abstract Control buildControl(Composite composite);
+
+  public synchronized Control getControl(Composite composite) {
+    if (control == null) {
+      control = buildControl(composite);
     }
-    
-    public IService getService() {
-        return null;
-    }
+
+    return control;
+  }
+
+  public IService getService() {
+    return null;
+  }
 }

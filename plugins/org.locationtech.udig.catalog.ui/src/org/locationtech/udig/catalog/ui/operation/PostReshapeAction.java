@@ -13,10 +13,10 @@ import org.locationtech.udig.catalog.IGeoResource;
 
 /**
  * A strategy for performing an action after a reshape operation has taken place.
- * 
+ *
  * @author jesse
  * @since 1.1.0
  */
 public interface PostReshapeAction {
-    void execute( IGeoResource original, IGeoResource reshaped );
+  void execute(IGeoResource original, IGeoResource reshaped);
 }

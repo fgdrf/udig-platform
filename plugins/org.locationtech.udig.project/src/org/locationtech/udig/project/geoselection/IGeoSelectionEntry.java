@@ -11,11 +11,8 @@
 package org.locationtech.udig.project.geoselection;
 
 public interface IGeoSelectionEntry {
-    
-    
-    public String getContext();
-    
-    public IGeoSelection getSelection();
 
+  public String getContext();
 
+  public IGeoSelection getSelection();
 }

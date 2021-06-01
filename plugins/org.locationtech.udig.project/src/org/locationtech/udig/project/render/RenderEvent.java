@@ -15,37 +15,40 @@ import org.locationtech.udig.project.internal.render.RenderingCoordinator;
 
 /**
  * Encapsulates an rendering event.
- * 
+ *
  * @author Jesse
  * @since 1.0.0
  */
 public class RenderEvent {
-    private final RenderingCoordinator source;
-    private final RenderEventType type; 
-    private final Object oldValue, newValue;
-    
-    public RenderEvent( final RenderingCoordinator source, final RenderEventType type, final Object oldValue, final Object newValue ) {
-        super();
-        this.source = source;
-        this.type = type;
-        this.oldValue = oldValue;
-        this.newValue = newValue;
-    }
+  private final RenderingCoordinator source;
+  private final RenderEventType type;
+  private final Object oldValue, newValue;
 
-    public Object getNewValue() {
-        return newValue;
-    }
+  public RenderEvent(
+      final RenderingCoordinator source,
+      final RenderEventType type,
+      final Object oldValue,
+      final Object newValue) {
+    super();
+    this.source = source;
+    this.type = type;
+    this.oldValue = oldValue;
+    this.newValue = newValue;
+  }
 
-    public Object getOldValue() {
-        return oldValue;
-    }
+  public Object getNewValue() {
+    return newValue;
+  }
 
-    public RenderEventType getType() {
-        return type;
-    }
+  public Object getOldValue() {
+    return oldValue;
+  }
 
-    public RenderingCoordinator getSource() {
-        return source;
-    }
-    
+  public RenderEventType getType() {
+    return type;
+  }
+
+  public RenderingCoordinator getSource() {
+    return source;
+  }
 }

@@ -10,19 +10,15 @@
 package org.locationtech.udig.core;
 
 import java.util.NoSuchElementException;
-
 import org.opengis.feature.simple.SimpleFeature;
-
-
 
 /**
  * An object that indicates that it can either be None or have a value. This for return values so
  * that they don't return null as a value and is dangerously NullPointerException prone.
- * <p>
- * A user will always do an instance of check to see if it is a {@link Some} or {@link None}. This
- * class should not be further extended
- * </p>
- * 
+ *
+ * <p>A user will always do an instance of check to see if it is a {@link Some} or {@link None}.
+ * This class should not be further extended
+ *
  * @author jesse
  * @since 1.1.0
  * @see None
@@ -30,50 +26,54 @@ import org.opengis.feature.simple.SimpleFeature;
  */
 public abstract class Option<T> {
 
-    @SuppressWarnings("unchecked")
-    public static final Option NONE = new None();
+  @SuppressWarnings("unchecked")
+  public static final Option NONE = new None();
 
-    private Option() {
+  private Option() {}
+
+  public boolean isDefined() {
+    return false;
+  }
+
+  public T value() {
+    throw new NoSuchElementException();
+  }
+
+  public boolean isNone() {
+    return !isDefined();
+  }
+
+  @SuppressWarnings("unchecked")
+  public static <V> None<V> none() {
+    return (None<V>) NONE;
+  }
+
+  public static Option<SimpleFeature> some(SimpleFeature next) {
+    return new Some(next);
+  }
+
+  /**
+   * Indicates a none or null value.
+   *
+   * @author jesse
+   * @since 1.1.0
+   * @param <V>
+   */
+  private static final class None<V> extends Option<V> {}
+
+  public static final class Some<V> extends Option<V> {
+    private V value;
+
+    public Some(V value) {
+      this.value = value;
     }
 
-    public boolean isDefined(){return false;}
-    public T value(){ throw new NoSuchElementException(); }
-
-	public boolean isNone() {
-		return !isDefined();
-	}
-
-    @SuppressWarnings("unchecked")
-	public static <V> None<V> none() {
-    	return (None<V>) NONE;
+    public boolean isDefined() {
+      return true;
     }
 
-	public static Option<SimpleFeature> some(SimpleFeature next) {
-		return new Some(next);
-	}
-    
-    /**
-     * Indicates a none or null value.
-     * 
-     * @author jesse
-     * @since 1.1.0
-     * @param <V>
-     */
-    private final static class None<V> extends Option<V> {
+    public V value() {
+      return value;
     }
-
-    public final static class Some<V> extends Option<V> {
-        private V value;
-
-        public Some( V value ) {
-            this.value = value;
-        }
-
-
-        public boolean isDefined(){return true;}        
-
-        public V value() {
-            return value;
-        }
-    }
+  }
 }

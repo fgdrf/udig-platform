@@ -11,12 +11,6 @@
  */
 package org.locationtech.udig.printing.ui.internal.editor.policies;
 
-import org.locationtech.udig.printing.model.Box;
-import org.locationtech.udig.printing.model.BoxPrinter;
-import org.locationtech.udig.printing.model.Page;
-import org.locationtech.udig.printing.ui.internal.editor.commands.BoxCreateCommand;
-import org.locationtech.udig.printing.ui.internal.editor.commands.SetConstraintCommand;
-
 import org.eclipse.draw2d.geometry.Rectangle;
 import org.eclipse.gef.EditPart;
 import org.eclipse.gef.EditPolicy;
@@ -25,63 +19,71 @@ import org.eclipse.gef.commands.Command;
 import org.eclipse.gef.editpolicies.ResizableEditPolicy;
 import org.eclipse.gef.editpolicies.XYLayoutEditPolicy;
 import org.eclipse.gef.requests.CreateRequest;
+import org.locationtech.udig.printing.model.Box;
+import org.locationtech.udig.printing.model.BoxPrinter;
+import org.locationtech.udig.printing.model.Page;
+import org.locationtech.udig.printing.ui.internal.editor.commands.BoxCreateCommand;
+import org.locationtech.udig.printing.ui.internal.editor.commands.SetConstraintCommand;
 
 /**
- * This is a policy for the Page.  It allows new boxes to be created.
- * 
+ * This is a policy for the Page. It allows new boxes to be created.
+ *
  * @author Richard Gould
  * @since 0.3
  */
 public class CustomXYLayoutEditPolicy extends XYLayoutEditPolicy {
 
-    protected Command createAddCommand(EditPart child, Object constraint) {
-        return null;
-    }
-    
-    protected Command createChangeConstraintCommand(EditPart child, Object constraint) {
-    	if (!(constraint instanceof Rectangle)) {
-    		return null;
-    	}
-    	
-    	if (getHostFigure().getBounds().contains((Rectangle) constraint)) {
-	        
-	        SetConstraintCommand locationCommand = new SetConstraintCommand();
-	        locationCommand.setNode((Box) child.getModel());
-	        locationCommand.setLocation(((Rectangle) constraint).getLocation());
-	        locationCommand.setSize(((Rectangle) constraint).getSize());
-	        return locationCommand;
-        }
-        return null;
-    }
-    
-    protected Command getCreateCommand(CreateRequest request) {
-		Object child = request.getNewObjectType();
-		if (!(child instanceof Class)) {
-			return null;
-		}
-		Class childClass = (Class) child;
-		if (BoxPrinter.class.isAssignableFrom(childClass)) {
-			// return a command that can add a Shape to a ShapesDiagram 
-			return new BoxCreateCommand((Box)request.getNewObject(), 
-					(Page)getHost().getModel(), (Rectangle)getConstraintFor(request));
-		}
-		return null;
-    }
-    
-    protected Command getDeleteDependantCommand(Request request) {
-        return null;
-    }    
+  protected Command createAddCommand(EditPart child, Object constraint) {
+    return null;
+  }
 
-    /**
-     * TODO summary sentence for createChildEditPolicy ...
-     * 
-     * @see org.eclipse.gef.editpolicies.ConstrainedLayoutEditPolicy#createChildEditPolicy(org.eclipse.gef.EditPart)
-     * @param child
-     * @return
-     */
-    protected EditPolicy createChildEditPolicy( EditPart child ) {
-        ResizableEditPolicy policy = new ResizableEditPolicy();
-        policy.setResizeDirections(-1);
-        return policy;
+  protected Command createChangeConstraintCommand(EditPart child, Object constraint) {
+    if (!(constraint instanceof Rectangle)) {
+      return null;
     }
+
+    if (getHostFigure().getBounds().contains((Rectangle) constraint)) {
+
+      SetConstraintCommand locationCommand = new SetConstraintCommand();
+      locationCommand.setNode((Box) child.getModel());
+      locationCommand.setLocation(((Rectangle) constraint).getLocation());
+      locationCommand.setSize(((Rectangle) constraint).getSize());
+      return locationCommand;
+    }
+    return null;
+  }
+
+  protected Command getCreateCommand(CreateRequest request) {
+    Object child = request.getNewObjectType();
+    if (!(child instanceof Class)) {
+      return null;
+    }
+    Class childClass = (Class) child;
+    if (BoxPrinter.class.isAssignableFrom(childClass)) {
+      // return a command that can add a Shape to a ShapesDiagram
+      return new BoxCreateCommand(
+          (Box) request.getNewObject(),
+          (Page) getHost().getModel(),
+          (Rectangle) getConstraintFor(request));
+    }
+    return null;
+  }
+
+  protected Command getDeleteDependantCommand(Request request) {
+    return null;
+  }
+
+  /**
+   * TODO summary sentence for createChildEditPolicy ...
+   *
+   * @see
+   *     org.eclipse.gef.editpolicies.ConstrainedLayoutEditPolicy#createChildEditPolicy(org.eclipse.gef.EditPart)
+   * @param child
+   * @return
+   */
+  protected EditPolicy createChildEditPolicy(EditPart child) {
+    ResizableEditPolicy policy = new ResizableEditPolicy();
+    policy.setResizeDirections(-1);
+    return policy;
+  }
 }

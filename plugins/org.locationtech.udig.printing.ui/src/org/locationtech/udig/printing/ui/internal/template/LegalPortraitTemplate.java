@@ -15,19 +15,18 @@ import com.lowagie.text.PageSize;
 import com.lowagie.text.Rectangle;
 
 /**
- * Implementation of a letter size Template in portrait mode. 
- * 
+ * Implementation of a letter size Template in portrait mode.
+ *
  * @author Andrea Antonello (www.hydrologis.com)
  */
 public class LegalPortraitTemplate extends AbstractPrinterPageTemplate {
 
-    protected Rectangle getPaperSize() {
-        Rectangle letter = PageSize.LETTER;
-        return letter;
-    }
+  protected Rectangle getPaperSize() {
+    Rectangle letter = PageSize.LETTER;
+    return letter;
+  }
 
-    public String getAbbreviation() {
-        return "LetP";
-    }
-
+  public String getAbbreviation() {
+    return "LetP";
+  }
 }

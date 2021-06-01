@@ -9,13 +9,12 @@
  */
 package org.locationtech.udig.project.internal.commands.selection;
 
+import org.eclipse.core.runtime.IProgressMonitor;
 import org.locationtech.udig.project.ILayer;
 import org.locationtech.udig.project.command.AbstractCommand;
 import org.locationtech.udig.project.command.UndoableMapCommand;
 import org.locationtech.udig.project.internal.Layer;
 import org.locationtech.udig.project.internal.Messages;
-
-import org.eclipse.core.runtime.IProgressMonitor;
 import org.opengis.filter.Filter;
 
 /**
@@ -25,28 +24,27 @@ import org.opengis.filter.Filter;
  * @since 1.0.1
  */
 public class SelectCommand extends AbstractCommand implements UndoableMapCommand {
-    private ILayer layer;
-    private Filter newfilter;
-    private Filter oldfilter;
+  private ILayer layer;
+  private Filter newfilter;
+  private Filter oldfilter;
 
-    public SelectCommand( ILayer layer, Filter filter ) {
-        this.layer = layer;
-        newfilter = filter;
-    }
+  public SelectCommand(ILayer layer, Filter filter) {
+    this.layer = layer;
+    newfilter = filter;
+  }
 
-    public void run( IProgressMonitor monitor ) throws Exception {
-        Layer target = (Layer) layer;
-        oldfilter = target.getFilter();
-        target.setFilter(newfilter);
-    }
+  public void run(IProgressMonitor monitor) throws Exception {
+    Layer target = (Layer) layer;
+    oldfilter = target.getFilter();
+    target.setFilter(newfilter);
+  }
 
-    public String getName() {
-        return Messages.SelectCommand_name + layer.getName(); 
-    }
+  public String getName() {
+    return Messages.SelectCommand_name + layer.getName();
+  }
 
-    public void rollback( IProgressMonitor monitor ) throws Exception {
-        Layer target = (Layer) layer;
-        target.setFilter(oldfilter);
-    }
-
+  public void rollback(IProgressMonitor monitor) throws Exception {
+    Layer target = (Layer) layer;
+    target.setFilter(oldfilter);
+  }
 }

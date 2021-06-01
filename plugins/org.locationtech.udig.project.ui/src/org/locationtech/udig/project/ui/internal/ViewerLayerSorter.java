@@ -12,19 +12,19 @@ package org.locationtech.udig.project.ui.internal;
 import org.eclipse.jface.viewers.Viewer;
 import org.eclipse.jface.viewers.ViewerSorter;
 import org.locationtech.udig.project.internal.Layer;
+
 /**
- * Sorts the layers for display in a view.  So the first layer drawn is at the bottom.
- * 
+ * Sorts the layers for display in a view. So the first layer drawn is at the bottom.
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class ViewerLayerSorter extends ViewerSorter {
-    /**
-     * @see org.eclipse.jface.viewers.ViewerSorter#compare(org.eclipse.jface.viewers.Viewer,
-     *      java.lang.Object, java.lang.Object)
-     */
-    public int compare( Viewer viewer, Object e1, Object e2 ) {
-        return ((Layer) e2).compareTo((Layer) e1);
-    }
-
+  /**
+   * @see org.eclipse.jface.viewers.ViewerSorter#compare(org.eclipse.jface.viewers.Viewer,
+   *     java.lang.Object, java.lang.Object)
+   */
+  public int compare(Viewer viewer, Object e1, Object e2) {
+    return ((Layer) e2).compareTo((Layer) e1);
+  }
 }

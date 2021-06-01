@@ -12,7 +12,6 @@ package org.locationtech.udig.tools.edit.behaviour;
 import java.awt.Rectangle;
 import java.util.Timer;
 import java.util.TimerTask;
-
 import org.locationtech.udig.core.IProvider;
 import org.locationtech.udig.project.command.UndoableMapCommand;
 import org.locationtech.udig.project.ui.render.displayAdapter.MapMouseEvent;
@@ -26,104 +25,100 @@ import org.locationtech.udig.tools.edit.preferences.PreferenceUtil;
 import org.locationtech.udig.tools.edit.support.Point;
 
 /**
- * <p>
  * Requirements:
+ *
  * <ul>
- * <li>EventType==WHEEL</li>
- * <li>Modifier is ALT</li>
+ *   <li>EventType==WHEEL
+ *   <li>Modifier is ALT
  * </ul>
- * </p>
- * <p>
- * Action:
+ *
+ * <p>Action:
+ *
  * <ul>
- * <li>Increases or decreases size of the snap shape depending on number of clicks.</li>
+ *   <li>Increases or decreases size of the snap shape depending on number of clicks.
  * </ul>
- * </p>
+ *
  * Note: This is not undoable.
- * 
+ *
  * @author jones
  * @since 1.1.0
  */
 public class SetSnapSizeBehaviour implements EventBehaviour {
 
-    private DrawSnapAreaCommand command;
+  private DrawSnapAreaCommand command;
 
-    public boolean isValid( EditToolHandler handler, MapMouseEvent e, EventType eventType ) {
+  public boolean isValid(EditToolHandler handler, MapMouseEvent e, EventType eventType) {
 
-        boolean onlyAltDown = e.isAltDown()
-                && (e.modifiers & MapMouseEvent.ALT_DOWN_MASK) == MapMouseEvent.ALT_DOWN_MASK;
-        return onlyAltDown && eventType == EventType.WHEEL;
+    boolean onlyAltDown =
+        e.isAltDown() && (e.modifiers & MapMouseEvent.ALT_DOWN_MASK) == MapMouseEvent.ALT_DOWN_MASK;
+    return onlyAltDown && eventType == EventType.WHEEL;
+  }
+
+  public UndoableMapCommand getCommand(
+      EditToolHandler handler, final MapMouseEvent e, EventType eventType) {
+    Rectangle oldBounds = null;
+    synchronized (this) {
+      if (command != null) {
+        oldBounds = command.getValidArea();
+      }
+      if (command == null) {
+        class PointProvider implements IProvider<Point> {
+
+          public Point get(Object... params) {
+            return Point.valueOf(e.x, e.y);
+          }
+        }
+        command = new DrawSnapAreaCommand(new PointProvider());
+        handler.getContext().sendSyncCommand(command);
+      }
+      if (task != null) task.cancel();
+
+      task = new Deactivator(handler);
+      timer.schedule(task, 1000);
     }
 
-    public UndoableMapCommand getCommand( EditToolHandler handler, final MapMouseEvent e,
-            EventType eventType ) {
-        Rectangle oldBounds=null;
-        synchronized (this) {
-            if( command!=null ){
-                oldBounds=command.getValidArea();
-            }
-            if (command == null) {
-                class PointProvider implements IProvider<Point>{
+    int oldRadius = PreferenceUtil.instance().getSnappingRadius();
+    if (!(e instanceof MapMouseWheelEvent))
+      throw new RuntimeException(
+          "Expected a MapMouseWheelEvent but got a: " + e.getClass().getName()); // $NON-NLS-1$
+    MapMouseWheelEvent event = (MapMouseWheelEvent) e;
+    int i = oldRadius + event.clickCount;
+    if (i < 0) i = 0;
+    PreferenceUtil.instance().setSnappingRadius(i);
+    Rectangle bounds;
+    synchronized (this) {
+      bounds = command.getValidArea();
+    }
+    if (oldBounds != null) bounds.createUnion(oldBounds);
 
-                    public Point get(Object... params) {
-                        return Point.valueOf(e.x, e.y);
-                    }
-                    
-                }
-                command = new DrawSnapAreaCommand(new PointProvider());
-                handler.getContext().sendSyncCommand(command);
-            }
-            if (task != null)
-                task.cancel();
+    handler.getContext().getViewportPane().repaint(bounds.x, bounds.y, bounds.width, bounds.height);
+    return null;
+  }
 
-            task = new Deactivator(handler);
-            timer.schedule(task, 1000);
-        }
+  public void handleError(EditToolHandler handler, Throwable error, UndoableMapCommand command) {
+    EditPlugin.log("", error); // $NON-NLS-1$
+  }
 
-        int oldRadius = PreferenceUtil.instance().getSnappingRadius();
-        if( !(e instanceof MapMouseWheelEvent) )
-                throw new RuntimeException("Expected a MapMouseWheelEvent but got a: "+e.getClass().getName()); //$NON-NLS-1$
-        MapMouseWheelEvent event = (MapMouseWheelEvent) e;
-        int i = oldRadius + event.clickCount;
-        if( i<0 )
-            i=0;
-        PreferenceUtil.instance().setSnappingRadius(i);
-        Rectangle bounds;
-        synchronized (this) {
-            bounds = command.getValidArea();
-        }
-        if( oldBounds!=null ) 
-            bounds.createUnion(oldBounds);
-        
-        handler.getContext().getViewportPane().repaint(bounds.x, bounds.y, bounds.width, bounds.height);
-        return null;
+  Timer timer = new Timer();
+  Deactivator task;
+
+  class Deactivator extends TimerTask {
+
+    private EditToolHandler handler;
+
+    public Deactivator(EditToolHandler handler) {
+      this.handler = handler;
     }
 
-    public void handleError( EditToolHandler handler, Throwable error, UndoableMapCommand command ) {
-        EditPlugin.log("", error); //$NON-NLS-1$
+    @Override
+    public void run() {
+      synchronized (SetSnapSizeBehaviour.this) {
+        task = null;
+        command.setValid(false);
+        command = null;
+        handler.repaint();
+        handler.getContext().getViewportPane().repaint();
+      }
     }
-
-    Timer timer = new Timer();
-    Deactivator task;
-    class Deactivator extends TimerTask {
-
-        private EditToolHandler handler;
-
-        public Deactivator( EditToolHandler handler ) {
-            this.handler=handler;
-        }
-
-        @Override
-        public void run() {
-            synchronized (SetSnapSizeBehaviour.this) {
-                task = null;
-                command.setValid(false);
-                command = null;
-                handler.repaint();
-                handler.getContext().getViewportPane().repaint();
-            }
-        }
-
-    }
-
+  }
 }

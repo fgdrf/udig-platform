@@ -12,15 +12,14 @@ package org.locationtech.udig.issues.listeners;
 import org.locationtech.udig.issues.IIssuesManager;
 
 /**
- * TODO Purpose of 
+ * TODO Purpose of
+ *
  * <p>
  *
- * </p>
  * @author Jesse
  * @since 1.1.0
  */
 public class IIssuesManagerEvent {
-    public IIssuesManagerEvent( IIssuesManager source, IIssuesManagerEventType type, Object newValue, Object oldValue){
-        
-    }
+  public IIssuesManagerEvent(
+      IIssuesManager source, IIssuesManagerEventType type, Object newValue, Object oldValue) {}
 }

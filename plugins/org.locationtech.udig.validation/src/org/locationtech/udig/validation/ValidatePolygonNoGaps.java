@@ -14,14 +14,14 @@ import org.geotools.validation.spatial.PolygonNoGapsValidation;
 
 /**
  * Overrides the FeatureValidationOp abstract class to return PolygonNoGapsValidation()
+ *
  * <p>
- * </p>
- * 
+ *
  * @author chorner
  * @since 1.0.1
  */
 public class ValidatePolygonNoGaps extends FeatureValidationOp {
-    public FeatureValidation getValidator() {
-        return new PolygonNoGapsValidation();
-    }
+  public FeatureValidation getValidator() {
+    return new PolygonNoGapsValidation();
+  }
 }

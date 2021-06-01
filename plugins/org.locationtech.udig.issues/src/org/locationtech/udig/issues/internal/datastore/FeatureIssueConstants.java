@@ -13,10 +13,8 @@ import org.locationtech.udig.issues.IssueConstants;
 
 /**
  * Contains constants used by package such as the attribute name of the features.
+ *
  * @author Jesse
  * @since 1.1.0
  */
-interface FeatureIssueConstants extends IssueConstants {
-
-   
-}
+interface FeatureIssueConstants extends IssueConstants {}

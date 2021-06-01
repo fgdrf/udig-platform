@@ -11,7 +11,6 @@ package org.locationtech.udig.project.ui.internal.property.pages;
 
 import java.util.ArrayList;
 import java.util.List;
-
 import org.eclipse.jface.viewers.ICellModifier;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
@@ -27,134 +26,139 @@ import org.locationtech.udig.ui.ProgressManager;
 
 /**
  * Shows a summary of the layer
- * 
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class MapSummary extends PropertyPage implements IWorkbenchPropertyPage {
-    private String newAbstract, newName;
-    private String oldAbstract, oldName;
-    private SummaryData nameData;
-    private SummaryData abstractData;
-    private SummaryControl summaryControl;
+  private String newAbstract, newName;
+  private String oldAbstract, oldName;
+  private SummaryData nameData;
+  private SummaryData abstractData;
+  private SummaryControl summaryControl;
 
-    @Override
-    protected Control createContents( Composite parent ) {
-        final Map map = (Map) getElement();
-        Envelope bounds;
-        bounds = map.getBounds(ProgressManager.instance().get());
+  @Override
+  protected Control createContents(Composite parent) {
+    final Map map = (Map) getElement();
+    Envelope bounds;
+    bounds = map.getBounds(ProgressManager.instance().get());
 
-        final List<SummaryData> data = new ArrayList<SummaryData>();
+    final List<SummaryData> data = new ArrayList<SummaryData>();
 
-        String name = map.getName();
-        nameData = new SummaryData(Messages.LayerSummary_name, name==null?"":name); //$NON-NLS-1$
-        nameData.setModifier(new NameModifier());
-        data.add(nameData);
-        newName=oldName=nameData.getInfo();
-        
-        String abstract1 = map.getAbstract();
-        abstractData = new SummaryData(Messages.MapSummary_abstract, abstract1==null?"":abstract1); //$NON-NLS-1$
-        abstractData.setModifier(new AbstractModifier());
-        data.add(abstractData);
-        newAbstract=oldAbstract=abstractData.getInfo();
-        
-        data.add(new SummaryData(Messages.LayerSummary_id, map.getID()));
-        data.add(new SummaryData(Messages.MapSummary_mapBounds, bounds == null
+    String name = map.getName();
+    nameData = new SummaryData(Messages.LayerSummary_name, name == null ? "" : name); // $NON-NLS-1$
+    nameData.setModifier(new NameModifier());
+    data.add(nameData);
+    newName = oldName = nameData.getInfo();
+
+    String abstract1 = map.getAbstract();
+    abstractData =
+        new SummaryData(
+            Messages.MapSummary_abstract, abstract1 == null ? "" : abstract1); // $NON-NLS-1$
+    abstractData.setModifier(new AbstractModifier());
+    data.add(abstractData);
+    newAbstract = oldAbstract = abstractData.getInfo();
+
+    data.add(new SummaryData(Messages.LayerSummary_id, map.getID()));
+    data.add(
+        new SummaryData(
+            Messages.MapSummary_mapBounds,
+            bounds == null
                 ? Messages.LayerSummary_unknownBounds
                 : LayerSummary.parseBounds(bounds)));
-        data.add(new SummaryData(Messages.MapSummary_viewportBounds, LayerSummary.parseBounds(map
-                .getViewportModel().getBounds())));
+    data.add(
+        new SummaryData(
+            Messages.MapSummary_viewportBounds,
+            LayerSummary.parseBounds(map.getViewportModel().getBounds())));
 
-        summaryControl = new SummaryControl(data);
-        return summaryControl.createControl(parent);
+    summaryControl = new SummaryControl(data);
+    return summaryControl.createControl(parent);
+  }
+
+  @Override
+  protected void performApply() {
+    summaryControl.applyEdit();
+    final Map map = (Map) getElement();
+
+    if (!newName.equals(oldName)) {
+      map.setName(newName);
+    }
+    if (!newAbstract.equals(oldAbstract)) {
+      map.setAbstract(newAbstract);
+    }
+  }
+
+  @Override
+  public boolean performCancel() {
+    performDefaults();
+    return super.performCancel();
+  }
+
+  @Override
+  public boolean performOk() {
+    performApply();
+    return super.performOk();
+  }
+
+  @Override
+  protected void performDefaults() {
+    summaryControl.cancelEdit();
+    final Map map = (Map) getElement();
+    if (!newAbstract.equals(oldAbstract)) {
+      newAbstract = oldAbstract;
+      abstractData.setInfo(oldAbstract);
+      summaryControl.refresh(abstractData);
+      map.setAbstract(oldAbstract);
+    }
+    if (!newName.equals(oldName)) {
+      newName = oldName;
+      nameData.setInfo(oldName);
+      summaryControl.refresh(nameData);
+      map.setName(oldName);
+    }
+  }
+
+  private class NameModifier implements ICellModifier {
+
+    public boolean canModify(Object element, String property) {
+      if (element == nameData) return true;
+      return false;
     }
 
-    @Override
-    protected void performApply() {
-        summaryControl.applyEdit();
-        final Map map = (Map) getElement();
+    public Object getValue(Object element, String property) {
 
-        if (!newName.equals(oldName)) {
-            map.setName(newName);
-        }
-        if (!newAbstract.equals(oldAbstract)) {
-            map.setAbstract(newAbstract);
-        }
+      if (!newName.equals(oldName)) return newName;
+      return ((SummaryData) element).getInfo();
     }
 
-    @Override
-    public boolean performCancel() {
-        performDefaults();
-        return super.performCancel();
+    public void modify(Object element, String property, Object value) {
+      if (((TreeItem) element).getData() == nameData) {
+        newName = (String) value;
+        nameData.setInfo(newName);
+        summaryControl.refresh(nameData);
+      }
     }
-    
-    @Override
-    public boolean performOk() {
-        performApply();
-        return super.performOk();
-    }
-    
-    @Override
-    protected void performDefaults() {
-        summaryControl.cancelEdit();
-        final Map map = (Map) getElement();
-        if( !newAbstract.equals(oldAbstract)){
-            newAbstract = oldAbstract;
-            abstractData.setInfo(oldAbstract);
-            summaryControl.refresh(abstractData);
-            map.setAbstract(oldAbstract);
-        }
-        if( !newName.equals(oldName) ){
-            newName = oldName;
-            nameData.setInfo(oldName);
-            summaryControl.refresh(nameData);
-            map.setName(oldName);
-        }
+  }
+
+  private class AbstractModifier implements ICellModifier {
+
+    public boolean canModify(Object element, String property) {
+      if (element == abstractData) return true;
+      return false;
     }
 
-    private class NameModifier implements ICellModifier {
+    public Object getValue(Object element, String property) {
+      if (!newAbstract.equals(oldAbstract)) return newAbstract;
 
-        public boolean canModify( Object element, String property ) {
-            if (element == nameData)
-                return true;
-            return false;
-        }
-
-        public Object getValue( Object element, String property ) {
-
-            if( !newName.equals(oldName) ) return newName;
-            return ((SummaryData) element).getInfo();
-        }
-
-        public void modify( Object element, String property, Object value ) {
-            if (((TreeItem)element).getData() == nameData){
-                newName = (String) value;
-                nameData.setInfo(newName);
-                summaryControl.refresh(nameData);
-            }
-        }
+      return ((SummaryData) element).getInfo();
     }
 
-    private class AbstractModifier implements ICellModifier {
-
-        public boolean canModify( Object element, String property ) {
-            if (element == abstractData)
-                return true;
-            return false;
-        }
-
-        public Object getValue( Object element, String property ) {
-            if( !newAbstract.equals(oldAbstract) ) return newAbstract;
-            
-            return ((SummaryData) element).getInfo();
-        }
-
-        public void modify( Object element, String property, Object value ) {
-            if (((TreeItem)element).getData() == abstractData){
-                newAbstract = (String) value;
-                nameData.setInfo(newName);
-                summaryControl.refresh(nameData);
-            }
-        }
+    public void modify(Object element, String property, Object value) {
+      if (((TreeItem) element).getData() == abstractData) {
+        newAbstract = (String) value;
+        nameData.setInfo(newName);
+        summaryControl.refresh(nameData);
+      }
     }
+  }
 }

@@ -17,61 +17,57 @@ import org.locationtech.udig.project.ui.IFeatureSite;
 import org.locationtech.udig.project.ui.internal.tool.impl.ToolContextImpl;
 import org.opengis.feature.simple.SimpleFeature;
 
-/**
- * Facilitate editing of feature content.
- */
+/** Facilitate editing of feature content. */
 public class FeatureSiteImpl extends ToolContextImpl implements IFeatureSite {
 
-    EditFeature editFeature;
+  EditFeature editFeature;
 
-    public FeatureSiteImpl() {
+  public FeatureSiteImpl() {}
 
+  public FeatureSiteImpl(ILayer layer) {
+    this(layer.getMap());
+  }
+
+  public FeatureSiteImpl(IMap map) {
+    setMapInternal((Map) map);
+  }
+
+  public void setFeature(SimpleFeature feature) {
+    if (feature == null) {
+      editFeature = null;
+      return;
     }
-
-    public FeatureSiteImpl( ILayer layer ) {
-        this(layer.getMap());
+    if (editFeature != null && feature != null && editFeature.getID().equals(feature.getID())) {
+      // they are the same
+      return;
     }
+    editFeature = new EditFeature(getEditManager(), feature);
+  }
 
-    public FeatureSiteImpl( IMap map ) {
-        setMapInternal((Map) map);
+  public EditFeature getEditFeature() {
+    if (editFeature == null && getEditManager() != null) {
+      setFeature(getEditManager().getEditFeature());
     }
+    return editFeature;
+  }
 
-    public void setFeature( SimpleFeature feature ) {
-        if (feature == null) {
-            editFeature = null;
-            return;
-        }
-        if (editFeature != null && feature != null && editFeature.getID().equals(feature.getID())) {
-            // they are the same
-            return;
-        }
-        editFeature = new EditFeature(getEditManager(), feature);
+  public void setMapInternal(Map map) {
+    if (map == getMap()) {
+      return;
     }
+    super.setMapInternal(map);
+  }
 
-    public EditFeature getEditFeature() {
-        if( editFeature == null && getEditManager() != null ){
-            setFeature( getEditManager().getEditFeature() );
-        }
-        return editFeature;
-    }
+  /**
+   * Copy the provided FeatureSite.
+   *
+   * @param copy
+   */
+  public FeatureSiteImpl(FeatureSiteImpl copy) {
+    super(copy);
+  }
 
-    public void setMapInternal( Map map ) {
-        if( map == getMap() ){
-            return;
-        }
-        super.setMapInternal(map);
-    }
-
-    /**
-     * Copy the provided FeatureSite.
-     * 
-     * @param copy
-     */
-    public FeatureSiteImpl( FeatureSiteImpl copy ) {
-        super(copy);
-    }
-
-    public FeatureSiteImpl copy() {
-        return new FeatureSiteImpl(this);
-    }
+  public FeatureSiteImpl copy() {
+    return new FeatureSiteImpl(this);
+  }
 }

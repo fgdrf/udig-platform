@@ -14,13 +14,13 @@ import org.locationtech.udig.catalog.service.database.UserHostPage;
 /**
  * The first of a two page wizard for connecting to a postgis. This page requires the user enter
  * host, port, username and password.
- * 
+ *
  * @author jesse
  * @since 1.1.0
  */
 public class PostgisUserHostPage extends UserHostPage {
 
-    public PostgisUserHostPage( ) {
-        super(new PostgisServiceDialect());
-    }
+  public PostgisUserHostPage() {
+    super(new PostgisServiceDialect());
+  }
 }

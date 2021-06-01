@@ -22,37 +22,45 @@ import org.locationtech.udig.project.ui.internal.Messages;
  * This class represents a preference page that is contributed to the Preferences dialog. By
  * subclassing <samp>FieldEditorPreferencePage</samp>, we can use the field support built into JFace
  * that allows us to create a page that is small and knows how to save, restore and apply itself.
- * <p>
- * This page is used to modify preferences only. They are stored in the preference store that
+ *
+ * <p>This page is used to modify preferences only. They are stored in the preference store that
  * belongs to the main plug-in class. That way, preferences can be accessed directly via the
  * preference store.
  */
-
 public class RenderPreferences extends FieldEditorPreferencePage
-        implements IWorkbenchPreferencePage {
+    implements IWorkbenchPreferencePage {
 
-    public RenderPreferences() {
-        super(GRID);
-        setPreferenceStore(ProjectPlugin.getPlugin().getPreferenceStore());
-        setDescription(Messages.RenderPreferences_pageDescription);
-    }
+  public RenderPreferences() {
+    super(GRID);
+    setPreferenceStore(ProjectPlugin.getPlugin().getPreferenceStore());
+    setDescription(Messages.RenderPreferences_pageDescription);
+  }
 
-    @Override
-    public void createFieldEditors() {
-        addField(new BooleanFieldEditor(PreferenceConstants.P_ANTI_ALIASING,
-                Messages.RenderPreferences_antialiasing, getFieldEditorParent()));
-        addField(new BooleanFieldEditor(PreferenceConstants.P_TRANSPARENCY,
-                Messages.RenderPreferences_transparencies, getFieldEditorParent()));
-        addField(new BooleanFieldEditor(
-                org.locationtech.udig.project.preferences.PreferenceConstants.P_SHOW_ANIMATIONS,
-                Messages.RenderPreferences_animations, getFieldEditorParent()));
-        addField(new BooleanFieldEditor(
-                org.locationtech.udig.project.preferences.PreferenceConstants.P_IGNORE_LABELS_OVERLAPPING,
-                Messages.RenderPreferences_labelOverlappings, getFieldEditorParent()));
-    }
+  @Override
+  public void createFieldEditors() {
+    addField(
+        new BooleanFieldEditor(
+            PreferenceConstants.P_ANTI_ALIASING,
+            Messages.RenderPreferences_antialiasing,
+            getFieldEditorParent()));
+    addField(
+        new BooleanFieldEditor(
+            PreferenceConstants.P_TRANSPARENCY,
+            Messages.RenderPreferences_transparencies,
+            getFieldEditorParent()));
+    addField(
+        new BooleanFieldEditor(
+            org.locationtech.udig.project.preferences.PreferenceConstants.P_SHOW_ANIMATIONS,
+            Messages.RenderPreferences_animations,
+            getFieldEditorParent()));
+    addField(
+        new BooleanFieldEditor(
+            org.locationtech.udig.project.preferences.PreferenceConstants
+                .P_IGNORE_LABELS_OVERLAPPING,
+            Messages.RenderPreferences_labelOverlappings,
+            getFieldEditorParent()));
+  }
 
-    @Override
-    public void init(IWorkbench workbench) {
-    }
-
+  @Override
+  public void init(IWorkbench workbench) {}
 }

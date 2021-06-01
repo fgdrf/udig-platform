@@ -25,60 +25,67 @@ import org.locationtech.udig.tools.edit.support.Point;
 
 /**
  * A behaviour that deletes a vertex from an editGeom.
- * 
+ *
  * <p>Requirements:
+ *
  * <ul>
- * <li>event type == RELEASE</li>
- * <li>edit state == MODIFYING </li>
- * <li>no modifiers down</li>
- * <li>button 1 released</li>
- * <li>no buttons down</li>
- * <li>current shape and geom are set</li>
- * <li>mouse is not over a vertex of the current shape</li>
- * <li>mouse is over an edge </li>
+ *   <li>event type == RELEASE
+ *   <li>edit state == MODIFYING
+ *   <li>no modifiers down
+ *   <li>button 1 released
+ *   <li>no buttons down
+ *   <li>current shape and geom are set
+ *   <li>mouse is not over a vertex of the current shape
+ *   <li>mouse is over an edge
  * </ul>
- * </p>
- * 
+ *
  * @author jones
  * @since 1.1.0
  */
 public class RemoveVertexBehaviour implements EventBehaviour {
 
-    public boolean isValid( EditToolHandler handler, MapMouseEvent e, EventType eventType ) {
-        boolean legalEventType=eventType==EventType.RELEASED;
-        boolean shapeAndGeomNotNull=handler.getCurrentShape()!=null;
-        boolean button1Released=e.button==MapMouseEvent.BUTTON1;
-        
-        return legalEventType && shapeAndGeomNotNull && button1Released 
-        && !e.buttonsDown() && !e.modifiersDown() && overGeomVertex(handler, e);
-    }
+  public boolean isValid(EditToolHandler handler, MapMouseEvent e, EventType eventType) {
+    boolean legalEventType = eventType == EventType.RELEASED;
+    boolean shapeAndGeomNotNull = handler.getCurrentShape() != null;
+    boolean button1Released = e.button == MapMouseEvent.BUTTON1;
 
-    private boolean overGeomVertex(EditToolHandler handler, MapMouseEvent e) {
-        
-        Point vertexOver=handler.getEditBlackboard(handler.getEditLayer()).overVertex(Point.valueOf(e.x, e.y), 
-                PreferenceUtil.instance().getVertexRadius());
-        
-        return handler.getCurrentGeom().hasVertex( vertexOver );
-    }
+    return legalEventType
+        && shapeAndGeomNotNull
+        && button1Released
+        && !e.buttonsDown()
+        && !e.modifiersDown()
+        && overGeomVertex(handler, e);
+  }
 
-    public UndoableMapCommand getCommand( EditToolHandler handler, MapMouseEvent e,
-            EventType eventType ) {
-        if( !isValid(handler, e, eventType) )
-            throw new IllegalStateException("isValid() return false"); //$NON-NLS-1$
+  private boolean overGeomVertex(EditToolHandler handler, MapMouseEvent e) {
 
-        Point vertexOver=handler.getEditBlackboard(handler.getEditLayer()).overVertex(Point.valueOf(e.x, e.y), 
-                PreferenceUtil.instance().getVertexRadius());
-        
-        UndoableComposite command=new UndoableComposite();
-        EditBlackboard bb = handler.getCurrentShape().getEditBlackboard();
-        command.getCommands().add(new SelectVertexCommand(bb, vertexOver, Type.SET));
-        command.getCommands().add(new RemoveSelectedVerticesCommand(handler));
-        
-        return command;
-    }
+    Point vertexOver =
+        handler
+            .getEditBlackboard(handler.getEditLayer())
+            .overVertex(Point.valueOf(e.x, e.y), PreferenceUtil.instance().getVertexRadius());
 
-    public void handleError( EditToolHandler handler, Throwable error, UndoableMapCommand command ) {
-        EditPlugin.log("", error); //$NON-NLS-1$
-    }
+    return handler.getCurrentGeom().hasVertex(vertexOver);
+  }
 
+  public UndoableMapCommand getCommand(
+      EditToolHandler handler, MapMouseEvent e, EventType eventType) {
+    if (!isValid(handler, e, eventType))
+      throw new IllegalStateException("isValid() return false"); // $NON-NLS-1$
+
+    Point vertexOver =
+        handler
+            .getEditBlackboard(handler.getEditLayer())
+            .overVertex(Point.valueOf(e.x, e.y), PreferenceUtil.instance().getVertexRadius());
+
+    UndoableComposite command = new UndoableComposite();
+    EditBlackboard bb = handler.getCurrentShape().getEditBlackboard();
+    command.getCommands().add(new SelectVertexCommand(bb, vertexOver, Type.SET));
+    command.getCommands().add(new RemoveSelectedVerticesCommand(handler));
+
+    return command;
+  }
+
+  public void handleError(EditToolHandler handler, Throwable error, UndoableMapCommand command) {
+    EditPlugin.log("", error); // $NON-NLS-1$
+  }
 }

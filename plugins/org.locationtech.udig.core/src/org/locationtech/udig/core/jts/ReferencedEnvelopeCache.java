@@ -10,9 +10,10 @@
  */
 package org.locationtech.udig.core.jts;
 
+import com.google.common.cache.Cache;
+import com.google.common.cache.CacheBuilder;
 import java.util.Collection;
 import java.util.concurrent.Callable;
-
 import org.geotools.geometry.jts.ReferencedEnvelope;
 import org.geotools.referencing.crs.DefaultGeographicCRS;
 import org.opengis.geometry.Envelope;
@@ -22,74 +23,68 @@ import org.opengis.metadata.extent.GeographicBoundingBox;
 import org.opengis.metadata.extent.GeographicExtent;
 import org.opengis.referencing.crs.CoordinateReferenceSystem;
 
-import com.google.common.cache.Cache;
-import com.google.common.cache.CacheBuilder;
-
 public class ReferencedEnvelopeCache {
-    private static Cache<Object, Object> crsCache = CacheBuilder.newBuilder().build();
+  private static Cache<Object, Object> crsCache = CacheBuilder.newBuilder().build();
 
-    public static ReferencedEnvelope getReferencedEnvelope(final CoordinateReferenceSystem crs) {
-        if (crs == null) {
-            return new ReferencedEnvelope();
-        }
-        try {
-            ReferencedEnvelope envelope = (ReferencedEnvelope) crsCache.get( crs.getName(), new Callable<Object>(){
-                public Object call() {
-                    return getCRSBounds(crs);
-                }
-            });
-            return envelope;
-        } catch (Throwable e) {
-            return new ReferencedEnvelope();
-        }
+  public static ReferencedEnvelope getReferencedEnvelope(final CoordinateReferenceSystem crs) {
+    if (crs == null) {
+      return new ReferencedEnvelope();
     }
-
-    private static ReferencedEnvelope getCRSBounds(CoordinateReferenceSystem crs) {
-        if (crs == null)
-            return new ReferencedEnvelope();
-        try {
-            Extent extent = crs.getDomainOfValidity();
-            Collection<? extends GeographicExtent> elem = extent.getGeographicElements();
-            double xmin = Double.MAX_VALUE, ymin = Double.MAX_VALUE;
-            double xmax = Double.MIN_VALUE, ymax = Double.MIN_VALUE;
-            for (GeographicExtent ext : elem) {
-                if (ext instanceof BoundingPolygon) {
-                    BoundingPolygon bp = (BoundingPolygon) ext;
-                    Collection<? extends org.opengis.geometry.Geometry> geoms = bp.getPolygons();
-                    for (org.opengis.geometry.Geometry geom : geoms) {
-                        Envelope env = geom.getEnvelope();
-                        if (env.getMinimum(0) < xmin)
-                            xmin = env.getMinimum(0);
-                        if (env.getMaximum(0) > xmax)
-                            xmax = env.getMaximum(0);
-                        if (env.getMinimum(1) < ymin)
-                            ymin = env.getMinimum(1);
-                        if (env.getMaximum(1) > ymax)
-                            ymax = env.getMaximum(1);
+    try {
+      ReferencedEnvelope envelope =
+          (ReferencedEnvelope)
+              crsCache.get(
+                  crs.getName(),
+                  new Callable<Object>() {
+                    public Object call() {
+                      return getCRSBounds(crs);
                     }
-                } else if (ext instanceof GeographicBoundingBox) {
-                    GeographicBoundingBox gbb = (GeographicBoundingBox) ext;
-                    ReferencedEnvelope env = new ReferencedEnvelope(DefaultGeographicCRS.WGS84);
-                    env.expandToInclude(gbb.getWestBoundLongitude(), gbb.getNorthBoundLatitude());
-                    env.expandToInclude(gbb.getEastBoundLongitude(), gbb.getSouthBoundLatitude());
-                    env = env.transform(crs, true);
-                    if (env.getMinX() < xmin)
-                        xmin = env.getMinX();
-                    if (env.getMaxX() > xmax)
-                        xmax = env.getMaxX();
-                    if (env.getMinY() < ymin)
-                        ymin = env.getMinY();
-                    if (env.getMaxY() > ymax)
-                        ymax = env.getMaxY();
-                }
-            }
-            if (xmin == Double.MAX_VALUE || ymin == Double.MAX_VALUE || xmax == Double.MIN_VALUE
-                    || ymax == Double.MAX_VALUE) {
-                return new ReferencedEnvelope(crs);
-            }
-            return new ReferencedEnvelope(xmin, xmax, ymin, ymax, crs);
-        } catch (Throwable ex) {
-            return new ReferencedEnvelope(crs);
-        }
+                  });
+      return envelope;
+    } catch (Throwable e) {
+      return new ReferencedEnvelope();
     }
+  }
+
+  private static ReferencedEnvelope getCRSBounds(CoordinateReferenceSystem crs) {
+    if (crs == null) return new ReferencedEnvelope();
+    try {
+      Extent extent = crs.getDomainOfValidity();
+      Collection<? extends GeographicExtent> elem = extent.getGeographicElements();
+      double xmin = Double.MAX_VALUE, ymin = Double.MAX_VALUE;
+      double xmax = Double.MIN_VALUE, ymax = Double.MIN_VALUE;
+      for (GeographicExtent ext : elem) {
+        if (ext instanceof BoundingPolygon) {
+          BoundingPolygon bp = (BoundingPolygon) ext;
+          Collection<? extends org.opengis.geometry.Geometry> geoms = bp.getPolygons();
+          for (org.opengis.geometry.Geometry geom : geoms) {
+            Envelope env = geom.getEnvelope();
+            if (env.getMinimum(0) < xmin) xmin = env.getMinimum(0);
+            if (env.getMaximum(0) > xmax) xmax = env.getMaximum(0);
+            if (env.getMinimum(1) < ymin) ymin = env.getMinimum(1);
+            if (env.getMaximum(1) > ymax) ymax = env.getMaximum(1);
+          }
+        } else if (ext instanceof GeographicBoundingBox) {
+          GeographicBoundingBox gbb = (GeographicBoundingBox) ext;
+          ReferencedEnvelope env = new ReferencedEnvelope(DefaultGeographicCRS.WGS84);
+          env.expandToInclude(gbb.getWestBoundLongitude(), gbb.getNorthBoundLatitude());
+          env.expandToInclude(gbb.getEastBoundLongitude(), gbb.getSouthBoundLatitude());
+          env = env.transform(crs, true);
+          if (env.getMinX() < xmin) xmin = env.getMinX();
+          if (env.getMaxX() > xmax) xmax = env.getMaxX();
+          if (env.getMinY() < ymin) ymin = env.getMinY();
+          if (env.getMaxY() > ymax) ymax = env.getMaxY();
+        }
+      }
+      if (xmin == Double.MAX_VALUE
+          || ymin == Double.MAX_VALUE
+          || xmax == Double.MIN_VALUE
+          || ymax == Double.MAX_VALUE) {
+        return new ReferencedEnvelope(crs);
+      }
+      return new ReferencedEnvelope(xmin, xmax, ymin, ymax, crs);
+    } catch (Throwable ex) {
+      return new ReferencedEnvelope(crs);
+    }
+  }
 }

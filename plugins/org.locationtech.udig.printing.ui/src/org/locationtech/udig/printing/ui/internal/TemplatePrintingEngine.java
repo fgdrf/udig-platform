@@ -26,7 +26,8 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
-
+import org.eclipse.core.runtime.IProgressMonitor;
+import org.eclipse.draw2d.geometry.Dimension;
 import org.locationtech.udig.catalog.IGeoResource;
 import org.locationtech.udig.printing.model.Box;
 import org.locationtech.udig.printing.model.ModelFactory;
@@ -35,168 +36,179 @@ import org.locationtech.udig.printing.ui.Template;
 import org.locationtech.udig.project.internal.Layer;
 import org.locationtech.udig.project.internal.Map;
 import org.locationtech.udig.project.ui.ApplicationGIS;
-
-import org.eclipse.core.runtime.IProgressMonitor;
-import org.eclipse.draw2d.geometry.Dimension;
 import org.opengis.coverage.grid.GridCoverageReader;
 
 /**
  * This printing engine builds a page dynamically once the print funciton is called
- * 
+ *
  * @author banders
  */
 public class TemplatePrintingEngine implements Pageable, Printable {
 
-    private static final double MARGIN = 0.5 * 72;
-    private Template template;
-    private boolean showRasters;
-    private double scaleHint;
-    private Map map;
-    private int numPages;
-    
-    private IProgressMonitor monitor;
-    private PrinterJob printerJob;
+  private static final double MARGIN = 0.5 * 72;
+  private Template template;
+  private boolean showRasters;
+  private double scaleHint;
+  private Map map;
+  private int numPages;
 
-    /**
-     * Constructs a PrintingEngine using the given Page
-     * 
-     * @param page the Page to be printed
-     */
-    public TemplatePrintingEngine( Map map, Template template, boolean showRasters ) {
-        this.template = template;
-        this.showRasters = showRasters;
-        this.map = map;
-        this.numPages = -1;
+  private IProgressMonitor monitor;
+  private PrinterJob printerJob;
+
+  /**
+   * Constructs a PrintingEngine using the given Page
+   *
+   * @param page the Page to be printed
+   */
+  public TemplatePrintingEngine(Map map, Template template, boolean showRasters) {
+    this.template = template;
+    this.showRasters = showRasters;
+    this.map = map;
+    this.numPages = -1;
+  }
+
+  /**
+   * Iterates through the Page's Boxes, drawing to the provided Graphics object
+   *
+   * @see java.awt.print.Printable#print(java.awt.Graphics, java.awt.print.PageFormat, int)
+   */
+  public int print(Graphics graphics, PageFormat pageFormat, int pageIndex)
+      throws PrinterException {
+
+    if (pageIndex >= getNumberOfPages()) {
+      return Printable.NO_SUCH_PAGE;
     }
 
-    /**
-     * Iterates through the Page's Boxes, drawing to the provided Graphics object
-     * 
-     * @see java.awt.print.Printable#print(java.awt.Graphics, java.awt.print.PageFormat, int)
-     */
-    public int print( Graphics graphics, PageFormat pageFormat, int pageIndex )
-            throws PrinterException {
+    template.setActivePage(pageIndex);
 
-        if (pageIndex >= getNumberOfPages()) {
-            return Printable.NO_SUCH_PAGE;
+    // Paper paper = pageFormat.getPaper();
+    // paper.setImageableArea(MARGIN, MARGIN, paper.getWidth() - MARGIN*2, paper.getHeight() -
+    // MARGIN*2);
+    // pageFormat.setPaper(paper);
+    Page page = makePage(map, pageFormat, template, showRasters, scaleHint);
+    Graphics2D graphics2d = (Graphics2D) graphics;
+
+    AffineTransform at = graphics2d.getTransform();
+    double dpi = at.getScaleX() * 72;
+
+    if (PrintingPlugin.isDebugging(TRACE_PRINTING)) {
+      PrintingPlugin.log("-Printing page " + pageIndex, null); // $NON-NLS-1$
+      System.out.println("-PageFormat: " + pageFormat); // $NON-NLS-1$
+      System.out.println("-PageFormat height: " + pageFormat.getHeight()); // $NON-NLS-1$
+      System.out.println("-PageFormat width: " + pageFormat.getWidth()); // $NON-NLS-1$
+      System.out.println(
+          "-PageFormat imageableX,Y "
+              + pageFormat.getImageableX()
+              + ", "
+              + pageFormat.getImageableY()); // $NON-NLS-1$ //$NON-NLS-2$
+      System.out.println(
+          "-PageFormat imageable height: " + pageFormat.getImageableHeight()); // $NON-NLS-1$
+      System.out.println(
+          "-PageFormat imageable width: " + pageFormat.getImageableWidth()); // $NON-NLS-1$
+      System.out.println(
+          "-PageFormat orientation (LANDSCAPE="
+              + PageFormat.LANDSCAPE
+              + ", PORTRAIT="
+              + PageFormat.PORTRAIT
+              + "): "
+              + pageFormat.getOrientation()); // $NON-NLS-1$//$NON-NLS-2$//$NON-NLS-3$
+
+      System.out.println("-Graphics: clip bounds: " + graphics2d.getClipBounds()); // $NON-NLS-1$
+      System.out.println("-Transform: scaleX: " + at.getScaleX()); // $NON-NLS-1$
+      System.out.println("-Transform: scaleY: " + at.getScaleY()); // $NON-NLS-1$
+      System.out.println("-DPI?? : " + dpi); // $NON-NLS-1$
+    }
+
+    graphics2d.translate(pageFormat.getImageableX(), pageFormat.getImageableY());
+
+    Iterator<Box> iter = page.getBoxes().iterator();
+    while (iter.hasNext()) {
+
+      Box box = iter.next();
+      graphics2d =
+          (Graphics2D)
+              graphics.create(
+                  box.getLocation().x,
+                  box.getLocation().y,
+                  box.getSize().width,
+                  box.getSize().height);
+
+      box.getBoxPrinter().draw(graphics2d, monitor);
+    }
+
+    return Printable.PAGE_EXISTS;
+  }
+
+  protected Page makePage(
+      Map map, PageFormat pf, Template template, boolean showRasters, double scaleHint) {
+
+    Map mapCopy = null;
+    mapCopy = (Map) ApplicationGIS.copyMap(map);
+    List<Layer> layersNoRasters = mapCopy.getLayersInternal();
+
+    if (!showRasters) {
+      List<Layer> toRemove = new ArrayList<Layer>();
+      for (Layer layer : layersNoRasters) {
+        for (IGeoResource resource : layer.getGeoResources()) {
+          if (resource.canResolve(GridCoverageReader.class)) {
+            toRemove.add(layer);
+          }
         }
-        
-        template.setActivePage(pageIndex);
-        
-        //Paper paper = pageFormat.getPaper();
-        //paper.setImageableArea(MARGIN, MARGIN, paper.getWidth() - MARGIN*2, paper.getHeight() - MARGIN*2);
-        //pageFormat.setPaper(paper);
-        Page page = makePage(map, pageFormat, template, showRasters, scaleHint);
-        Graphics2D graphics2d = (Graphics2D) graphics;
-
-        AffineTransform at = graphics2d.getTransform();
-        double dpi = at.getScaleX() * 72;
-
-        if (PrintingPlugin.isDebugging(TRACE_PRINTING)) {
-            PrintingPlugin.log("-Printing page " + pageIndex, null); //$NON-NLS-1$
-            System.out.println("-PageFormat: " + pageFormat); //$NON-NLS-1$
-            System.out.println("-PageFormat height: " + pageFormat.getHeight()); //$NON-NLS-1$
-            System.out.println("-PageFormat width: " + pageFormat.getWidth()); //$NON-NLS-1$
-            System.out.println("-PageFormat imageableX,Y " + pageFormat.getImageableX() + ", " + pageFormat.getImageableY()); //$NON-NLS-1$ //$NON-NLS-2$
-            System.out.println("-PageFormat imageable height: " + pageFormat.getImageableHeight()); //$NON-NLS-1$
-            System.out.println("-PageFormat imageable width: " + pageFormat.getImageableWidth()); //$NON-NLS-1$
-            System.out.println("-PageFormat orientation (LANDSCAPE=" + PageFormat.LANDSCAPE + ", PORTRAIT=" + PageFormat.PORTRAIT + "): " + pageFormat.getOrientation()); //$NON-NLS-1$//$NON-NLS-2$//$NON-NLS-3$
-
-            System.out.println("-Graphics: clip bounds: " + graphics2d.getClipBounds()); //$NON-NLS-1$
-            System.out.println("-Transform: scaleX: " + at.getScaleX()); //$NON-NLS-1$
-            System.out.println("-Transform: scaleY: " + at.getScaleY()); //$NON-NLS-1$
-            System.out.println("-DPI?? : " + dpi); //$NON-NLS-1$
-        }
-
-        graphics2d.translate(pageFormat.getImageableX(), pageFormat.getImageableY());
-
-        Iterator<Box> iter = page.getBoxes().iterator();
-        while( iter.hasNext() ) {
-
-            Box box = iter.next();
-            graphics2d = (Graphics2D) graphics.create(box.getLocation().x, box.getLocation().y, box
-                    .getSize().width, box.getSize().height);
-
-            box.getBoxPrinter().draw(graphics2d, monitor);
-
-        }
-        
-        return Printable.PAGE_EXISTS;
-    }
-    
-    
-    protected Page makePage(Map map, PageFormat pf, Template template, boolean showRasters, double scaleHint) {
-        
-        Map mapCopy = null;
-        mapCopy = (Map) ApplicationGIS.copyMap(map);
-        List<Layer> layersNoRasters = mapCopy.getLayersInternal();
-        
-        if (!showRasters){
-            List<Layer> toRemove = new ArrayList<Layer>();
-            for (Layer layer : layersNoRasters ) {
-                for (IGeoResource resource : layer.getGeoResources()) {
-                    if (resource.canResolve(GridCoverageReader.class)) {
-                        toRemove.add(layer);
-                    }
-                }
-            }
-            layersNoRasters.removeAll(toRemove);
-        }
-        
-        
-        //adjust scale        
-        //if (scaleHint != -1) {
-        //    template.setMapScaleHint(scaleHint);
-        //}        
-        
-        //make the page itself 
-        Page page = ModelFactory.eINSTANCE.createPage();
-        page.setSize(new Dimension((int)pf.getImageableWidth(), (int)pf.getImageableHeight()));
-
-        //page name stuff not required, because this page will just get discarded
-        MessageFormat formatter = new MessageFormat(Messages.CreatePageAction_newPageName, Locale.getDefault()); 
-        if (page.getName() == null || page.getName().length() == 0) {
-            page.setName(formatter.format(new Object[] { mapCopy.getName() }));
-        }
-
-        template.init(page, mapCopy);
-        
-        //copy the boxes from the template into the page
-        Iterator<Box> iter = template.iterator();        
-        while (iter.hasNext()) {
-            page.getBoxes().add(iter.next());
-        }
-        return page;
-        
-        //TODO Throw some sort of exception if the page can't be created
-
+      }
+      layersNoRasters.removeAll(toRemove);
     }
 
-    
-    /**
-     * @param monitor
-     */
-    public void setMonitor( IProgressMonitor monitor ) {
-        this.monitor = monitor;
+    // adjust scale
+    // if (scaleHint != -1) {
+    //    template.setMapScaleHint(scaleHint);
+    // }
+
+    // make the page itself
+    Page page = ModelFactory.eINSTANCE.createPage();
+    page.setSize(new Dimension((int) pf.getImageableWidth(), (int) pf.getImageableHeight()));
+
+    // page name stuff not required, because this page will just get discarded
+    MessageFormat formatter =
+        new MessageFormat(Messages.CreatePageAction_newPageName, Locale.getDefault());
+    if (page.getName() == null || page.getName().length() == 0) {
+      page.setName(formatter.format(new Object[] {mapCopy.getName()}));
     }
 
-    public int getNumberOfPages() {
-        makePage(map, new PageFormat(), template, false, -1);
-        if (numPages == -1) {
-            numPages = template.getNumPages();
-        }
-        return numPages;
-    }
+    template.init(page, mapCopy);
 
-    public PageFormat getPageFormat( int pageIndex ) throws IndexOutOfBoundsException {
-        return this.printerJob.defaultPage();
+    // copy the boxes from the template into the page
+    Iterator<Box> iter = template.iterator();
+    while (iter.hasNext()) {
+      page.getBoxes().add(iter.next());
     }
+    return page;
 
-    public Printable getPrintable( int pageIndex ) throws IndexOutOfBoundsException {
-        return this;
-    }
+    // TODO Throw some sort of exception if the page can't be created
 
-    public void setPrinterJob( PrinterJob printerJob ) {
-        this.printerJob = printerJob;
+  }
+
+  /** @param monitor */
+  public void setMonitor(IProgressMonitor monitor) {
+    this.monitor = monitor;
+  }
+
+  public int getNumberOfPages() {
+    makePage(map, new PageFormat(), template, false, -1);
+    if (numPages == -1) {
+      numPages = template.getNumPages();
     }
+    return numPages;
+  }
+
+  public PageFormat getPageFormat(int pageIndex) throws IndexOutOfBoundsException {
+    return this.printerJob.defaultPage();
+  }
+
+  public Printable getPrintable(int pageIndex) throws IndexOutOfBoundsException {
+    return this;
+  }
+
+  public void setPrinterJob(PrinterJob printerJob) {
+    this.printerJob = printerJob;
+  }
 }

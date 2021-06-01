@@ -11,31 +11,29 @@ package org.locationtech.udig.tools.edit.impl;
 
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.GeneralPath;
-
 import org.locationtech.udig.tools.edit.behaviour.CreateShapeBehaviour;
 import org.locationtech.udig.tools.edit.behaviour.CreateShapeBehaviour.ShapeFactory;
 
 /**
  * Draws and adds ellipses to a layer.
- * 
+ *
  * @author jones
  * @since 1.1.0
  */
 public class EllipseTool extends RectangleTool {
-    @Override
-    protected ShapeFactory getShapeFactory() {
-        ShapeFactory ret = new CreateShapeBehaviour.ShapeFactory() {
+  @Override
+  protected ShapeFactory getShapeFactory() {
+    ShapeFactory ret =
+        new CreateShapeBehaviour.ShapeFactory() {
 
-            @Override
-            public GeneralPath create(int width, int height) {
-                GeneralPath path=new GeneralPath();
-                path.append(new Ellipse2D.Float(-width, -height,2*width, 2*height), false);
-                return path;
-            }
-            
+          @Override
+          public GeneralPath create(int width, int height) {
+            GeneralPath path = new GeneralPath();
+            path.append(new Ellipse2D.Float(-width, -height, 2 * width, 2 * height), false);
+            return path;
+          }
         };
-        ret.setMiddleAsOrigin(true);
-        return ret;
-
-    }
+    ret.setMiddleAsOrigin(true);
+    return ret;
+  }
 }

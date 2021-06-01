@@ -15,27 +15,30 @@ import org.opengis.filter.expression.Expression;
 
 /**
  * AdaptingFilter that implements PropertyIsGreaterThanOrEqualTo interface.
- * 
+ *
  * @author Jody
  * @since 1.1.0
  */
-class AdaptingPropertyIsGreaterOrEqualTo extends AdaptingFilter<PropertyIsGreaterThanOrEqualTo> implements PropertyIsGreaterThanOrEqualTo {
+class AdaptingPropertyIsGreaterOrEqualTo extends AdaptingFilter<PropertyIsGreaterThanOrEqualTo>
+    implements PropertyIsGreaterThanOrEqualTo {
 
-    AdaptingPropertyIsGreaterOrEqualTo( PropertyIsGreaterThanOrEqualTo filter ) {
-        super(filter);
-    }
-    public Expression getExpression1() {
-        return wrapped.getExpression1();
-    }
+  AdaptingPropertyIsGreaterOrEqualTo(PropertyIsGreaterThanOrEqualTo filter) {
+    super(filter);
+  }
 
-    public Expression getExpression2() {
-        return wrapped.getExpression2();
-    }
+  public Expression getExpression1() {
+    return wrapped.getExpression1();
+  }
 
-    public boolean isMatchingCase() {
-        return wrapped.isMatchingCase();
-    }
-    public MatchAction getMatchAction() {
-        return wrapped.getMatchAction();
-    }
+  public Expression getExpression2() {
+    return wrapped.getExpression2();
+  }
+
+  public boolean isMatchingCase() {
+    return wrapped.isMatchingCase();
+  }
+
+  public MatchAction getMatchAction() {
+    return wrapped.getMatchAction();
+  }
 }

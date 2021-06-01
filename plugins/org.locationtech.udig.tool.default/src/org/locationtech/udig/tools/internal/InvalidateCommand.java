@@ -11,31 +11,26 @@
 package org.locationtech.udig.tools.internal;
 
 import java.awt.Rectangle;
-
+import org.eclipse.core.runtime.IProgressMonitor;
 import org.locationtech.udig.project.command.MapCommand;
 import org.locationtech.udig.project.ui.commands.AbstractDrawCommand;
 import org.locationtech.udig.project.ui.commands.IDrawCommand;
 import org.locationtech.udig.project.ui.commands.TransformDrawCommand;
 
-import org.eclipse.core.runtime.IProgressMonitor;
-
-/**
- * @author jesse
- */
+/** @author jesse */
 public class InvalidateCommand extends AbstractDrawCommand implements MapCommand, IDrawCommand {
 
-	private TransformDrawCommand m_toInvalidate;
+  private TransformDrawCommand m_toInvalidate;
 
-	public InvalidateCommand(TransformDrawCommand command) {
-		m_toInvalidate = command;
-	}
+  public InvalidateCommand(TransformDrawCommand command) {
+    m_toInvalidate = command;
+  }
 
-	public void run(IProgressMonitor monitor) throws Exception {
-		m_toInvalidate.setValid(false);
-	}
+  public void run(IProgressMonitor monitor) throws Exception {
+    m_toInvalidate.setValid(false);
+  }
 
-	public Rectangle getValidArea() {
-		return null;
-	}
-
+  public Rectangle getValidArea() {
+    return null;
+  }
 }

@@ -10,56 +10,54 @@
 package org.locationtech.udig.document.model;
 
 import java.net.URL;
-
 import org.locationtech.udig.catalog.document.IDocumentSource.DocumentInfo;
 
 /**
  * Document model for web documents.
- * 
+ *
  * @author Naz Chan
  */
 public class WebLinkedDocument extends AbstractLinkedDocument {
 
-    protected URL url;
-    
-    public WebLinkedDocument(DocumentInfo info) {
-        super(info);
-    }
-    
-    @Override
-    public void setInfo(DocumentInfo info) {
-        super.setInfo(info);
-        if (info != null) {
-            url = AbstractDocument.createUrl(info.getInfo());
-        }
-    }
-    
-    @Override
-    public Object getContent() {
-        return url;
-    }
+  protected URL url;
 
-    @Override
-    public String getContentName() {
-        if (!isEmpty()) {
-            return url.toString();
-        }
-        return null;
-    }
-    
-    @Override
-    public boolean open() {
-        return AbstractDocument.openUrl(url);
-    }
+  public WebLinkedDocument(DocumentInfo info) {
+    super(info);
+  }
 
-    @Override
-    public boolean isEmpty() {
-        return (url == null);
+  @Override
+  public void setInfo(DocumentInfo info) {
+    super.setInfo(info);
+    if (info != null) {
+      url = AbstractDocument.createUrl(info.getInfo());
     }
-    
-    @Override
-    public boolean isTemplate() {
-        return false; // Web documents cannot be templates
+  }
+
+  @Override
+  public Object getContent() {
+    return url;
+  }
+
+  @Override
+  public String getContentName() {
+    if (!isEmpty()) {
+      return url.toString();
     }
-    
+    return null;
+  }
+
+  @Override
+  public boolean open() {
+    return AbstractDocument.openUrl(url);
+  }
+
+  @Override
+  public boolean isEmpty() {
+    return (url == null);
+  }
+
+  @Override
+  public boolean isTemplate() {
+    return false; // Web documents cannot be templates
+  }
 }

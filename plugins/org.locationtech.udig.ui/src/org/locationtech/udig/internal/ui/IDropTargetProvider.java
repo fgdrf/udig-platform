@@ -13,16 +13,18 @@ import org.eclipse.swt.dnd.DropTargetEvent;
 
 /**
  * Implementations provide the target object for the Drag and drop code.
- * <p>A provider is used by the drop adapters to determine what the target object is</p>
- * 
+ *
+ * <p>A provider is used by the drop adapters to determine what the target object is
+ *
  * @author jones
  * @since 1.1.0
  */
 public interface IDropTargetProvider {
-    /**
-     * Returns the object that the dragged object will be dropped on.
-     * @param event TODO
-     * @param event the drag and drop event.
-     */
-    Object getTarget(DropTargetEvent event);
+  /**
+   * Returns the object that the dragged object will be dropped on.
+   *
+   * @param event TODO
+   * @param event the drag and drop event.
+   */
+  Object getTarget(DropTargetEvent event);
 }

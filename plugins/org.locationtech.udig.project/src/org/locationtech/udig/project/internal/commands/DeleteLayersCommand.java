@@ -12,7 +12,7 @@ package org.locationtech.udig.project.internal.commands;
 
 import java.util.ArrayList;
 import java.util.List;
-
+import org.eclipse.core.runtime.IProgressMonitor;
 import org.locationtech.udig.project.ILayer;
 import org.locationtech.udig.project.command.AbstractCommand;
 import org.locationtech.udig.project.command.UndoableMapCommand;
@@ -20,70 +20,59 @@ import org.locationtech.udig.project.internal.Layer;
 import org.locationtech.udig.project.internal.Map;
 import org.locationtech.udig.project.internal.Messages;
 
-import org.eclipse.core.runtime.IProgressMonitor;
-
 /**
  * Deletes specified layers from the map.
+ *
  * <p>
- * 
+ *
  * @author Vitalus
  * @since UDIG 1.1.0
  */
 public class DeleteLayersCommand extends AbstractCommand implements UndoableMapCommand {
 
-    private List<ILayer> removedLayers = null;
+  private List<ILayer> removedLayers = null;
 
-    private int index;
+  private int index;
 
-    private Map map = null;
+  private Map map = null;
 
-    private ILayer selectedLayer;;
+  private ILayer selectedLayer;
+  ;
 
-    /**
-     * @param layers
-     */
-    public DeleteLayersCommand( ILayer[] layers ) {
+  /** @param layers */
+  public DeleteLayersCommand(ILayer[] layers) {
 
-        removedLayers = new ArrayList<ILayer>();
-        for( int i = 0; i < layers.length; i++ ) {
-            removedLayers.add(layers[i]);
-            if (map == null)
-                map = ((Layer) layers[i]).getMapInternal();
-        }
+    removedLayers = new ArrayList<ILayer>();
+    for (int i = 0; i < layers.length; i++) {
+      removedLayers.add(layers[i]);
+      if (map == null) map = ((Layer) layers[i]).getMapInternal();
     }
+  }
 
-    /**
-     * @see org.locationtech.udig.project.command.UndoableCommand#rollback()
-     */
-    public void rollback( IProgressMonitor monitor ) throws Exception {
-        map.getMapLayers().addAll(index, removedLayers);
-        if( selectedLayer!=null )
-            map.getEditManagerInternal().setSelectedLayer((Layer) selectedLayer);
+  /** @see org.locationtech.udig.project.command.UndoableCommand#rollback() */
+  public void rollback(IProgressMonitor monitor) throws Exception {
+    map.getMapLayers().addAll(index, removedLayers);
+    if (selectedLayer != null) map.getEditManagerInternal().setSelectedLayer((Layer) selectedLayer);
+  }
+
+  /** @see org.locationtech.udig.project.command.MapCommand#run() */
+  public void run(IProgressMonitor monitor) throws Exception {
+
+    selectedLayer = map.getEditManager().getSelectedLayer();
+    if (!DeleteLayerCommand.selectNewLayer(map, removedLayers)) selectedLayer = null;
+
+    List<? extends ILayer> layers = map.getLayersInternal();
+    layers.removeAll(removedLayers);
+    for (ILayer layer : removedLayers) {
+      map.getColourScheme()
+          .removeItem(
+              layer.getID().toString(), ((Layer) layer).getDefaultColor()); // remove from scheme
     }
+  }
 
-    /**
-     * @see org.locationtech.udig.project.command.MapCommand#run()
-     */
-    public void run( IProgressMonitor monitor ) throws Exception {
-
-        selectedLayer=map.getEditManager().getSelectedLayer();
-        if( !DeleteLayerCommand.selectNewLayer(map, removedLayers) )
-            selectedLayer=null;
-        
-        List< ? extends ILayer> layers = map.getLayersInternal();
-        layers.removeAll(removedLayers);
-        for( ILayer layer : removedLayers ) {
-            map.getColourScheme().removeItem(layer.getID().toString(),
-                    ((Layer) layer).getDefaultColor()); // remove from scheme
-        }
-
-    }
-
-    /**
-     * @see org.locationtech.udig.project.command.MapCommand#getName()
-     */
-    public String getName() {
-        // TODO Internationalization
-        return Messages.DeleteLayersCommand_name;
-    }
+  /** @see org.locationtech.udig.project.command.MapCommand#getName() */
+  public String getName() {
+    // TODO Internationalization
+    return Messages.DeleteLayersCommand_name;
+  }
 }

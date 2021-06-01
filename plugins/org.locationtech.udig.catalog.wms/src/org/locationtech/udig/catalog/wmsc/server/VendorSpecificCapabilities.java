@@ -13,36 +13,32 @@ import java.util.ArrayList;
 
 /**
  * Represents a VendorSpecificCapabilities element of a WMSC getCapabilities request.
- * <p>
- * http://wiki.osgeo.org/wiki/WMS_Tiling_Client_Recommendation#GetCapabilities_Responses
- * </p>
+ *
+ * <p>http://wiki.osgeo.org/wiki/WMS_Tiling_Client_Recommendation#GetCapabilities_Responses
+ *
  * @author Emily Gouge (Refractions Reserach, Inc)
  * @since 1.1.0
  */
 public class VendorSpecificCapabilities {
 
-    /** Collection of tilesets */
-    private ArrayList<WMSTileSet> tiles;
+  /** Collection of tilesets */
+  private ArrayList<WMSTileSet> tiles;
 
-    /**
-     * Creates a new element
-     */
-    public VendorSpecificCapabilities() {
-        tiles = new ArrayList<WMSTileSet>();
-    }
-    /**
-     * Add a tile to the tile set
-     * 
-     * @param ts
-     */
-    public void addTile( WMSTileSet ts ) {
-        tiles.add(ts);
-    }
+  /** Creates a new element */
+  public VendorSpecificCapabilities() {
+    tiles = new ArrayList<WMSTileSet>();
+  }
+  /**
+   * Add a tile to the tile set
+   *
+   * @param ts
+   */
+  public void addTile(WMSTileSet ts) {
+    tiles.add(ts);
+  }
 
-    /**
-     * @return all tiles in the tileset
-     */
-    public ArrayList<WMSTileSet> getTiles() {
-        return tiles;
-    }
+  /** @return all tiles in the tileset */
+  public ArrayList<WMSTileSet> getTiles() {
+    return tiles;
+  }
 }

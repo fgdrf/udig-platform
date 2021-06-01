@@ -17,22 +17,23 @@ import org.eclipse.ui.actions.ActionDelegate;
 /**
  * Shows a dialog containing the error log and information on how submit an issue for the uDig
  * development team.
- * 
+ *
  * @author pjessup
  * @since 1.2.0
  */
-public class ShowSubmitIssueAction extends ActionDelegate implements IWorkbenchWindowActionDelegate {
+public class ShowSubmitIssueAction extends ActionDelegate
+    implements IWorkbenchWindowActionDelegate {
 
-    private IWorkbenchWindow window;
+  private IWorkbenchWindow window;
 
-    @Override
-    public void run( IAction action ) {
-        SubmitIssueDialog dialog = new SubmitIssueDialog(window.getShell());
-        dialog.setBlockOnOpen(true);
-        dialog.open();
-    }
+  @Override
+  public void run(IAction action) {
+    SubmitIssueDialog dialog = new SubmitIssueDialog(window.getShell());
+    dialog.setBlockOnOpen(true);
+    dialog.open();
+  }
 
-    public void init( IWorkbenchWindow window ) {
-        this.window = window;
-    }
+  public void init(IWorkbenchWindow window) {
+    this.window = window;
+  }
 }

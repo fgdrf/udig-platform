@@ -12,50 +12,42 @@
 package org.locationtech.udig.catalog.internal.geotiff;
 
 import java.io.IOException;
-
-import org.locationtech.udig.catalog.IGeoResourceInfo;
+import org.eclipse.core.runtime.IProgressMonitor;
+import org.eclipse.core.runtime.NullProgressMonitor;
 import org.locationtech.udig.catalog.IService;
 import org.locationtech.udig.catalog.geotiff.internal.Messages;
 import org.locationtech.udig.catalog.rasterings.AbstractRasterGeoResource;
 import org.locationtech.udig.catalog.rasterings.AbstractRasterGeoResourceInfo;
 import org.locationtech.udig.catalog.rasterings.AbstractRasterService;
 
-import org.eclipse.core.runtime.IProgressMonitor;
-import org.eclipse.core.runtime.NullProgressMonitor;
-
-
 /**
- * Provides a handle to a geotiff resource allowing the service to be lazily 
- * loaded.
- * 
+ * Provides a handle to a geotiff resource allowing the service to be lazily loaded.
+ *
  * @author mleslie
  * @since 0.6.0
  */
 public class GeoTiffGeoResourceImpl extends AbstractRasterGeoResource {
-    /**
-     * Construct <code>GeoTiffGeoResourceImpl</code>.
-     */
-    public GeoTiffGeoResourceImpl(AbstractRasterService service, String name) {
-        super(service, name);
+  /** Construct <code>GeoTiffGeoResourceImpl</code>. */
+  public GeoTiffGeoResourceImpl(AbstractRasterService service, String name) {
+    super(service, name);
+  }
+
+  protected AbstractRasterGeoResourceInfo createInfo(IProgressMonitor monitor) throws IOException {
+    if (monitor == null) monitor = new NullProgressMonitor();
+
+    monitor.beginTask(Messages.GeoTiffGeoResource_connect, 2);
+    try {
+      monitor.worked(1);
+      return new AbstractRasterGeoResourceInfo(
+          this, "GeoTiff", ".tif", ".tiff"); // $NON-NLS-1$//$NON-NLS-2$//$NON-NLS-3$
+    } finally {
+      monitor.done();
     }
-    
-    protected AbstractRasterGeoResourceInfo createInfo(IProgressMonitor monitor) throws IOException {
-        if( monitor == null ) monitor = new NullProgressMonitor();
-        
-        monitor.beginTask(Messages.GeoTiffGeoResource_connect, 2); 
-        try {
-            monitor.worked(1);  
-            return new AbstractRasterGeoResourceInfo(this, "GeoTiff", ".tif", ".tiff");   //$NON-NLS-1$//$NON-NLS-2$//$NON-NLS-3$
-                    }
-        finally {
-            monitor.done();
-        }
-    }
-    
-    @Override
-    public GeoTiffServiceImpl service(IProgressMonitor monitor) throws IOException {
-    	IService serv = super.service(monitor);
-    	return (serv != null && serv instanceof GeoTiffServiceImpl) 
-    			? (GeoTiffServiceImpl) serv : null;
-    }
+  }
+
+  @Override
+  public GeoTiffServiceImpl service(IProgressMonitor monitor) throws IOException {
+    IService serv = super.service(monitor);
+    return (serv != null && serv instanceof GeoTiffServiceImpl) ? (GeoTiffServiceImpl) serv : null;
+  }
 }

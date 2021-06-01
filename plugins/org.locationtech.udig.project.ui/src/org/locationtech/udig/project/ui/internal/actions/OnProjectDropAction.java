@@ -12,7 +12,6 @@ package org.locationtech.udig.project.ui.internal.actions;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.locationtech.udig.catalog.IGeoResource;
 import org.locationtech.udig.catalog.IResolveFolder;
@@ -24,101 +23,98 @@ import org.locationtech.udig.ui.IDropAction;
 import org.locationtech.udig.ui.ViewerDropLocation;
 
 /**
- * Handles Layers and IGeoResources being dropped on a Project.  It will create a map and add the layer/resource to the
- * map.
- * 
+ * Handles Layers and IGeoResources being dropped on a Project. It will create a map and add the
+ * layer/resource to the map.
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class OnProjectDropAction extends IDropAction {
 
-    public OnProjectDropAction() {
+  public OnProjectDropAction() {}
+
+  @SuppressWarnings("unchecked")
+  @Override
+  public boolean accept() {
+    if (getViewerLocation() == ViewerDropLocation.NONE) {
+      return false;
     }
-    
-    @SuppressWarnings("unchecked")
-    @Override
-    public boolean accept() {
-        if( getViewerLocation()==ViewerDropLocation.NONE ){
-            return false;
-        }
-        if( !(getDestination() instanceof Project) ){
-            return false;
-        }
-        
-        if( isLegalType(getData()) ){
-            return true;
-        }
-        
-        List<Object> obj = toCollection();
-        return !obj.isEmpty();
+    if (!(getDestination() instanceof Project)) {
+      return false;
     }
 
-    private List<Object> toCollection() {
-        Object[] array=null;
-        
-        if(getData().getClass().isArray()){
-            array=(Object[])getData();
-        }
-        if( getData() instanceof Collection<?> ){
-            Collection<?> coll=(Collection<?>) getData();
-            array=coll.toArray();
-        }
-        List<Object> obj=new ArrayList<Object>();
-        if(array!=null){
-            for( Object object : array ) {
-                if( isLegalType(object) ){
-                    obj.add(object);
-                }
-            }
-        }
-        return obj;
+    if (isLegalType(getData())) {
+      return true;
     }
 
-    private boolean isLegalType( Object obj ) {
-        if (obj instanceof IGeoResource) {
-            return true;
+    List<Object> obj = toCollection();
+    return !obj.isEmpty();
+  }
+
+  private List<Object> toCollection() {
+    Object[] array = null;
+
+    if (getData().getClass().isArray()) {
+      array = (Object[]) getData();
+    }
+    if (getData() instanceof Collection<?>) {
+      Collection<?> coll = (Collection<?>) getData();
+      array = coll.toArray();
+    }
+    List<Object> obj = new ArrayList<Object>();
+    if (array != null) {
+      for (Object object : array) {
+        if (isLegalType(object)) {
+          obj.add(object);
         }
-        if (obj instanceof IResolveFolder) {
-            return true;
+      }
+    }
+    return obj;
+  }
+
+  private boolean isLegalType(Object obj) {
+    if (obj instanceof IGeoResource) {
+      return true;
+    }
+    if (obj instanceof IResolveFolder) {
+      return true;
+    }
+    if (obj instanceof IService) {
+      return true;
+    }
+    return false;
+  }
+
+  @Override
+  public void perform(IProgressMonitor monitor) {
+    if (!accept()) {
+      throw new IllegalStateException("the data or destination is not legal"); // $NON-NLS-1$
+    }
+    List<IGeoResource> resources = new ArrayList<IGeoResource>();
+
+    Object data = getData();
+    if (data instanceof IGeoResource) {
+      resources.add((IGeoResource) data);
+    } else if (data instanceof IResolveFolder) {
+      resources.addAll(MapDropAction.toResources(monitor, data, getClass()));
+    } else if (data instanceof IService) {
+      resources.addAll(MapDropAction.toResources(monitor, data, getClass()));
+    } else if (data instanceof String) {
+      new OpenMapAction().loadMapFromString((String) data, null, true);
+      return;
+    } else {
+      List<Object> list = toCollection();
+      for (Object object : list) {
+        if (object instanceof IGeoResource) {
+          resources.add((IGeoResource) object);
+        } else if (object instanceof IService || object instanceof IResolveFolder) {
+          Collection<IGeoResource> toResources =
+              MapDropAction.toResources(monitor, object, getClass());
+          resources.addAll(toResources);
         }
-        if (obj instanceof IService) {
-            return true;
-        }
-        return false;
+      }
     }
 
-    @Override
-    public void perform( IProgressMonitor monitor ) {
-        if (!accept()) {
-            throw new IllegalStateException("the data or destination is not legal"); //$NON-NLS-1$
-        }
-        List<IGeoResource> resources=new ArrayList<IGeoResource>();
-        
-        Object data = getData();
-        if( data instanceof IGeoResource ){
-            resources.add((IGeoResource) data);
-        } else if( data instanceof IResolveFolder ){
-            resources.addAll(MapDropAction.toResources(monitor, data, getClass()));
-        } else if( data instanceof IService ){
-            resources.addAll(MapDropAction.toResources(monitor, data, getClass()));
-        } else if (data instanceof String) {
-            new OpenMapAction().loadMapFromString((String) data, null, true);
-            return;
-        } else {
-            List<Object> list=toCollection();
-            for( Object object : list ) {
-                if( object instanceof IGeoResource ){
-                    resources.add((IGeoResource) object);
-                } else if( object instanceof IService || object instanceof IResolveFolder){
-                    Collection<IGeoResource> toResources = MapDropAction.toResources(monitor, object, getClass());
-                    resources.addAll(toResources);
-                }
-            }
-        }
-
-        ApplicationGIS.createAndOpenMap(resources, (IProject) getDestination());
-    }
-
-
-
+    ApplicationGIS.createAndOpenMap(resources, (IProject) getDestination());
+  }
 }

@@ -10,46 +10,46 @@
 package org.locationtech.udig.project.internal;
 
 import java.awt.Color;
-
+import org.eclipse.core.runtime.IConfigurationElement;
+import org.eclipse.core.runtime.IExtension;
 import org.locationtech.udig.catalog.IGeoResource;
 import org.locationtech.udig.core.internal.ExtensionPointProcessor;
 import org.locationtech.udig.core.internal.ExtensionPointUtil;
 import org.locationtech.udig.project.StyleContent;
 
-import org.eclipse.core.runtime.IConfigurationElement;
-import org.eclipse.core.runtime.IExtension;
-
 /**
  * Responsible for determining the initial "default" styles placed on the layer style blackboard.
- * 
+ *
  * @author Jody Garnett
  * @since 1.2.3
  */
 public final class SetDefaultStyleProcessor implements ExtensionPointProcessor {
-    private final IGeoResource theResource;
-    private final Layer theLayer;
+  private final IGeoResource theResource;
+  private final Layer theLayer;
 
-    public SetDefaultStyleProcessor( IGeoResource theResource, Layer theLayer ) {
-        if( theResource == null ){
-            throw new NullPointerException("Resource required to create default styles");
-        }
-        this.theResource = theResource;
-        if( theLayer == null){
-            throw new NullPointerException("Layer is required to create default styles");
-        }
-        this.theLayer = theLayer;
+  public SetDefaultStyleProcessor(IGeoResource theResource, Layer theLayer) {
+    if (theResource == null) {
+      throw new NullPointerException("Resource required to create default styles");
     }
-    public void process( IExtension extension, IConfigurationElement element ) throws Exception {
-        StyleContent styleContent = (StyleContent) element.createExecutableExtension("class"); //$NON-NLS-1$
-        Color defaultColor = theLayer.getDefaultColor();
-        Object style = styleContent.createDefaultStyle(theResource, defaultColor, null);
+    this.theResource = theResource;
+    if (theLayer == null) {
+      throw new NullPointerException("Layer is required to create default styles");
+    }
+    this.theLayer = theLayer;
+  }
 
-        if (style != null) {
-            theLayer.getStyleBlackboard().put(styleContent.getId(), style);
-        }
-    }
+  public void process(IExtension extension, IConfigurationElement element) throws Exception {
+    StyleContent styleContent =
+        (StyleContent) element.createExecutableExtension("class"); // $NON-NLS-1$
+    Color defaultColor = theLayer.getDefaultColor();
+    Object style = styleContent.createDefaultStyle(theResource, defaultColor, null);
 
-    public void run() {
-        ExtensionPointUtil.process(ProjectPlugin.getPlugin(), StyleContent.XPID, this);
+    if (style != null) {
+      theLayer.getStyleBlackboard().put(styleContent.getId(), style);
     }
+  }
+
+  public void run() {
+    ExtensionPointUtil.process(ProjectPlugin.getPlugin(), StyleContent.XPID, this);
+  }
 }

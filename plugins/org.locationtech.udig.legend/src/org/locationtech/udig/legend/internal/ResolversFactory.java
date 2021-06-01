@@ -11,49 +11,48 @@ package org.locationtech.udig.legend.internal;
 
 import java.awt.Rectangle;
 import java.io.IOException;
-
+import org.eclipse.core.runtime.IProgressMonitor;
 import org.locationtech.udig.catalog.IResolve;
 import org.locationtech.udig.catalog.IResolveAdapterFactory;
 import org.locationtech.udig.legend.ui.LegendGraphic;
 import org.locationtech.udig.mapgraphic.internal.MapGraphicResource;
 import org.locationtech.udig.mapgraphic.style.LocationStyleContent;
 
-import org.eclipse.core.runtime.IProgressMonitor;
-
 /**
  * Resolved LegendGraphic Resources
+ *
  * @author jesse
  * @since 1.1.0
  */
 public class ResolversFactory implements IResolveAdapterFactory {
 
-    public <T> T adapt( IResolve resolve, Class<T> adapter,
-            IProgressMonitor monitor ) throws IOException {
-        MapGraphicResource resource = (MapGraphicResource) resolve;
-        if( canResolveToRectangle(adapter, resource)){
-            // this is the null style.  It says to place it in the 
-            // bottom left at the optimal size
-            Rectangle rectangle = new Rectangle(-LocationStyleContent.XPAD_RIGHT,-LocationStyleContent.YPAD_BOTTOM,0,0);
-            return adapter.cast(rectangle);
-        }
-        return null;
+  public <T> T adapt(IResolve resolve, Class<T> adapter, IProgressMonitor monitor)
+      throws IOException {
+    MapGraphicResource resource = (MapGraphicResource) resolve;
+    if (canResolveToRectangle(adapter, resource)) {
+      // this is the null style.  It says to place it in the
+      // bottom left at the optimal size
+      Rectangle rectangle =
+          new Rectangle(-LocationStyleContent.XPAD_RIGHT, -LocationStyleContent.YPAD_BOTTOM, 0, 0);
+      return adapter.cast(rectangle);
+    }
+    return null;
+  }
+
+  public boolean canAdapt(IResolve resolve, Class<? extends Object> adapter) {
+    MapGraphicResource resource = (MapGraphicResource) resolve;
+
+    return canResolveToRectangle(adapter, resource);
+  }
+
+  private boolean canResolveToRectangle(
+      Class<? extends Object> adapter, MapGraphicResource resource) {
+    if (resource.getMapGraphic() instanceof LegendGraphic) {
+      if (adapter.isAssignableFrom(Rectangle.class)) {
+        return true;
+      }
     }
 
-    public boolean canAdapt( IResolve resolve, Class< ? extends Object> adapter ) {
-        MapGraphicResource resource = (MapGraphicResource) resolve;
-        
-        return canResolveToRectangle(adapter, resource);
-    }
-
-    private boolean canResolveToRectangle( Class< ? extends Object> adapter,
-            MapGraphicResource resource ) {
-        if( resource.getMapGraphic() instanceof LegendGraphic ){
-            if( adapter.isAssignableFrom(Rectangle.class) ){
-                return true;
-            }
-        }
-        
-        return false;
-    }
-
+    return false;
+  }
 }

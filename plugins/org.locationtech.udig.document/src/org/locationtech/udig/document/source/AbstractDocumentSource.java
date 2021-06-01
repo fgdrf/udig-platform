@@ -11,51 +11,48 @@ package org.locationtech.udig.document.source;
 
 import java.net.URL;
 import java.util.List;
-
-import org.opengis.feature.simple.SimpleFeature;
-
 import org.locationtech.udig.catalog.IGeoResource;
 import org.locationtech.udig.catalog.document.IAbstractDocumentSource;
 import org.locationtech.udig.catalog.document.IDocument;
 import org.locationtech.udig.document.model.AbstractDocument;
+import org.opengis.feature.simple.SimpleFeature;
 
 /**
  * The base class for document sources.
- * 
+ *
  * @author Naz Chan
  */
 public abstract class AbstractDocumentSource implements IAbstractDocumentSource {
 
-    protected URL url;
-    protected IGeoResource resource;
-    
-    protected List<IDocument> docs;
-    
-    public AbstractDocumentSource(IGeoResource resource) {
-        this.url = resource.getIdentifier();
-        this.resource = resource;
+  protected URL url;
+  protected IGeoResource resource;
+
+  protected List<IDocument> docs;
+
+  public AbstractDocumentSource(IGeoResource resource) {
+    this.url = resource.getIdentifier();
+    this.resource = resource;
+  }
+
+  /**
+   * Sets the related feature to the document.
+   *
+   * @param doc
+   * @param feature
+   */
+  protected void setFeature(IDocument doc, SimpleFeature feature) {
+    ((AbstractDocument) doc).setFeature(feature);
+  }
+
+  /**
+   * Sets the related feature to the documents.
+   *
+   * @param docs
+   * @param feature
+   */
+  protected void setFeature(List<IDocument> docs, SimpleFeature feature) {
+    for (IDocument doc : docs) {
+      setFeature(doc, feature);
     }
-    
-    /**
-     * Sets the related feature to the document.
-     * 
-     * @param doc
-     * @param feature
-     */
-    protected void setFeature(IDocument doc, SimpleFeature feature) {
-        ((AbstractDocument) doc).setFeature(feature);
-    }
-    
-    /**
-     * Sets the related feature to the documents.
-     * 
-     * @param docs
-     * @param feature
-     */
-    protected void setFeature(List<IDocument> docs, SimpleFeature feature) {
-        for (IDocument doc : docs) {
-            setFeature(doc, feature);
-        }
-    }
-    
+  }
 }

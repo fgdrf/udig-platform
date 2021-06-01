@@ -11,25 +11,17 @@ package org.locationtech.udig.issues;
 
 /**
  * Indicates a column in the issues view
- * 
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public enum Column {
-    /**
-     * Indicates the priority column
-     */
-    PRIORITY,
-    /**
-     * Indicates the resolution column
-     */
-    RESOLUTION,
-    /**
-     * Indicates the Name column
-     */
-    PROBLEM_OBJECT,
-    /**
-     * Indicates the description column
-     */
-    DESCRIPTION
+  /** Indicates the priority column */
+  PRIORITY,
+  /** Indicates the resolution column */
+  RESOLUTION,
+  /** Indicates the Name column */
+  PROBLEM_OBJECT,
+  /** Indicates the description column */
+  DESCRIPTION
 }

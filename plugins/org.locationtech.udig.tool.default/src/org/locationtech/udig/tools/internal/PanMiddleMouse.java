@@ -16,31 +16,28 @@ import org.locationtech.udig.project.ui.tool.IToolContext;
 
 /**
  * Tool for panning using the middle mouse.
- * 
+ *
  * @author Jesse
  */
 public class PanMiddleMouse extends PanTool {
 
-	public PanMiddleMouse() {
-	}
-	
-	@Override
-	public void setContext(IToolContext context) {
-		super.setContext(context);
-		// this is a modal tool so when it is setup we need to activate
-		setActive(true);
-	}
+  public PanMiddleMouse() {}
 
-	@Override
-	public void setActive(boolean active) {
-		// this tool should never deactivate
-		if( active && !isActive())
-			super.setActive(active);
+  @Override
+  public void setContext(IToolContext context) {
+    super.setContext(context);
+    // this is a modal tool so when it is setup we need to activate
+    setActive(true);
+  }
 
-	}
-	
-	@Override
-	protected boolean validModifierButtonCombo(MapMouseEvent e) {
-		return e.buttons==MapMouseEvent.BUTTON2;
-	}
+  @Override
+  public void setActive(boolean active) {
+    // this tool should never deactivate
+    if (active && !isActive()) super.setActive(active);
+  }
+
+  @Override
+  protected boolean validModifierButtonCombo(MapMouseEvent e) {
+    return e.buttons == MapMouseEvent.BUTTON2;
+  }
 }

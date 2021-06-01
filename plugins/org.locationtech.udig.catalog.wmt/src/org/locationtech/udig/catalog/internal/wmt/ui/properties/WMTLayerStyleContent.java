@@ -11,19 +11,18 @@ package org.locationtech.udig.catalog.internal.wmt.ui.properties;
 
 import org.locationtech.udig.style.sld.editor.DialogSettingsStyleContent;
 
-
 /**
- * Persist an IMemento onto the style blackboard to save 
- * Style Dialog Settings between runs.
- * 
+ * Persist an IMemento onto the style blackboard to save Style Dialog Settings between runs.
+ *
  * @see org.locationtech.udig.style.sld.editor.DialogSettingsStyleContent
  */
-public class WMTLayerStyleContent extends DialogSettingsStyleContent{
+public class WMTLayerStyleContent extends DialogSettingsStyleContent {
 
-    public static final String EXTENSION_ID = "org.locationtech.udig.catalog.internal.wmt.ui.properties.dialogSettings"; //$NON-NLS-1$
+  public static final String EXTENSION_ID =
+      "org.locationtech.udig.catalog.internal.wmt.ui.properties.dialogSettings"; //$NON-NLS-1$
 
-    @Override
-    public String getId() {
-        return EXTENSION_ID;
-    }   
+  @Override
+  public String getId() {
+    return EXTENSION_ID;
+  }
 }

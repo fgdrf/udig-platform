@@ -14,7 +14,6 @@ import java.awt.RenderingHints.Key;
 import java.io.IOException;
 import java.util.List;
 import java.util.Set;
-
 import org.geotools.data.DataAccess;
 import org.geotools.data.FeatureListener;
 import org.geotools.data.FeatureReader;
@@ -43,212 +42,204 @@ import org.opengis.filter.identity.FeatureId;
 /**
  * A FeatureStore decorator that does not allow the transaction to be set more than once. (Only if
  * the current transaction is "AUTO_COMMIT" can the transaction be set)
- * 
+ *
  * @author jones
  * @since 1.0.0
  * @version 1.2.1
  */
-public class UDIGFeatureStore implements FeatureStore<FeatureType,Feature>, UDIGStore {
+public class UDIGFeatureStore implements FeatureStore<FeatureType, Feature>, UDIGStore {
 
-    FeatureStore<FeatureType,Feature> wrapped;
-    ILayer layer;
+  FeatureStore<FeatureType, Feature> wrapped;
+  ILayer layer;
 
-    /**
-     * Create a new FeatureStore decorator that does not allow the transaction to be set more than
-     * once. (Only if the current transaction is "AUTO_COMMIT" can the transaction be set)
-     * 
-     * @param store the feature store that will be decorated
-     * @param layer layer providing context
-     */
-    public UDIGFeatureStore( FeatureStore<FeatureType, Feature> featureStore, ILayer layer ) {
-        wrapped = featureStore;
-        this.layer = layer;
-    }
+  /**
+   * Create a new FeatureStore decorator that does not allow the transaction to be set more than
+   * once. (Only if the current transaction is "AUTO_COMMIT" can the transaction be set)
+   *
+   * @param store the feature store that will be decorated
+   * @param layer layer providing context
+   */
+  public UDIGFeatureStore(FeatureStore<FeatureType, Feature> featureStore, ILayer layer) {
+    wrapped = featureStore;
+    this.layer = layer;
+  }
 
-    public Name getName() {
-        return wrapped.getName();
-    }
+  public Name getName() {
+    return wrapped.getName();
+  }
 
-    public ResourceInfo getInfo() {
-        return wrapped.getInfo();
-    }
+  public ResourceInfo getInfo() {
+    return wrapped.getInfo();
+  }
 
-    public void removeFeatures( Filter filter ) throws IOException {
-        setTransactionInternal();
-        wrapped.removeFeatures(filter);
-    }
+  public void removeFeatures(Filter filter) throws IOException {
+    setTransactionInternal();
+    wrapped.removeFeatures(filter);
+  }
 
-    @Deprecated
-    public void modifyFeatures( AttributeDescriptor[] descriptors, Object[] values, Filter filter )
-            throws IOException {
-        setTransactionInternal();
-        Name[] names = new Name[descriptors.length];
-        for (int i = 0; i < descriptors.length; i ++) names[i] = descriptors[i].getName();
-        wrapped.modifyFeatures(names, values, filter);
-    }
-    
-    public void modifyFeatures( Name[] names, Object[] values, Filter filter ) throws IOException {
-        setTransactionInternal();
-        wrapped.modifyFeatures(names, values, filter);
-    }
-    
-    public void modifyFeatures( Name name, Object value, Filter filter ) throws IOException {
-        setTransactionInternal();
-        wrapped.modifyFeatures(name, value, filter);
-    }
+  @Deprecated
+  public void modifyFeatures(AttributeDescriptor[] descriptors, Object[] values, Filter filter)
+      throws IOException {
+    setTransactionInternal();
+    Name[] names = new Name[descriptors.length];
+    for (int i = 0; i < descriptors.length; i++) names[i] = descriptors[i].getName();
+    wrapped.modifyFeatures(names, values, filter);
+  }
 
-    @Deprecated
-    public void modifyFeatures( AttributeDescriptor attribute, Object value, Filter selectFilter )
-            throws IOException {
-        setTransactionInternal();
-        if (value instanceof Geometry) {
-            Geometry geom = (Geometry) value;
-            if (!geom.isValid()) {
-                WKTWriter writer = new WKTWriter();
-                String wkt = writer.write(geom);
-                String where = selectFilter.toString();
-                if (selectFilter instanceof Id) {
-                    Id id = (Id) selectFilter;
-                    where = id.getIDs().toString();
-                }
-                String msg = "Modify fetures (WHERE " + where + ") failed with invalid geometry:"
-                        + wkt;
-                ProjectPlugin.log(msg);
-                throw new IOException(msg);
-            }
+  public void modifyFeatures(Name[] names, Object[] values, Filter filter) throws IOException {
+    setTransactionInternal();
+    wrapped.modifyFeatures(names, values, filter);
+  }
+
+  public void modifyFeatures(Name name, Object value, Filter filter) throws IOException {
+    setTransactionInternal();
+    wrapped.modifyFeatures(name, value, filter);
+  }
+
+  @Deprecated
+  public void modifyFeatures(AttributeDescriptor attribute, Object value, Filter selectFilter)
+      throws IOException {
+    setTransactionInternal();
+    if (value instanceof Geometry) {
+      Geometry geom = (Geometry) value;
+      if (!geom.isValid()) {
+        WKTWriter writer = new WKTWriter();
+        String wkt = writer.write(geom);
+        String where = selectFilter.toString();
+        if (selectFilter instanceof Id) {
+          Id id = (Id) selectFilter;
+          where = id.getIDs().toString();
         }
-        wrapped.modifyFeatures(attribute.getName(), value, selectFilter);
+        String msg = "Modify fetures (WHERE " + where + ") failed with invalid geometry:" + wkt;
+        ProjectPlugin.log(msg);
+        throw new IOException(msg);
+      }
     }
+    wrapped.modifyFeatures(attribute.getName(), value, selectFilter);
+  }
 
-    public void setFeatures( FeatureReader<FeatureType, Feature> features )
-            throws IOException {
-        setTransactionInternal();
-        wrapped.setFeatures(features);
-    }
+  public void setFeatures(FeatureReader<FeatureType, Feature> features) throws IOException {
+    setTransactionInternal();
+    wrapped.setFeatures(features);
+  }
 
-    public void setTransaction( Transaction transaction ) {
-        throw new IllegalArgumentException(Messages.UDIGFeatureStore_0
-                + Messages.UDIGFeatureStore_1);
-    }
-    
-    /** Called when commitRollbackCompleted to restore Transaction.AUTO_COMMIT */
-    public void editComplete() {
-        wrapped.setTransaction(Transaction.AUTO_COMMIT);
-    }
-    /**
-     * Called when any method that may modify feature content is used.
-     * <p>
-     * This method is responsible for setting the transaction prior to use.
-     */
-    private void setTransactionInternal() {
-        if (!layer.getInteraction(Interaction.EDIT)) {
-            String message = "Attempted to open a transaction on a non-editable layer (Aborted)";
-            IllegalStateException illegalStateException = new IllegalStateException( message );
-            ProjectPlugin.log(message, illegalStateException);
-            throw illegalStateException;
-        }
-        // grab the current map transaction
-        EditManager editManager = (EditManager) layer.getMap().getEditManager();
-        Transaction transaction = editManager.getTransaction();
-        
-        if (wrapped.getTransaction() == null 
-        		|| wrapped.getTransaction() == Transaction.AUTO_COMMIT) {
-            // change over from autocommit to transactional
-            wrapped.setTransaction(transaction);
-        }
-        else if (wrapped.getTransaction() != transaction){
-            // a transaction is already present? huh ...
-            String msg = "Layer transaction already set "+wrapped.getTransaction(); //$NON-NLS-1$
-            IllegalStateException illegalStateException = new IllegalStateException(msg);
-            ProjectPlugin.log(msg,illegalStateException);
-            throw illegalStateException;
-        }
-    }
+  public void setTransaction(Transaction transaction) {
+    throw new IllegalArgumentException(Messages.UDIGFeatureStore_0 + Messages.UDIGFeatureStore_1);
+  }
 
-    /**
-     * Used to start a transaction.
-     * <p>
-     * Q: V(italus) Think out how to provide for developers the opportunity to use its own FeatureStore
-     * wrapper, not UDIGFeatureStore.
-     * <p>
-     * A: (Jody) They can use the id; and grab the actual IResource from
-     * the catalog; and get there own that way.
-     */
-    public void startTransaction() {
-        if (wrapped.getTransaction() == Transaction.AUTO_COMMIT) {
-            Transaction transaction = ((EditManager) layer.getMap().getEditManager())
-                    .getTransaction();
-            wrapped.setTransaction(transaction);
-        }
+  /** Called when commitRollbackCompleted to restore Transaction.AUTO_COMMIT */
+  public void editComplete() {
+    wrapped.setTransaction(Transaction.AUTO_COMMIT);
+  }
+  /**
+   * Called when any method that may modify feature content is used.
+   *
+   * <p>This method is responsible for setting the transaction prior to use.
+   */
+  private void setTransactionInternal() {
+    if (!layer.getInteraction(Interaction.EDIT)) {
+      String message = "Attempted to open a transaction on a non-editable layer (Aborted)";
+      IllegalStateException illegalStateException = new IllegalStateException(message);
+      ProjectPlugin.log(message, illegalStateException);
+      throw illegalStateException;
     }
+    // grab the current map transaction
+    EditManager editManager = (EditManager) layer.getMap().getEditManager();
+    Transaction transaction = editManager.getTransaction();
 
-    public Transaction getTransaction() {
-        // may need to check that this is not auto commit?
-        return wrapped.getTransaction();
+    if (wrapped.getTransaction() == null || wrapped.getTransaction() == Transaction.AUTO_COMMIT) {
+      // change over from autocommit to transactional
+      wrapped.setTransaction(transaction);
+    } else if (wrapped.getTransaction() != transaction) {
+      // a transaction is already present? huh ...
+      String msg = "Layer transaction already set " + wrapped.getTransaction(); // $NON-NLS-1$
+      IllegalStateException illegalStateException = new IllegalStateException(msg);
+      ProjectPlugin.log(msg, illegalStateException);
+      throw illegalStateException;
     }
+  }
 
-    public DataAccess<FeatureType,Feature> getDataStore() {
-        return wrapped.getDataStore();
+  /**
+   * Used to start a transaction.
+   *
+   * <p>Q: V(italus) Think out how to provide for developers the opportunity to use its own
+   * FeatureStore wrapper, not UDIGFeatureStore.
+   *
+   * <p>A: (Jody) They can use the id; and grab the actual IResource from the catalog; and get there
+   * own that way.
+   */
+  public void startTransaction() {
+    if (wrapped.getTransaction() == Transaction.AUTO_COMMIT) {
+      Transaction transaction = ((EditManager) layer.getMap().getEditManager()).getTransaction();
+      wrapped.setTransaction(transaction);
     }
+  }
 
-    public void addFeatureListener( FeatureListener listener ) {
-        wrapped.addFeatureListener(listener);
-    }
+  public Transaction getTransaction() {
+    // may need to check that this is not auto commit?
+    return wrapped.getTransaction();
+  }
 
-    public void removeFeatureListener( FeatureListener listener ) {
-        wrapped.removeFeatureListener(listener);
-    }
+  public DataAccess<FeatureType, Feature> getDataStore() {
+    return wrapped.getDataStore();
+  }
 
-    public FeatureCollection<FeatureType,Feature> getFeatures( Query query )
-            throws IOException {
-        return wrapped.getFeatures(query);
-    }
+  public void addFeatureListener(FeatureListener listener) {
+    wrapped.addFeatureListener(listener);
+  }
 
-    public FeatureCollection<FeatureType,Feature> getFeatures( Filter filter )
-            throws IOException {
-        return wrapped.getFeatures(filter);
-    }
+  public void removeFeatureListener(FeatureListener listener) {
+    wrapped.removeFeatureListener(listener);
+  }
 
-    public FeatureCollection<FeatureType,Feature> getFeatures() throws IOException {
-        return wrapped.getFeatures();
-    }
+  public FeatureCollection<FeatureType, Feature> getFeatures(Query query) throws IOException {
+    return wrapped.getFeatures(query);
+  }
 
-    public FeatureType getSchema() {
-        return wrapped.getSchema();
-    }
+  public FeatureCollection<FeatureType, Feature> getFeatures(Filter filter) throws IOException {
+    return wrapped.getFeatures(filter);
+  }
 
-    public ReferencedEnvelope getBounds() throws IOException {
-        return wrapped.getBounds();
-    }
+  public FeatureCollection<FeatureType, Feature> getFeatures() throws IOException {
+    return wrapped.getFeatures();
+  }
 
-    public ReferencedEnvelope getBounds( Query query ) throws IOException {
-        return wrapped.getBounds(query);
-    }
+  public FeatureType getSchema() {
+    return wrapped.getSchema();
+  }
 
-    public int getCount( Query query ) throws IOException {
-        return wrapped.getCount(query);
-    }
+  public ReferencedEnvelope getBounds() throws IOException {
+    return wrapped.getBounds();
+  }
 
-    public List<FeatureId> addFeatures( FeatureCollection<FeatureType, Feature> features )
-            throws IOException {
-        setTransactionInternal();
-        return wrapped.addFeatures(features);
-    }
+  public ReferencedEnvelope getBounds(Query query) throws IOException {
+    return wrapped.getBounds(query);
+  }
 
-    // Jody -This was unused
-    public boolean sameSource( Object source ) {
-        return source == wrapped || source == this;
-    }
-    
-    public FeatureStore<?,?> wrapped() {
-        return wrapped;
-    }
+  public int getCount(Query query) throws IOException {
+    return wrapped.getCount(query);
+  }
 
-    public Set<Key> getSupportedHints() {
-        return wrapped.getSupportedHints();
-    }
+  public List<FeatureId> addFeatures(FeatureCollection<FeatureType, Feature> features)
+      throws IOException {
+    setTransactionInternal();
+    return wrapped.addFeatures(features);
+  }
 
-    public QueryCapabilities getQueryCapabilities() {
-        return wrapped.getQueryCapabilities();
-    }
+  // Jody -This was unused
+  public boolean sameSource(Object source) {
+    return source == wrapped || source == this;
+  }
+
+  public FeatureStore<?, ?> wrapped() {
+    return wrapped;
+  }
+
+  public Set<Key> getSupportedHints() {
+    return wrapped.getSupportedHints();
+  }
+
+  public QueryCapabilities getQueryCapabilities() {
+    return wrapped.getQueryCapabilities();
+  }
 }

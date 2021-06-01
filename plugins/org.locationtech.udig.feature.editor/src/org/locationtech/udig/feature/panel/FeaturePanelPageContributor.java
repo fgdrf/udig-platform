@@ -19,18 +19,16 @@ import org.opengis.feature.simple.SimpleFeatureType;
 
 /**
  * Interface for a workbench part to contribute content to the feature panel view.
- * <p>
- * It is expected that a schema is unique for a configuration of feature panels.
- * Editors and views can share a configuration by sharing a schema.
- * </p>
+ *
+ * <p>It is expected that a schema is unique for a configuration of feature panels. Editors and
+ * views can share a configuration by sharing a schema.
  */
 public interface FeaturePanelPageContributor {
 
-	/**
-	 * Returns the SimpleFeatureType for the feature panel sheet page.
-	 * 
-	 * @return the schema for a feature panel sheet page
-	 */
-	public SimpleFeatureType getSchema();
-	
+  /**
+   * Returns the SimpleFeatureType for the feature panel sheet page.
+   *
+   * @return the schema for a feature panel sheet page
+   */
+  public SimpleFeatureType getSchema();
 }

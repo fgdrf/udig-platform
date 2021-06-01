@@ -9,18 +9,17 @@
  */
 package org.locationtech.udig.issues.listeners;
 
-
-
 /**
  * Listens to changes to the listener list.
- * 
+ *
  * @author jones
  * @since 1.0.0
  */
 public interface IIssuesListListener {
-    /**
-     * Called when the issues list has changed.
-     * @event event data
-     */
-    void notifyChange( IssuesListEvent event);
+  /**
+   * Called when the issues list has changed.
+   *
+   * @event event data
+   */
+  void notifyChange(IssuesListEvent event);
 }

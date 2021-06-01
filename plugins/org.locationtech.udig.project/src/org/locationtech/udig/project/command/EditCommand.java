@@ -11,11 +11,11 @@ package org.locationtech.udig.project.command;
 
 /**
  * The super interface for all commands that can be used to edit maps and pages.
- * 
+ *
  * @author jeichar
  * @since 0.3
  * @see MapCommand
  */
 public interface EditCommand extends MapCommand {
-    // no additions
+  // no additions
 }

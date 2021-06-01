@@ -11,18 +11,15 @@ package org.locationtech.udig.render.internal.wmsc.basic;
 
 /**
  * Indicates the different ways that WMS-C tiles can be cached.
+ *
  * @author GDavis
  */
 public enum WMSCTileCaching {
-    /**
-     * In memory only while the application is running, no permanent caching
-     */
-    INMEMORY,
-    /**
-     * On disk, all tiles are stored on disk in the set location based on the
-     * WMS-C server they were fetched from, the layer name, and the resolution
-     */
-    ONDISK
-    
+  /** In memory only while the application is running, no permanent caching */
+  INMEMORY,
+  /**
+   * On disk, all tiles are stored on disk in the set location based on the WMS-C server they were
+   * fetched from, the layer name, and the resolution
+   */
+  ONDISK
 }
-

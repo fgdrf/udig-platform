@@ -26,43 +26,57 @@ import org.locationtech.udig.tools.edit.EditPlugin;
 
 /**
  * Preference page for all tools.
+ *
  * @author Jesse
  * @since 1.1.0
  */
-public class DeleteToolPreferences extends FieldEditorPreferencePage implements IWorkbenchPreferencePage {
-    
-    private IntegerFieldEditor featureDeleteRadius;
-    
-    public DeleteToolPreferences(){
-        super(GRID);
-        IPreferenceStore store = EditPlugin.getDefault().getPreferenceStore();
-        setPreferenceStore(store);
-        setDescription(Messages.DeleteToolPreferences_description);
-    }
+public class DeleteToolPreferences extends FieldEditorPreferencePage
+    implements IWorkbenchPreferencePage {
 
-    @Override
-    protected Control createContents(Composite parent) {
-        // create a link to general tooling preferences page
-        PreferenceLinkArea preferenceLinkArea = new PreferenceLinkArea(parent, SWT.WRAP | SWT.MULTI,
-                "org.locationtech.udig.project.ui.preferences.tool",
-                org.locationtech.udig.project.ui.internal.Messages.PREFERENCES_LINK_TO_GENERAL_PAGE,
-                (IWorkbenchPreferenceContainer) getContainer(), null);
-        preferenceLinkArea.getControl()
-                .setLayoutData(GridDataFactory.fillDefaults().hint(150, SWT.DEFAULT).create());
-        return super.createContents(parent);
-    }
+  private IntegerFieldEditor featureDeleteRadius;
 
-    @Override
-    protected void createFieldEditors() {
-    
-        featureDeleteRadius = new IntegerFieldEditor(PreferenceConstants.P_DELETE_TOOL_SEARCH_SCALEFACTOR, Messages.DeleteToolPreferences_Delete_Radius, getFieldEditorParent());
-        addField(featureDeleteRadius);
-        featureDeleteRadius.getLabelControl(getFieldEditorParent()).setToolTipText(Messages.DeleteToolPreferences_Delete_Radius_tooltip);
-        addField(new BooleanFieldEditor(PreferenceConstants.P_DELETE_TOOL_CONFIRM, Messages.DeleteTool_confirmation_title,
-                getFieldEditorParent()));
-    }
+  public DeleteToolPreferences() {
+    super(GRID);
+    IPreferenceStore store = EditPlugin.getDefault().getPreferenceStore();
+    setPreferenceStore(store);
+    setDescription(Messages.DeleteToolPreferences_description);
+  }
 
-    public void init( IWorkbench workbench ) {
-    }
+  @Override
+  protected Control createContents(Composite parent) {
+    // create a link to general tooling preferences page
+    PreferenceLinkArea preferenceLinkArea =
+        new PreferenceLinkArea(
+            parent,
+            SWT.WRAP | SWT.MULTI,
+            "org.locationtech.udig.project.ui.preferences.tool",
+            org.locationtech.udig.project.ui.internal.Messages.PREFERENCES_LINK_TO_GENERAL_PAGE,
+            (IWorkbenchPreferenceContainer) getContainer(),
+            null);
+    preferenceLinkArea
+        .getControl()
+        .setLayoutData(GridDataFactory.fillDefaults().hint(150, SWT.DEFAULT).create());
+    return super.createContents(parent);
+  }
 
+  @Override
+  protected void createFieldEditors() {
+
+    featureDeleteRadius =
+        new IntegerFieldEditor(
+            PreferenceConstants.P_DELETE_TOOL_SEARCH_SCALEFACTOR,
+            Messages.DeleteToolPreferences_Delete_Radius,
+            getFieldEditorParent());
+    addField(featureDeleteRadius);
+    featureDeleteRadius
+        .getLabelControl(getFieldEditorParent())
+        .setToolTipText(Messages.DeleteToolPreferences_Delete_Radius_tooltip);
+    addField(
+        new BooleanFieldEditor(
+            PreferenceConstants.P_DELETE_TOOL_CONFIRM,
+            Messages.DeleteTool_confirmation_title,
+            getFieldEditorParent()));
+  }
+
+  public void init(IWorkbench workbench) {}
 }

@@ -16,7 +16,6 @@
 package org.locationtech.udig.feature.panel;
 
 import java.util.List;
-
 import org.eclipse.core.runtime.Assert;
 import org.eclipse.jface.viewers.ISelection;
 import org.eclipse.jface.viewers.IStructuredContentProvider;
@@ -25,49 +24,45 @@ import org.eclipse.ui.IWorkbenchPart;
 
 /**
  * The default implementation of the content provider for the feature panel page's list of tabs.
- * <p>
- * Backs on to a FeaturePanelRegistery that has been configured for a particular FetureType.
- * 
+ *
+ * <p>Backs on to a FeaturePanelRegistery that has been configured for a particular FetureType.
+ *
  * @see TabListContentProvider
  */
 public class FeaturePanelListContentProvider implements IStructuredContentProvider {
 
-    protected FeaturePanelRegistry registry;
+  protected FeaturePanelRegistry registry;
 
-    protected IWorkbenchPart currentPart;
+  protected IWorkbenchPart currentPart;
 
-    /**
-     * Constructor for TabListContentProvider.
-     * 
-     * @param registry the tabbed property registry.
-     */
-    public FeaturePanelListContentProvider( FeaturePanelRegistry registry ) {
-        this.registry = registry;
-    }
+  /**
+   * Constructor for TabListContentProvider.
+   *
+   * @param registry the tabbed property registry.
+   */
+  public FeaturePanelListContentProvider(FeaturePanelRegistry registry) {
+    this.registry = registry;
+  }
 
-    /**
-     * @see org.eclipse.jface.viewers.IStructuredContentProvider#getElements(java.lang.Object)
-     */
-    public Object[] getElements( Object inputElement ) {
-        Assert.isTrue(inputElement instanceof ISelection);
-        List<FeaturePanelTabDescriptor> list = registry.getTabDescriptors(currentPart,
-                (ISelection) inputElement);
-        return list.toArray();
-    }
+  /** @see org.eclipse.jface.viewers.IStructuredContentProvider#getElements(java.lang.Object) */
+  public Object[] getElements(Object inputElement) {
+    Assert.isTrue(inputElement instanceof ISelection);
+    List<FeaturePanelTabDescriptor> list =
+        registry.getTabDescriptors(currentPart, (ISelection) inputElement);
+    return list.toArray();
+  }
 
-    /**
-     * @see org.eclipse.jface.viewers.IContentProvider#dispose()
-     */
-    public void dispose() {
-        /* not used */
-    }
+  /** @see org.eclipse.jface.viewers.IContentProvider#dispose() */
+  public void dispose() {
+    /* not used */
+  }
 
-    /**
-     * @see org.eclipse.jface.viewers.IContentProvider#inputChanged(org.eclipse.jface.viewers.Viewer,
-     *      java.lang.Object, java.lang.Object)
-     */
-    public void inputChanged( Viewer viewer, Object oldInput, Object newInput ) {
-        FeaturePanelViewer featurePanelViewer = (FeaturePanelViewer) viewer;
-        this.currentPart = featurePanelViewer.getWorkbenchPart();
-    }
+  /**
+   * @see org.eclipse.jface.viewers.IContentProvider#inputChanged(org.eclipse.jface.viewers.Viewer,
+   *     java.lang.Object, java.lang.Object)
+   */
+  public void inputChanged(Viewer viewer, Object oldInput, Object newInput) {
+    FeaturePanelViewer featurePanelViewer = (FeaturePanelViewer) viewer;
+    this.currentPart = featurePanelViewer.getWorkbenchPart();
+  }
 }

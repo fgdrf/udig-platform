@@ -17,33 +17,32 @@ import org.eclipse.ui.IWorkbenchPreferencePage;
 
 /**
  * Preference page to set mouse preferences.
- * 
+ *
  * @author Jody Garnett (LISAsoft)
  */
-public class NavigationToolPreferencePage extends FieldEditorPreferencePage implements IWorkbenchPreferencePage {
-    public static final String SCALE = "scale"; //$NON-NLS-1$
-    public static final String TILED = "titled"; //$NON-NLS-1$
+public class NavigationToolPreferencePage extends FieldEditorPreferencePage
+    implements IWorkbenchPreferencePage {
+  public static final String SCALE = "scale"; // $NON-NLS-1$
+  public static final String TILED = "titled"; // $NON-NLS-1$
 
-    private BooleanFieldEditor scale;
+  private BooleanFieldEditor scale;
 
-    private BooleanFieldEditor tiled;
-    
-    public NavigationToolPreferencePage() {
-        super(GRID);
-        IPreferenceStore store = ToolsPlugin.getDefault().getPreferenceStore();
-        setPreferenceStore(store);
-        setTitle(Messages.Navigation_Title);
-        setDescription(Messages.Navigation_Description);
-    }
+  private BooleanFieldEditor tiled;
 
-    protected void createFieldEditors() {
-        scale = new BooleanFieldEditor(SCALE, Messages.Navigation_Scale, getFieldEditorParent());
-        addField(scale);
-        tiled = new BooleanFieldEditor(TILED, Messages.Navigation_Tiled, getFieldEditorParent());
-        addField(tiled);
-    }
+  public NavigationToolPreferencePage() {
+    super(GRID);
+    IPreferenceStore store = ToolsPlugin.getDefault().getPreferenceStore();
+    setPreferenceStore(store);
+    setTitle(Messages.Navigation_Title);
+    setDescription(Messages.Navigation_Description);
+  }
 
-    public void init( IWorkbench workbench ) {
-    }
+  protected void createFieldEditors() {
+    scale = new BooleanFieldEditor(SCALE, Messages.Navigation_Scale, getFieldEditorParent());
+    addField(scale);
+    tiled = new BooleanFieldEditor(TILED, Messages.Navigation_Tiled, getFieldEditorParent());
+    addField(tiled);
+  }
 
+  public void init(IWorkbench workbench) {}
 }

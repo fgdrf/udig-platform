@@ -9,22 +9,21 @@
  */
 package org.locationtech.udig.tools.internal;
 
+import org.eclipse.core.commands.ExecutionEvent;
+import org.eclipse.core.commands.ExecutionException;
 import org.locationtech.udig.project.ui.tool.AbstractToolCommandHandler;
 import org.locationtech.udig.project.ui.tool.ActionTool;
 
-import org.eclipse.core.commands.ExecutionEvent;
-import org.eclipse.core.commands.ExecutionException;
-
 /**
  * Handles zoom in, out and show all commands
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class ZoomHandler extends AbstractToolCommandHandler {
 
-    public Object execute( ExecutionEvent event ) throws ExecutionException {
-            ((ActionTool)getCurrentTool()).run();
-        return null;
-    }
-
+  public Object execute(ExecutionEvent event) throws ExecutionException {
+    ((ActionTool) getCurrentTool()).run();
+    return null;
+  }
 }

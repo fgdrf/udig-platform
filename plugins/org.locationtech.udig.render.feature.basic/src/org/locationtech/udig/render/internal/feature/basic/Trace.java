@@ -16,5 +16,6 @@ package org.locationtech.udig.render.internal.feature.basic;
  */
 public interface Trace {
 
-    public static final String FINEST = "org.locationtech.udig.render.feature.basic/finest"; //$NON-NLS-1$
+  public static final String FINEST =
+      "org.locationtech.udig.render.feature.basic/finest"; //$NON-NLS-1$
 }

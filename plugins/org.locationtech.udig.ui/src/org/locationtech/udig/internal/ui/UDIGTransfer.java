@@ -13,25 +13,24 @@ import org.eclipse.swt.dnd.TransferData;
 
 /**
  * Makes public the validate method so that the udig DND framework can validate a transfer
- * 
+ *
  * @author jones
  * @since 1.0.0
  */
 public interface UDIGTransfer {
-    /**
-     * Returns true if the transfer can transfer to and from the object.
-     *
-     * @return true if the transfer can transfer to and from the object.
-     */
-    public boolean validate(Object object);
-    
-    /**
-     * @see org.eclipse.swt.dnd.Transfer#javaToNative(java.lang.Object, org.eclipse.swt.dnd.TransferData)
-     */
-    public void javaToNative( Object object, TransferData transferData );
+  /**
+   * Returns true if the transfer can transfer to and from the object.
+   *
+   * @return true if the transfer can transfer to and from the object.
+   */
+  public boolean validate(Object object);
 
-    /**
-     * @see org.eclipse.swt.dnd.Transfer#nativeToJava(org.eclipse.swt.dnd.TransferData)
-     */
-    public Object nativeToJava( TransferData transferData );
+  /**
+   * @see org.eclipse.swt.dnd.Transfer#javaToNative(java.lang.Object,
+   *     org.eclipse.swt.dnd.TransferData)
+   */
+  public void javaToNative(Object object, TransferData transferData);
+
+  /** @see org.eclipse.swt.dnd.Transfer#nativeToJava(org.eclipse.swt.dnd.TransferData) */
+  public Object nativeToJava(TransferData transferData);
 }

@@ -14,24 +14,25 @@ package org.locationtech.udig.catalog.geotiff.internal;
 import org.eclipse.osgi.util.NLS;
 
 public class Messages extends NLS {
-	private static final String BUNDLE_NAME = "org.locationtech.udig.catalog.geotiff.internal.messages"; //$NON-NLS-1$
-	public static String GeoTiffGeoResource_connect;
-    public static String GeoTiffServiceExtension_badExt;
-    public static String GeoTiffServiceExtension_notExist;
-    public static String GeoTiffServiceExtension_notFile;
-    public static String GeoTiffServiceExtension_NotRead;
-    public static String GeoTiffServiceExtension_notReadWError;
-    public static String GeoTiffServiceExtension_NotTiff;
-    public static String GeoTiffServiceExtension_NotTiff1;
-    public static String GeoTiffServiceExtension_nullURL;
-    public static String GeoTiffServiceExtension_unknown;
-	public static String GeoTiffServiceImpl_connecting_to;
-	public static String GeoTiffServiceImpl_loading_task_title;
-	static {
-		// initialize resource bundle
-		NLS.initializeMessages(BUNDLE_NAME, Messages.class);
-	}
+  private static final String BUNDLE_NAME =
+      "org.locationtech.udig.catalog.geotiff.internal.messages"; //$NON-NLS-1$
+  public static String GeoTiffGeoResource_connect;
+  public static String GeoTiffServiceExtension_badExt;
+  public static String GeoTiffServiceExtension_notExist;
+  public static String GeoTiffServiceExtension_notFile;
+  public static String GeoTiffServiceExtension_NotRead;
+  public static String GeoTiffServiceExtension_notReadWError;
+  public static String GeoTiffServiceExtension_NotTiff;
+  public static String GeoTiffServiceExtension_NotTiff1;
+  public static String GeoTiffServiceExtension_nullURL;
+  public static String GeoTiffServiceExtension_unknown;
+  public static String GeoTiffServiceImpl_connecting_to;
+  public static String GeoTiffServiceImpl_loading_task_title;
 
-	private Messages() {
-	}
+  static {
+    // initialize resource bundle
+    NLS.initializeMessages(BUNDLE_NAME, Messages.class);
+  }
+
+  private Messages() {}
 }

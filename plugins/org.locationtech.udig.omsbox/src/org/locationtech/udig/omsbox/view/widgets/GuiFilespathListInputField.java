@@ -1,6 +1,6 @@
 /*
  * uDig - User Friendly Desktop Internet GIS client
- * (C) HydroloGIS - www.hydrologis.com 
+ * (C) HydroloGIS - www.hydrologis.com
  *
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License v1.0
@@ -14,13 +14,6 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-
-import org.locationtech.udig.catalog.ID;
-import org.locationtech.udig.catalog.IGeoResource;
-import org.locationtech.udig.catalog.IService;
-import org.locationtech.udig.internal.ui.UDigByteAndLocalTransfer;
-import org.locationtech.udig.project.internal.impl.LayerImpl;
-
 import org.eclipse.core.runtime.NullProgressMonitor;
 import org.eclipse.jface.viewers.ArrayContentProvider;
 import org.eclipse.jface.viewers.ColumnLabelProvider;
@@ -48,254 +41,256 @@ import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Table;
 import org.eclipse.swt.widgets.TableColumn;
-
+import org.locationtech.udig.catalog.ID;
+import org.locationtech.udig.catalog.IGeoResource;
+import org.locationtech.udig.catalog.IService;
+import org.locationtech.udig.internal.ui.UDigByteAndLocalTransfer;
 import org.locationtech.udig.omsbox.OmsBoxPlugin;
 import org.locationtech.udig.omsbox.core.FieldData;
 import org.locationtech.udig.omsbox.utils.OmsBoxConstants;
+import org.locationtech.udig.project.internal.impl.LayerImpl;
 
 /**
  * Class representing an swt files input list.
- * 
+ *
  * @author Andrea Antonello (www.hydrologis.com)
  */
-public class GuiFilespathListInputField extends ModuleGuiElement implements ModifyListener, FocusListener {
+public class GuiFilespathListInputField extends ModuleGuiElement
+    implements ModifyListener, FocusListener {
 
-    private String constraints;
-    private final FieldData data;
-    private TableViewer tableViewer;
+  private String constraints;
+  private final FieldData data;
+  private TableViewer tableViewer;
 
-    public GuiFilespathListInputField( FieldData data, String constraints ) {
-        this.data = data;
-        this.constraints = constraints;
+  public GuiFilespathListInputField(FieldData data, String constraints) {
+    this.data = data;
+    this.constraints = constraints;
+  }
 
+  @Override
+  public Control makeGui(Composite parent) {
+
+    parent = new Composite(parent, SWT.NONE);
+    parent.setLayoutData(constraints);
+    GridLayout layout = new GridLayout(2, false);
+    layout.marginWidth = 0;
+    layout.marginHeight = 0;
+    parent.setLayout(layout);
+
+    tableViewer = new TableViewer(parent);
+
+    Table table = tableViewer.getTable();
+    GridData controlGD = new GridData(SWT.FILL, SWT.FILL, true, true);
+    controlGD.verticalSpan = OmsBoxConstants.LISTHEIGHT;
+    table.setLayoutData(controlGD);
+
+    tableViewer.setContentProvider(new ArrayContentProvider());
+    createColumns(parent, tableViewer);
+    table.setHeaderVisible(true);
+    table.setLinesVisible(true);
+    tableViewer.setInput(Arrays.asList("")); // $NON-NLS-1$
+
+    for (int i = 0; i < OmsBoxConstants.LISTHEIGHT; i++) {
+      Label dummyLabel = new Label(parent, SWT.NONE);
+      dummyLabel.setLayoutData(new GridData(SWT.END, SWT.CENTER, false, true));
     }
 
-    @Override
-    public Control makeGui( Composite parent ) {
+    addDrop();
 
-        parent = new Composite(parent, SWT.NONE);
-        parent.setLayoutData(constraints);
-        GridLayout layout = new GridLayout(2, false);
-        layout.marginWidth = 0;
-        layout.marginHeight = 0;
-        parent.setLayout(layout);
+    return tableViewer.getControl();
+  }
 
-        tableViewer = new TableViewer(parent);
+  private void createColumns(final Composite parent, final TableViewer viewer) {
 
-        Table table = tableViewer.getTable();
-        GridData controlGD = new GridData(SWT.FILL, SWT.FILL, true, true);
-        controlGD.verticalSpan = OmsBoxConstants.LISTHEIGHT;
-        table.setLayoutData(controlGD);
+    int[] bounds = {200, 100};
+    String[] titles = {"name", "path"};
 
-        tableViewer.setContentProvider(new ArrayContentProvider());
-        createColumns(parent, tableViewer);
-        table.setHeaderVisible(true);
-        table.setLinesVisible(true);
-        tableViewer.setInput(Arrays.asList("")); //$NON-NLS-1$
+    TableViewerColumn col = createTableViewerColumn(titles[0], bounds[0], 0);
+    col.setLabelProvider(
+        new ColumnLabelProvider() {
+          public Image getImage(Object element) {
+            return null;
+          }
 
-        for( int i = 0; i < OmsBoxConstants.LISTHEIGHT; i++ ) {
-            Label dummyLabel = new Label(parent, SWT.NONE);
-            dummyLabel.setLayoutData(new GridData(SWT.END, SWT.CENTER, false, true));
-        }
-
-        addDrop();
-
-        return tableViewer.getControl();
-    }
-
-    private void createColumns( final Composite parent, final TableViewer viewer ) {
-
-        int[] bounds = {200, 100};
-        String[] titles = {"name", "path"};
-
-        TableViewerColumn col = createTableViewerColumn(titles[0], bounds[0], 0);
-        col.setLabelProvider(new ColumnLabelProvider(){
-            public Image getImage( Object element ) {
-                return null;
+          public String getText(Object element) {
+            if (element instanceof String) {
+              String path = (String) element;
+              File file = new File(path);
+              return file.getName();
             }
-
-            public String getText( Object element ) {
-                if (element instanceof String) {
-                    String path = (String) element;
-                    File file = new File(path);
-                    return file.getName();
-                }
-                return null;
-            }
+            return null;
+          }
         });
 
-        col = createTableViewerColumn(titles[1], bounds[1], 1);
-        col.setLabelProvider(new ColumnLabelProvider(){
-            public Image getImage( Object element ) {
-                return null;
+    col = createTableViewerColumn(titles[1], bounds[1], 1);
+    col.setLabelProvider(
+        new ColumnLabelProvider() {
+          public Image getImage(Object element) {
+            return null;
+          }
+
+          public String getText(Object element) {
+            if (element instanceof String) {
+              String path = (String) element;
+              return path;
             }
-            public String getText( Object element ) {
-                if (element instanceof String) {
-                    String path = (String) element;
-                    return path;
-                }
-                return null;
-            }
+            return null;
+          }
         });
+  }
 
-    }
+  private TableViewerColumn createTableViewerColumn(String title, int bound, final int colNumber) {
+    final TableViewerColumn viewerColumn = new TableViewerColumn(tableViewer, SWT.NONE);
+    final TableColumn column = viewerColumn.getColumn();
+    column.setText(title);
+    column.setWidth(bound);
+    column.setResizable(true);
+    column.setMoveable(true);
+    return viewerColumn;
+  }
 
-    private TableViewerColumn createTableViewerColumn( String title, int bound, final int colNumber ) {
-        final TableViewerColumn viewerColumn = new TableViewerColumn(tableViewer, SWT.NONE);
-        final TableColumn column = viewerColumn.getColumn();
-        column.setText(title);
-        column.setWidth(bound);
-        column.setResizable(true);
-        column.setMoveable(true);
-        return viewerColumn;
-    }
+  public FieldData getFieldData() {
+    return data;
+  }
 
-    public FieldData getFieldData() {
-        return data;
-    }
+  public boolean hasData() {
+    return true;
+  }
 
-    public boolean hasData() {
-        return true;
-    }
+  public void modifyText(ModifyEvent e) {}
 
-    public void modifyText( ModifyEvent e ) {
-    }
+  public void focusGained(FocusEvent e) {}
 
-    public void focusGained( FocusEvent e ) {
+  @Override
+  public void focusLost(FocusEvent e) {}
 
-    }
+  private void addDrop() {
+    int operations = DND.DROP_MOVE | DND.DROP_COPY | DND.DROP_DEFAULT;
+    Control control = tableViewer.getControl();
+    DropTarget target = new DropTarget(control, operations);
 
-    @Override
-    public void focusLost( FocusEvent e ) {
-    }
-
-    private void addDrop() {
-        int operations = DND.DROP_MOVE | DND.DROP_COPY | DND.DROP_DEFAULT;
-        Control control = tableViewer.getControl();
-        DropTarget target = new DropTarget(control, operations);
-
-        final TextTransfer textTransfer = TextTransfer.getInstance();
-        final FileTransfer fileTransfer = FileTransfer.getInstance();
-        final URLTransfer urlTransfer = URLTransfer.getInstance();
-        final UDigByteAndLocalTransfer omsboxTransfer = UDigByteAndLocalTransfer.getInstance();
-        Transfer[] types = new Transfer[]{fileTransfer, textTransfer, urlTransfer, omsboxTransfer};
-        target.setTransfer(types);
-        target.addDropListener(new DropTargetListener(){
-            @SuppressWarnings("nls")
-            public void drop( DropTargetEvent event ) {
-                if (textTransfer.isSupportedType(event.currentDataType)) {
-                    String text = (String) event.data;
-                    System.out.println(text);
+    final TextTransfer textTransfer = TextTransfer.getInstance();
+    final FileTransfer fileTransfer = FileTransfer.getInstance();
+    final URLTransfer urlTransfer = URLTransfer.getInstance();
+    final UDigByteAndLocalTransfer omsboxTransfer = UDigByteAndLocalTransfer.getInstance();
+    Transfer[] types = new Transfer[] {fileTransfer, textTransfer, urlTransfer, omsboxTransfer};
+    target.setTransfer(types);
+    target.addDropListener(
+        new DropTargetListener() {
+          @SuppressWarnings("nls")
+          public void drop(DropTargetEvent event) {
+            if (textTransfer.isSupportedType(event.currentDataType)) {
+              String text = (String) event.data;
+              System.out.println(text);
+            }
+            if (fileTransfer.isSupportedType(event.currentDataType)) {
+              String[] files = (String[]) event.data;
+              if (files.length > 0) {
+                File file = new File(files[0]);
+                if (file.exists()) {
+                  addFileToViewer(file);
+                  OmsBoxPlugin.getDefault()
+                      .setLastFolderChosen(file.getParentFile().getAbsolutePath());
                 }
-                if (fileTransfer.isSupportedType(event.currentDataType)) {
-                    String[] files = (String[]) event.data;
-                    if (files.length > 0) {
-                        File file = new File(files[0]);
+              }
+            }
+            if (urlTransfer.isSupportedType(event.currentDataType)) {
+              Object data2 = event.data;
+              System.out.println(data2);
+            }
+            if (omsboxTransfer.isSupportedType(event.currentDataType)) {
+              try {
+                Object data = event.data;
+                if (data instanceof TreeSelection) {
+                  TreeSelection selection = (TreeSelection) data;
+                  Object firstElement = selection.getFirstElement();
+
+                  IGeoResource geoResource = null;
+                  if (firstElement instanceof LayerImpl) {
+                    LayerImpl layer = (LayerImpl) firstElement;
+                    geoResource = layer.getGeoResource();
+                  }
+                  if (firstElement instanceof IService) {
+                    IService service = (IService) firstElement;
+                    List<? extends IGeoResource> resources =
+                        service.resources(new NullProgressMonitor());
+                    if (resources.size() > 0) {
+                      geoResource = resources.get(0);
+                    }
+                  }
+                  if (geoResource != null) {
+                    ID id = geoResource.getID();
+                    if (id != null)
+                      if (id.isFile()) {
+                        File file = id.toFile();
                         if (file.exists()) {
-                            addFileToViewer(file);
-                            OmsBoxPlugin.getDefault().setLastFolderChosen(file.getParentFile().getAbsolutePath());
+                          addFileToViewer(file);
+                          OmsBoxPlugin.getDefault()
+                              .setLastFolderChosen(file.getParentFile().getAbsolutePath());
                         }
-                    }
-                }
-                if (urlTransfer.isSupportedType(event.currentDataType)) {
-                    Object data2 = event.data;
-                    System.out.println(data2);
-                }
-                if (omsboxTransfer.isSupportedType(event.currentDataType)) {
-                    try {
-                        Object data = event.data;
-                        if (data instanceof TreeSelection) {
-                            TreeSelection selection = (TreeSelection) data;
-                            Object firstElement = selection.getFirstElement();
-
-                            IGeoResource geoResource = null;
-                            if (firstElement instanceof LayerImpl) {
-                                LayerImpl layer = (LayerImpl) firstElement;
-                                geoResource = layer.getGeoResource();
-
-                            }
-                            if (firstElement instanceof IService) {
-                                IService service = (IService) firstElement;
-                                List< ? extends IGeoResource> resources = service.resources(new NullProgressMonitor());
-                                if (resources.size() > 0) {
-                                    geoResource = resources.get(0);
-                                }
-                            }
-                            if (geoResource != null) {
-                                ID id = geoResource.getID();
-                                if (id != null)
-                                    if (id.isFile()) {
-                                        File file = id.toFile();
-                                        if (file.exists()) {
-                                            addFileToViewer(file);
-                                            OmsBoxPlugin.getDefault().setLastFolderChosen(file.getParentFile().getAbsolutePath());
-                                        }
-                                    } else if (id.toString().contains("#") && id.toString().startsWith("file")) {
-                                        // try to get the file
-                                        String string = id.toString().replaceAll("#", "");
-                                        URL url = new URL(string);
-                                        File file = new File(url.toURI());
-                                        if (file.exists()) {
-                                            addFileToViewer(file);
-                                            OmsBoxPlugin.getDefault().setLastFolderChosen(file.getParentFile().getAbsolutePath());
-                                        }
-                                    } else {
-                                        System.out.println("Not a file: " + id.toString());
-                                    }
-                            }
-
+                      } else if (id.toString().contains("#") && id.toString().startsWith("file")) {
+                        // try to get the file
+                        String string = id.toString().replaceAll("#", "");
+                        URL url = new URL(string);
+                        File file = new File(url.toURI());
+                        if (file.exists()) {
+                          addFileToViewer(file);
+                          OmsBoxPlugin.getDefault()
+                              .setLastFolderChosen(file.getParentFile().getAbsolutePath());
                         }
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                    }
+                      } else {
+                        System.out.println("Not a file: " + id.toString());
+                      }
+                  }
                 }
-                modifyText(null);
+              } catch (Exception e) {
+                e.printStackTrace();
+              }
             }
+            modifyText(null);
+          }
 
-            public void dragEnter( DropTargetEvent event ) {
-            }
-            public void dragLeave( DropTargetEvent event ) {
-            }
-            public void dragOperationChanged( DropTargetEvent event ) {
-            }
-            public void dragOver( DropTargetEvent event ) {
-            }
-            public void dropAccept( DropTargetEvent event ) {
-            }
+          public void dragEnter(DropTargetEvent event) {}
+
+          public void dragLeave(DropTargetEvent event) {}
+
+          public void dragOperationChanged(DropTargetEvent event) {}
+
+          public void dragOver(DropTargetEvent event) {}
+
+          public void dropAccept(DropTargetEvent event) {}
         });
+  }
 
+  @SuppressWarnings({"unchecked", "nls"})
+  private void addFileToViewer(File file) {
+    List<String> fileList = (List<String>) tableViewer.getInput();
+    List<String> newFileList = new ArrayList<String>();
+    for (String path : fileList) {
+      if (path != null && path.length() > 0) newFileList.add(path);
     }
 
-    @SuppressWarnings({"unchecked", "nls"})
-    private void addFileToViewer( File file ) {
-        List<String> fileList = (List<String>) tableViewer.getInput();
-        List<String> newFileList = new ArrayList<String>();
-        for( String path : fileList ) {
-            if (path != null && path.length() > 0)
-                newFileList.add(path);
-        }
+    String absolutePath = file.getAbsolutePath();
+    if (!newFileList.contains(absolutePath)) {
+      newFileList.add(absolutePath);
+      tableViewer.setInput(newFileList);
 
-        String absolutePath = file.getAbsolutePath();
-        if (!newFileList.contains(absolutePath)) {
-            newFileList.add(absolutePath);
-            tableViewer.setInput(newFileList);
-
-            StringBuilder sb = new StringBuilder();
-            sb.append("Arrays.asList(");
-            for( String path : newFileList ) {
-                path = checkBackSlash(path, true);
-                sb.append("\"");
-                sb.append(path);
-                sb.append("\",");
-            }
-            sb.deleteCharAt(sb.length() - 1);
-            sb.append(")");
-            data.fieldValue = sb.toString();
-        }
+      StringBuilder sb = new StringBuilder();
+      sb.append("Arrays.asList(");
+      for (String path : newFileList) {
+        path = checkBackSlash(path, true);
+        sb.append("\"");
+        sb.append(path);
+        sb.append("\",");
+      }
+      sb.deleteCharAt(sb.length() - 1);
+      sb.append(")");
+      data.fieldValue = sb.toString();
     }
+  }
 
-    @Override
-    public String validateContent() {
-        return null;
-    }
+  @Override
+  public String validateContent() {
+    return null;
+  }
 }

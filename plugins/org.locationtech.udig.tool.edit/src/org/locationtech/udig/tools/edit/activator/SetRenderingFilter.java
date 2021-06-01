@@ -16,30 +16,27 @@ import org.locationtech.udig.tools.edit.EditToolHandler;
 import org.locationtech.udig.tools.edit.support.EditUtils;
 
 /**
- * 
  * This hides the selected features on the current layer.
- * 
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class SetRenderingFilter implements Activator {
 
-    public void activate( EditToolHandler handler ) {
-        ILayer selectedLayer = handler.getEditLayer();
-        EditUtils.instance.hideSelectedFeatures(handler, selectedLayer);
+  public void activate(EditToolHandler handler) {
+    ILayer selectedLayer = handler.getEditLayer();
+    EditUtils.instance.hideSelectedFeatures(handler, selectedLayer);
+  }
 
-    }
+  public void deactivate(EditToolHandler handler) {
+    EditUtils.instance.cancelHideSelection(handler.getEditLayer());
+  }
 
-    public void deactivate( EditToolHandler handler ) {
-        EditUtils.instance.cancelHideSelection(handler.getEditLayer());
-    }
+  public void handleActivateError(EditToolHandler handler, Throwable error) {
+    EditPlugin.log("", error); // $NON-NLS-1$
+  }
 
-    public void handleActivateError( EditToolHandler handler, Throwable error ) {
-        EditPlugin.log("", error); //$NON-NLS-1$
-    }
-
-    public void handleDeactivateError( EditToolHandler handler, Throwable error ) {
-        EditPlugin.log("", error); //$NON-NLS-1$
-    }
-
+  public void handleDeactivateError(EditToolHandler handler, Throwable error) {
+    EditPlugin.log("", error); // $NON-NLS-1$
+  }
 }

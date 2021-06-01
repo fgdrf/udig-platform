@@ -1,6 +1,6 @@
 /*
  * uDig - User Friendly Desktop Internet GIS client
- * (C) HydroloGIS - www.hydrologis.com 
+ * (C) HydroloGIS - www.hydrologis.com
  *
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License v1.0
@@ -11,6 +11,5 @@ package org.locationtech.udig.omsbox.core;
 
 public interface IProcessListener {
 
-    public void onProcessStopped();
-
+  public void onProcessStopped();
 }

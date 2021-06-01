@@ -12,30 +12,30 @@ package org.locationtech.udig.project.command;
 /**
  * MapCommand Managers have error handles registered that are notified when a command throws an
  * exception. Error handlers know what to do with the exception.
- * <p>
- * An example is a Transaction Error handler which
- * 
+ *
+ * <p>An example is a Transaction Error handler which
+ *
  * @author jeichar
  * @since 0.3
  */
 public interface ErrorHandler {
-    /**
-     * Handles an error that occurs during the execution of a command.
-     * 
-     * @param command The command which raised the excpetion.
-     * @param e the exception raised.
-     * @see MapCommand
-     * @see Throwable API allow this to throw an exception?
-     */
-    public void handleError( Command command, Throwable e );
+  /**
+   * Handles an error that occurs during the execution of a command.
+   *
+   * @param command The command which raised the excpetion.
+   * @param e the exception raised.
+   * @see MapCommand
+   * @see Throwable API allow this to throw an exception?
+   */
+  public void handleError(Command command, Throwable e);
 
-    /**
-     * Handles an error that occurs during the rollback of a undoable command.
-     * 
-     * @param command The command which raised the excpetion.
-     * @param e the exception raised.
-     * @see UndoableCommand
-     * @see Throwable API allow this to throw an exception?
-     */
-    public void handleRollbackError( UndoableCommand command, Throwable e );
+  /**
+   * Handles an error that occurs during the rollback of a undoable command.
+   *
+   * @param command The command which raised the excpetion.
+   * @param e the exception raised.
+   * @see UndoableCommand
+   * @see Throwable API allow this to throw an exception?
+   */
+  public void handleRollbackError(UndoableCommand command, Throwable e);
 }

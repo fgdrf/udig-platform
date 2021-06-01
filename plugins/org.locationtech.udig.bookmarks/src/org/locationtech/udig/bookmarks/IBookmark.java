@@ -13,30 +13,21 @@ import org.geotools.geometry.jts.ReferencedEnvelope;
 
 /**
  * Defines a bookmark to store a named location
- * 
+ *
  * @author paul.pfeiffer
  * @version 1.3.0
  */
 public interface IBookmark {
 
-    /**
-     * @return Returns the envelope.
-     */
-    public ReferencedEnvelope getEnvelope();
+  /** @return Returns the envelope. */
+  public ReferencedEnvelope getEnvelope();
 
-    /**
-     * @param envelope The envelope to set.
-     */
-    public void setEnvelope( ReferencedEnvelope envelope );
+  /** @param envelope The envelope to set. */
+  public void setEnvelope(ReferencedEnvelope envelope);
 
-    /**
-     * @return Returns the name.
-     */
-    public String getName();
+  /** @return Returns the name. */
+  public String getName();
 
-    /**
-     * @param name The name to set.
-     */
-    public void setName( String name );
-
+  /** @param name The name to set. */
+  public void setName(String name);
 }

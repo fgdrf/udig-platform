@@ -16,31 +16,29 @@ import org.locationtech.udig.internal.ui.UDIGDropHandler;
 
 /**
  * interface for map editor related map parts
- * 
+ *
  * @author GDavis
  * @since 1.1.0
  */
 public interface MapEditorPart extends MapPart, IEditorPart {
 
-    /**
-     * Key to indicate on the Blackboard that Map(Editor) has changed.
-     */
-    static final String LAYER_DIRTY_KEY = "DIRTY"; //$NON-NLS-1$
+  /** Key to indicate on the Blackboard that Map(Editor) has changed. */
+  static final String LAYER_DIRTY_KEY = "DIRTY"; // $NON-NLS-1$
 
-    MapEditorSite getMapEditorSite();
-    
-    // helper methods for tools
-    boolean isTesting();
+  MapEditorSite getMapEditorSite();
 
-    void setTesting(boolean isTesting);
+  // helper methods for tools
+  boolean isTesting();
 
-    UDIGDropHandler getDropHandler();
+  void setTesting(boolean isTesting);
 
-    boolean isDragging();
+  UDIGDropHandler getDropHandler();
 
-    void setDragging(boolean isDragging);
+  boolean isDragging();
 
-    Composite getComposite();
+  void setDragging(boolean isDragging);
 
-    void setDirty(boolean b);
+  Composite getComposite();
+
+  void setDirty(boolean b);
 }

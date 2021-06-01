@@ -9,25 +9,23 @@
  */
 package org.locationtech.udig.issues.internal.view;
 
-import org.locationtech.udig.issues.IIssuesExpansionProvider;
-
 import org.eclipse.jface.viewers.TreeViewer;
 import org.eclipse.swt.widgets.TreeItem;
+import org.locationtech.udig.issues.IIssuesExpansionProvider;
 
 /**
  * Default expansion provider that always returns true.
- * 
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class IssueExpansionProvider implements IIssuesExpansionProvider {
 
-    public String getExtensionID() {
-        return null;
-    }
+  public String getExtensionID() {
+    return null;
+  }
 
-    public boolean expand( TreeViewer viewer, TreeItem item, Object element ) {
-        return true;
-    }
-
+  public boolean expand(TreeViewer viewer, TreeItem item, Object element) {
+    return true;
+  }
 }

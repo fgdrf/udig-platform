@@ -10,168 +10,137 @@
 package org.locationtech.udig.project;
 
 import java.util.EventObject;
-
-import org.locationtech.udig.project.internal.ProjectPackage;
-
 import org.eclipse.emf.common.notify.Notification;
 import org.geotools.data.FeatureEvent;
+import org.locationtech.udig.project.internal.ProjectPackage;
 
 /**
  * An event indicating a change in a layer.
- * 
+ *
  * @author Jesse
  * @since 1.0.0
  */
 public class LayerEvent extends EventObject {
-    /** <code>serialVersionUID</code> field */
-    private static final long serialVersionUID = 3762247556733614390L;
+  /** <code>serialVersionUID</code> field */
+  private static final long serialVersionUID = 3762247556733614390L;
 
-    public static enum EventType{
-        /**
-         * Indicates the Filter of the layer has changed.
-         */
-        FILTER,
-        /**
-         * Indicates a Resource has changed
-         */
-        RESOURCE,
-        /**
-         * Indicates the style changed
-         */
-        STYLE,
-        /**
-         * Indicates the zorder of the layer has changed
-         */
-        ZORDER,
-        /**
-         * Indicates the visibility of the layer has changed
-         */
-        VISIBILITY,
-        /**
-         * Indicates the name of the layer has changed
-         */
-        NAME,
-        /**
-         * Indicates "something" changed.  Inspect the layer.  Shouldn't be used often. 
-         */
-        ALL,
-        /**
-         * Indicates that and edit event has occurred
-         * OldValue will always be null. 
-         * NewValue will always be a {@link FeatureEvent}
-         */
-        EDIT_EVENT
-    }
-    
-    /** Type of event, FILTER, RESOURCE, ALL or STYLE */
-    private EventType type;
-
+  public static enum EventType {
+    /** Indicates the Filter of the layer has changed. */
+    FILTER,
+    /** Indicates a Resource has changed */
+    RESOURCE,
+    /** Indicates the style changed */
+    STYLE,
+    /** Indicates the zorder of the layer has changed */
+    ZORDER,
+    /** Indicates the visibility of the layer has changed */
+    VISIBILITY,
+    /** Indicates the name of the layer has changed */
+    NAME,
+    /** Indicates "something" changed. Inspect the layer. Shouldn't be used often. */
+    ALL,
     /**
-     * Previous value of the changed field, may be null if unknown.
-     * <p>
-     * Remeber the event is issued after the change has taken place
-     * </p>
+     * Indicates that and edit event has occurred OldValue will always be null. NewValue will always
+     * be a {@link FeatureEvent}
      */
-    private Object oldValue;
+    EDIT_EVENT
+  }
 
-    /**
-     * Current value of changed field, may be null if unknown.
-     * <p>
-     * Remeber the event is issued after the change has taken place
-     * </p>
-     */
-    private Object newValue;
+  /** Type of event, FILTER, RESOURCE, ALL or STYLE */
+  private EventType type;
 
-    // API enum?
-    /** Indicate a change has occured the the filter (defines the selection) */
-    public static final int FILTER = ProjectPackage.LAYER__FILTER;
+  /**
+   * Previous value of the changed field, may be null if unknown.
+   *
+   * <p>Remeber the event is issued after the change has taken place
+   */
+  private Object oldValue;
 
-    /** Resource used by the layer has changed */
-    public static final int RESOURCE = ProjectPackage.LAYER__GEO_RESOURCE;
+  /**
+   * Current value of changed field, may be null if unknown.
+   *
+   * <p>Remeber the event is issued after the change has taken place
+   */
+  private Object newValue;
 
-    /** Indicates something somewhere is different - make no assumptions */
-    public static final int ALL = Notification.NO_FEATURE_ID;
+  // API enum?
+  /** Indicate a change has occured the the filter (defines the selection) */
+  public static final int FILTER = ProjectPackage.LAYER__FILTER;
 
-    /**
-     * The contents of the blackboard have changed.
-     */
-    public static final int STYLE = ProjectPackage.LAYER__STYLE_BLACKBOARD;
+  /** Resource used by the layer has changed */
+  public static final int RESOURCE = ProjectPackage.LAYER__GEO_RESOURCE;
 
-    /**
-     * Creates a new event for the given source, indicating that all labels provided by the source
-     * are no longer valid and should be updated.
-     * 
-     * @param source the label provider
-     */
-    public LayerEvent( ILayer layer ) {
-        this(layer, EventType.ALL);
-    }
+  /** Indicates something somewhere is different - make no assumptions */
+  public static final int ALL = Notification.NO_FEATURE_ID;
 
-    /** Creates a specific kind of layer event, FILTER, RESOURCE, ALL or STYLE */
-    public LayerEvent( ILayer layer, EventType type ) {
-        this(layer, type, null, null);
-    }
+  /** The contents of the blackboard have changed. */
+  public static final int STYLE = ProjectPackage.LAYER__STYLE_BLACKBOARD;
 
-    /** Creates a specific kind of layer event, FILTER, RESOURCE, ALL or STYLE */
-    public LayerEvent( ILayer layer, EventType type, Object oldValue, Object newValue ) {
-        super(layer);
-        this.type = type;
-        this.oldValue = oldValue;
-        this.newValue = newValue;
-    }
+  /**
+   * Creates a new event for the given source, indicating that all labels provided by the source are
+   * no longer valid and should be updated.
+   *
+   * @param source the label provider
+   */
+  public LayerEvent(ILayer layer) {
+    this(layer, EventType.ALL);
+  }
 
-    /**
-     * The layer being modified.
-     * 
-     * @return The modified layer
-     * @see ILayer
-     */
-    public ILayer getSource() {
-        return (ILayer) super.getSource();
-    }
+  /** Creates a specific kind of layer event, FILTER, RESOURCE, ALL or STYLE */
+  public LayerEvent(ILayer layer, EventType type) {
+    this(layer, type, null, null);
+  }
 
-    /**
-     * @return the newValue.
-     */
-    public Object getNewValue() {
-        return newValue;
-    }
+  /** Creates a specific kind of layer event, FILTER, RESOURCE, ALL or STYLE */
+  public LayerEvent(ILayer layer, EventType type, Object oldValue, Object newValue) {
+    super(layer);
+    this.type = type;
+    this.oldValue = oldValue;
+    this.newValue = newValue;
+  }
 
-    /**
-     * @param newValue The newValue to set.
-     */
-    public void setNewValue( Object newValue ) {
-        this.newValue = newValue;
-    }
+  /**
+   * The layer being modified.
+   *
+   * @return The modified layer
+   * @see ILayer
+   */
+  public ILayer getSource() {
+    return (ILayer) super.getSource();
+  }
 
-    /**
-     * @return Returns the oldValue.
-     */
-    public Object getOldValue() {
-        return oldValue;
-    }
+  /** @return the newValue. */
+  public Object getNewValue() {
+    return newValue;
+  }
 
-    /**
-     * @param oldValue The oldValue to set.
-     */
-    public void setOldValue( Object oldValue ) {
-        this.oldValue = oldValue;
-    }
+  /** @param newValue The newValue to set. */
+  public void setNewValue(Object newValue) {
+    this.newValue = newValue;
+  }
 
-    /**
-     * Type of event
-     */
-    public EventType getType() {
-        return type;
-    }
+  /** @return Returns the oldValue. */
+  public Object getOldValue() {
+    return oldValue;
+  }
 
-    /**
-     * Type of event
-     * 
-     * @see EventType
-     * @param type
-     */
-    public void setType( EventType type ) {
-        this.type = type;
-    }
+  /** @param oldValue The oldValue to set. */
+  public void setOldValue(Object oldValue) {
+    this.oldValue = oldValue;
+  }
+
+  /** Type of event */
+  public EventType getType() {
+    return type;
+  }
+
+  /**
+   * Type of event
+   *
+   * @see EventType
+   * @param type
+   */
+  public void setType(EventType type) {
+    this.type = type;
+  }
 }

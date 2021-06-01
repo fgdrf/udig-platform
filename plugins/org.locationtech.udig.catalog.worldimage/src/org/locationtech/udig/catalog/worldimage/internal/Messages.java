@@ -14,25 +14,26 @@ package org.locationtech.udig.catalog.worldimage.internal;
 import org.eclipse.osgi.util.NLS;
 
 public class Messages extends NLS {
-	private static final String BUNDLE_NAME = "org.locationtech.udig.catalog.worldimage.internal.messages"; //$NON-NLS-1$
-	public static String InMemoryCoverageLoader_close_button;
-    public static String InMemoryCoverageLoader_message;
-    public static String InMemoryCoverageLoader_msgTitle;
-    public static String InMemoryCoverageLoader_restart_button;
-    public static String WorldImageGeoResourceImpl_PrjUnavailable;
-    public static String WorldImageServiceExtension_badFileExtension;
-    public static String WorldImageServiceExtension_geotoolsDisagrees;
-    public static String WorldImageServiceExtension_IllegalFilePart1;
-    public static String WorldImageServiceExtension_IllegalFilePart2;
-    public static String WorldImageServiceExtension_mustBeFIle;
-    public static String WorldImageServiceExtension_needsFile;
-    public static String WorldImageServiceExtension_noID;
-    public static String WorldImageServiceExtension_or;
-	static {
-		// initialize resource bundle
-		NLS.initializeMessages(BUNDLE_NAME, Messages.class);
-	}
+  private static final String BUNDLE_NAME =
+      "org.locationtech.udig.catalog.worldimage.internal.messages"; //$NON-NLS-1$
+  public static String InMemoryCoverageLoader_close_button;
+  public static String InMemoryCoverageLoader_message;
+  public static String InMemoryCoverageLoader_msgTitle;
+  public static String InMemoryCoverageLoader_restart_button;
+  public static String WorldImageGeoResourceImpl_PrjUnavailable;
+  public static String WorldImageServiceExtension_badFileExtension;
+  public static String WorldImageServiceExtension_geotoolsDisagrees;
+  public static String WorldImageServiceExtension_IllegalFilePart1;
+  public static String WorldImageServiceExtension_IllegalFilePart2;
+  public static String WorldImageServiceExtension_mustBeFIle;
+  public static String WorldImageServiceExtension_needsFile;
+  public static String WorldImageServiceExtension_noID;
+  public static String WorldImageServiceExtension_or;
 
-	private Messages() {
-	}
+  static {
+    // initialize resource bundle
+    NLS.initializeMessages(BUNDLE_NAME, Messages.class);
+  }
+
+  private Messages() {}
 }

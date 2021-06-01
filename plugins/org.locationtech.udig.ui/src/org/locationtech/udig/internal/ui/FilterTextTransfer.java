@@ -10,9 +10,7 @@
 package org.locationtech.udig.internal.ui;
 
 import java.io.StringReader;
-
 import javax.xml.transform.TransformerException;
-
 import org.eclipse.swt.dnd.TextTransfer;
 import org.eclipse.swt.dnd.Transfer;
 import org.eclipse.swt.dnd.TransferData;
@@ -30,119 +28,112 @@ import org.xml.sax.helpers.XMLReaderFactory;
 
 /**
  * To Transfer Filters in text form.
- * 
+ *
  * @author jones
  * @since 1.0.0
  */
-public class FilterTextTransfer extends AbstractTextStrategizedTransfer implements UDIGTransfer{
-    private static FilterTextTransfer _instance = new FilterTextTransfer();
-    private FilterTextTransfer() {
+public class FilterTextTransfer extends AbstractTextStrategizedTransfer implements UDIGTransfer {
+  private static FilterTextTransfer _instance = new FilterTextTransfer();
+
+  private FilterTextTransfer() {}
+
+  /**
+   * Returns the singleton instance of the TextTransfer class.
+   *
+   * @return the singleton instance of the TextTransfer class
+   */
+  public static FilterTextTransfer getInstance() {
+    return _instance;
+  }
+
+  private TransferStrategy[] transferStrategies;
+
+  @Override
+  public synchronized TransferStrategy[] getAllStrategies() {
+    if (transferStrategies == null) {
+      transferStrategies = new TransferStrategy[] {new GMLFilterStrategy()};
     }
 
-    /**
-     * Returns the singleton instance of the TextTransfer class.
-     * 
-     * @return the singleton instance of the TextTransfer class
-     */
-    public static FilterTextTransfer getInstance() {
-        return _instance;
+    TransferStrategy[] copy = new TransferStrategy[transferStrategies.length];
+    System.arraycopy(transferStrategies, 0, copy, 0, transferStrategies.length);
+    return copy;
+  }
+
+  @Override
+  public String[] getStrategyNames() {
+    return new String[] {"GML"}; // $NON-NLS-1$
+  }
+
+  @Override
+  public String getTransferName() {
+    return "Filter"; //$NON-NLS-1$
+  }
+
+  @Override
+  public TransferStrategy getDefaultStrategy() {
+    return getAllStrategies()[0];
+  }
+
+  @Override
+  public TransferData[] getSupportedTypes() {
+    return TextTransfer.getInstance().getSupportedTypes();
+  }
+
+  @Override
+  public boolean isSupportedType(TransferData transferData) {
+    return TextTransfer.getInstance().isSupportedType(transferData);
+  }
+
+  public boolean validate(Object object) {
+    return object instanceof Filter;
+  }
+
+  public static class SimpleFilterHandler extends DefaultHandler implements FilterHandler {
+
+    private org.opengis.filter.Filter filter;
+
+    public void filter(org.opengis.filter.Filter filter) {
+      this.filter = filter;
     }
 
-	private TransferStrategy[] transferStrategies ;
-
-	@Override
-    public
-	synchronized TransferStrategy[] getAllStrategies() {
-		if( transferStrategies==null ){
-			transferStrategies=new TransferStrategy[]{new GMLFilterStrategy()};
-		}
-
-        TransferStrategy[] copy=new TransferStrategy[transferStrategies.length];
-        System.arraycopy(transferStrategies, 0, copy, 0, transferStrategies.length);
-		return copy;
-	}
-    
-    @Override
-    public String[] getStrategyNames() {
-        return new String[]{"GML"}; //$NON-NLS-1$
+    public org.opengis.filter.Filter getFilter() {
+      return filter;
     }
-	
-    @Override
-    public String getTransferName() {
-        return "Filter"; //$NON-NLS-1$
-    }
-    
-	@Override
-    public TransferStrategy getDefaultStrategy() {
-		return getAllStrategies()[0];
-	}
+  }
 
-
-    @Override
-    public TransferData[] getSupportedTypes() {
-    	return TextTransfer.getInstance().getSupportedTypes();
-    }
-    
-    @Override
-    public boolean isSupportedType(TransferData transferData) {
-    	return TextTransfer.getInstance().isSupportedType(transferData);
-    }
-    
-    public boolean validate( Object object ) {
-        return object instanceof Filter;
+  private static class GMLFilterStrategy implements TransferStrategy {
+    /** @see Transfer#javaToNative */
+    public void javaToNative(Object object, TransferData transferData) {
+      Filter filter = (Filter) object;
+      FilterTransformer transformer = new FilterTransformer();
+      transformer.setIndentation(4);
+      try {
+        String transform = transformer.transform(filter);
+        TextTransfer.getInstance().javaToNative(transform, transferData);
+      } catch (TransformerException e) {
+        throw (RuntimeException) new RuntimeException().initCause(e);
+      }
     }
 
-    public static class SimpleFilterHandler extends DefaultHandler implements FilterHandler {
+    /** @see Transfer#nativeToJava */
+    public Object nativeToJava(TransferData transferData) {
+      String string = (String) TextTransfer.getInstance().nativeToJava(transferData);
+      InputSource input = new InputSource(new StringReader(string));
+      SimpleFilterHandler simpleFilterHandler = new SimpleFilterHandler();
+      FilterFilter filterFilter = new FilterFilter(simpleFilterHandler, null);
+      GMLFilterGeometry filterGeometry = new GMLFilterGeometry(filterFilter);
+      GMLFilterDocument filterDocument = new GMLFilterDocument(filterGeometry);
 
-        private org.opengis.filter.Filter filter;
+      try {
+        // parse xml
+        XMLReader reader = XMLReaderFactory.createXMLReader();
+        reader.setContentHandler(filterDocument);
+        reader.parse(input);
+      } catch (Exception e) {
+        throw new RuntimeException(e);
+      }
 
-        public void filter( org.opengis.filter.Filter filter ) {
-            this.filter = filter;
-        }
-
-        public org.opengis.filter.Filter getFilter() {
-            return filter;
-        }
-
+      return simpleFilterHandler.getFilter();
     }
-
-    private static class GMLFilterStrategy implements TransferStrategy{
-        /**
-         * @see Transfer#javaToNative
-         */
-        public void javaToNative( Object object, TransferData transferData ) {
-            Filter filter = (Filter) object;
-            FilterTransformer transformer = new FilterTransformer();
-            transformer.setIndentation(4);
-            try {
-                String transform = transformer.transform(filter);
-                TextTransfer.getInstance().javaToNative(transform, transferData);
-            } catch (TransformerException e) {
-                throw (RuntimeException) new RuntimeException().initCause(e);
-            }
-        }
-
-        /**
-         * @see Transfer#nativeToJava
-         */
-        public Object nativeToJava( TransferData transferData ) {
-        	String string = (String) TextTransfer.getInstance().nativeToJava(transferData);
-            InputSource input = new InputSource(new StringReader(string));
-            SimpleFilterHandler simpleFilterHandler = new SimpleFilterHandler();
-            FilterFilter filterFilter = new FilterFilter(simpleFilterHandler, null);
-            GMLFilterGeometry filterGeometry = new GMLFilterGeometry(filterFilter);
-            GMLFilterDocument filterDocument = new GMLFilterDocument(filterGeometry);
-
-            try {
-                // parse xml
-                XMLReader reader = XMLReaderFactory.createXMLReader();
-                reader.setContentHandler(filterDocument);
-                reader.parse(input);
-            } catch (Exception e) {
-                throw new RuntimeException(e);
-            }
-
-            return simpleFilterHandler.getFilter();
-        }	
-    }
+  }
 }

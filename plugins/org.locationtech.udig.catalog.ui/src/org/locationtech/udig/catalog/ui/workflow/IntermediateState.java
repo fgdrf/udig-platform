@@ -10,65 +10,63 @@
 package org.locationtech.udig.catalog.ui.workflow;
 
 import java.io.IOException;
-
 import org.eclipse.core.runtime.IProgressMonitor;
 
 /**
  * A state that tracks intermediate pages.
- * <p>
- * They have no purpose beyond matching the state of a wizard page.
- * 
+ *
+ * <p>They have no purpose beyond matching the state of a wizard page.
+ *
  * @author jesse
  * @since 1.1.0
  */
 public class IntermediateState extends State {
 
-    private int numberOfPages;
-    private int currentPage;
-    private State endState;
+  private int numberOfPages;
+  private int currentPage;
+  private State endState;
 
-    /**
-     * New instance
-     * 
-     * @param numberOfPages the number of pages that this state must track.  The last page will be the endState 
-     * 
-     * @param endState the state that must be satisfied for all the pages to be satisfied.
-     */
-    public IntermediateState( int index, int numberOfPages, State endState ) {
-        this.numberOfPages = numberOfPages;
-        this.currentPage = index;
-        this.endState = endState;
-    }
+  /**
+   * New instance
+   *
+   * @param numberOfPages the number of pages that this state must track. The last page will be the
+   *     endState
+   * @param endState the state that must be satisfied for all the pages to be satisfied.
+   */
+  public IntermediateState(int index, int numberOfPages, State endState) {
+    this.numberOfPages = numberOfPages;
+    this.currentPage = index;
+    this.endState = endState;
+  }
 
-    @Override
-    public boolean hasNext() {
-        return true;
-    }
-    
-    @Override
-    public State next() {
-        if( currentPage<numberOfPages-2 ){
-            return new IntermediateState(currentPage+1, numberOfPages, endState);
-        }
-        return endState;
-    }
-    
-    @Override
-    public boolean run( IProgressMonitor monitor ) throws IOException {
-        return true;
-    }
+  @Override
+  public boolean hasNext() {
+    return true;
+  }
 
-    @Override
-    public String getName() {
-        return "Intermediate Page";
+  @Override
+  public State next() {
+    if (currentPage < numberOfPages - 2) {
+      return new IntermediateState(currentPage + 1, numberOfPages, endState);
     }
+    return endState;
+  }
 
-    public State getEndState() {
-        return endState;
-    }
+  @Override
+  public boolean run(IProgressMonitor monitor) throws IOException {
+    return true;
+  }
 
-    public int getIndex() {
-        return currentPage;
-    }
-    
+  @Override
+  public String getName() {
+    return "Intermediate Page";
+  }
+
+  public State getEndState() {
+    return endState;
+  }
+
+  public int getIndex() {
+    return currentPage;
+  }
 }

@@ -13,17 +13,13 @@ import java.util.List;
 
 /**
  * The typical adapter that has empty methods for all events that can occur.
- * 
+ *
  * @author jones
  * @since 1.1.0
  */
 public class EditBlackboardAdapter implements EditBlackboardListener {
 
-    public void changed( EditBlackboardEvent e ) {
-    }
+  public void changed(EditBlackboardEvent e) {}
 
-    public void batchChange( List<EditBlackboardEvent> e ) {
-    }
-
-
+  public void batchChange(List<EditBlackboardEvent> e) {}
 }

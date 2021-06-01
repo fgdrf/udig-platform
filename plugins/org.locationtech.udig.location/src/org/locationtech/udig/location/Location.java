@@ -11,27 +11,22 @@ package org.locationtech.udig.location;
 
 import java.io.IOException;
 import java.util.List;
-
 import org.eclipse.core.runtime.IProgressMonitor;
+import org.locationtech.jts.geom.Envelope;
 import org.opengis.feature.simple.SimpleFeature;
 
-import org.locationtech.jts.geom.Envelope;
-
 /**
- * Find a location (for the given text and bounds) - often used to wrap
- * up a "GeoCoder".
- * <p>
- * This location search results in a List of Features; these features may be
- * entirely artificial (representing an address location for example) and are
- * not required to represent any formal data model.
- * </p>
- *  
+ * Find a location (for the given text and bounds) - often used to wrap up a "GeoCoder".
+ *
+ * <p>This location search results in a List of Features; these features may be entirely artificial
+ * (representing an address location for example) and are not required to represent any formal data
+ * model.
+ *
  * @author Jody Garnett
  * @since 1.0.0
  */
 public interface Location {
 
-    public List<SimpleFeature> search( String text, Envelope bbox, IProgressMonitor monitor )
-            throws IOException;
-
+  public List<SimpleFeature> search(String text, Envelope bbox, IProgressMonitor monitor)
+      throws IOException;
 }

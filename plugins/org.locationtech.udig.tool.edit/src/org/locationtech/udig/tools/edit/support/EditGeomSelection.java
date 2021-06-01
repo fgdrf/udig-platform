@@ -11,26 +11,25 @@ package org.locationtech.udig.tools.edit.support;
 
 /**
  * A selection that IS a EditGeom.
- * 
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class EditGeomSelection extends Selection {
 
-    private EditGeom geom;
+  private EditGeom geom;
 
-    public EditGeomSelection( EditGeom geom ) {
-        super(geom.getEditBlackboard() );
-        this.geom=geom;
-        for( PrimitiveShape shape : geom ) {
-            for( Point point : shape ) {
-                add(point, shape.getMutator().getLazyCoordsAt(point));
-            }
-        }
+  public EditGeomSelection(EditGeom geom) {
+    super(geom.getEditBlackboard());
+    this.geom = geom;
+    for (PrimitiveShape shape : geom) {
+      for (Point point : shape) {
+        add(point, shape.getMutator().getLazyCoordsAt(point));
+      }
     }
+  }
 
-    public EditGeom getGeom() {
-        return geom;
-    }
-    
+  public EditGeom getGeom() {
+    return geom;
+  }
 }

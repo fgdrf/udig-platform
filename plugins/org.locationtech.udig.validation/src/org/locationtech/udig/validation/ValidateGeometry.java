@@ -13,16 +13,16 @@ import org.geotools.validation.FeatureValidation;
 import org.geotools.validation.spatial.IsValidGeometryValidation;
 
 /**
- * Overrides the FeatureValidationOp abstract class and returns the appropriate validation method for the
- * validation type.
+ * Overrides the FeatureValidationOp abstract class and returns the appropriate validation method
+ * for the validation type.
+ *
  * <p>
- * </p>
- * 
+ *
  * @author chorner
  * @since 1.0.1
  */
 public class ValidateGeometry extends FeatureValidationOp {
-    public FeatureValidation getValidator() {
-        return new IsValidGeometryValidation();
-    }
+  public FeatureValidation getValidator() {
+    return new IsValidGeometryValidation();
+  }
 }

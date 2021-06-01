@@ -13,10 +13,10 @@ import org.locationtech.udig.issues.IIssuesManager;
 
 /**
  * A listener that is notified when the state of the {@link IIssuesManager} changes.
- * 
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public interface IIssuesManagerListener {
-    void notifyChange(IssuesManagerEvent event);
+  void notifyChange(IssuesManagerEvent event);
 }

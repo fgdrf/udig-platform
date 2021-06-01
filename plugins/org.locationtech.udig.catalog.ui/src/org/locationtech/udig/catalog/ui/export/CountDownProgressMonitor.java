@@ -10,70 +10,74 @@
 package org.locationtech.udig.catalog.ui.export;
 
 import java.io.IOException;
-
+import org.eclipse.core.runtime.IProgressMonitor;
+import org.eclipse.core.runtime.SubProgressMonitor;
 import org.locationtech.udig.catalog.IGeoResource;
 import org.locationtech.udig.catalog.IGeoResourceInfo;
 import org.locationtech.udig.catalog.ui.CatalogUIPlugin;
 import org.locationtech.udig.catalog.ui.internal.Messages;
 import org.locationtech.udig.ui.ProgressManager;
 
-import org.eclipse.core.runtime.IProgressMonitor;
-import org.eclipse.core.runtime.SubProgressMonitor;
-
 /**
- * Each time worked is called the total is decremented and the task name is done. 
- * 
+ * Each time worked is called the total is decremented and the task name is done.
+ *
  * @author Jesse
  * @since 1.1.0
  */
-public class CountDownProgressMonitor extends SubProgressMonitor{
+public class CountDownProgressMonitor extends SubProgressMonitor {
 
-    private int remaining;
-    private long lastChange;
-    private int worked=0;
-    private String name;
+  private int remaining;
+  private long lastChange;
+  private int worked = 0;
+  private String name;
 
-    /**
-     * new instance
-     * @param monitor the "real" progress monitor
-     * @param ticks the number of ticks that this monitor can use
-     * @param resource the layer that is being exported
-     * @param remaining the number of features left to export.
-     */
-    public CountDownProgressMonitor( IProgressMonitor monitor, int ticks, IGeoResource resource, int remaining ) {
-        super(monitor, ticks);
-        this.remaining=remaining;
-        try {
-            IGeoResourceInfo info = resource.getInfo(ProgressManager.instance().get());
-            name=info.getTitle();
-            if( name==null ){
-                name=info.getName();
-            }
-        } catch (IOException e) {
-            CatalogUIPlugin.log("Couldn't read info", e); //$NON-NLS-1$
-            name=resource.getIdentifier().toString();
-        }
-        setTaskName();
+  /**
+   * new instance
+   *
+   * @param monitor the "real" progress monitor
+   * @param ticks the number of ticks that this monitor can use
+   * @param resource the layer that is being exported
+   * @param remaining the number of features left to export.
+   */
+  public CountDownProgressMonitor(
+      IProgressMonitor monitor, int ticks, IGeoResource resource, int remaining) {
+    super(monitor, ticks);
+    this.remaining = remaining;
+    try {
+      IGeoResourceInfo info = resource.getInfo(ProgressManager.instance().get());
+      name = info.getTitle();
+      if (name == null) {
+        name = info.getName();
+      }
+    } catch (IOException e) {
+      CatalogUIPlugin.log("Couldn't read info", e); // $NON-NLS-1$
+      name = resource.getIdentifier().toString();
     }
+    setTaskName();
+  }
 
-    private void setTaskName() {
-        setTaskName(Messages.CountDownProgressMonitor_taskNamePart1+name+","+Messages.CountDownProgressMonitor_taskNamePart2+remaining); //$NON-NLS-1$
-        lastChange=System.currentTimeMillis();
-    }
-    
-    @Override
-    public void worked( int work ) {
-        worked++;
-        remaining-=work;
-        if((System.currentTimeMillis()-lastChange)>1000 ){
-            setTaskName();
-            super.worked(worked);
-            worked=0;
-        }
-    }
+  private void setTaskName() {
+    setTaskName(
+        Messages.CountDownProgressMonitor_taskNamePart1
+            + name
+            + ","
+            + Messages.CountDownProgressMonitor_taskNamePart2
+            + remaining); //$NON-NLS-1$
+    lastChange = System.currentTimeMillis();
+  }
 
-    public int getRemaining() {
-        return remaining;
+  @Override
+  public void worked(int work) {
+    worked++;
+    remaining -= work;
+    if ((System.currentTimeMillis() - lastChange) > 1000) {
+      setTaskName();
+      super.worked(worked);
+      worked = 0;
     }
+  }
 
+  public int getRemaining() {
+    return remaining;
+  }
 }

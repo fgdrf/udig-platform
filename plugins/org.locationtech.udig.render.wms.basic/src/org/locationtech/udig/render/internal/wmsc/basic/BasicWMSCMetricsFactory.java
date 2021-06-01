@@ -12,7 +12,6 @@
 package org.locationtech.udig.render.internal.wmsc.basic;
 
 import java.io.IOException;
-
 import org.geotools.ows.wms.WebMapServer;
 import org.locationtech.udig.catalog.wmsc.server.TileSet;
 import org.locationtech.udig.catalog.wmsc.server.TiledWebMapServer;
@@ -24,37 +23,36 @@ import org.locationtech.udig.render.wms.basic.WMSPlugin;
 
 /**
  * Creates metrics for WMS-C renderer.
- * 
+ *
  * @author Emily Gouge (Refractions Research, Inc)
  * @since 1.1.0
  */
 public class BasicWMSCMetricsFactory implements IRenderMetricsFactory {
 
-    public boolean canRender( IRenderContext context ) throws IOException {
-        if (context.getLayer().hasResource(TiledWebMapServer.class)) {
-            return true;
-        }
-
-        if (context.getLayer().hasResource(TileSet.class)
-                && context.getLayer().hasResource(WebMapServer.class)) {
-            return true;
-        }
-
-        return false;
+  public boolean canRender(IRenderContext context) throws IOException {
+    if (context.getLayer().hasResource(TiledWebMapServer.class)) {
+      return true;
     }
 
-    public AbstractRenderMetrics createMetrics( IRenderContext context ) {
-        TileSet tileset = null;
-        try {
-            tileset = context.getLayer().getResource(TileSet.class, null);
-        } catch (IOException e) {
-            WMSPlugin.log("Cannot create render metrics from wmsc", e);
-        }
-        return new BasicWMSCRenderMetrics(context, this, tileset);
+    if (context.getLayer().hasResource(TileSet.class)
+        && context.getLayer().hasResource(WebMapServer.class)) {
+      return true;
     }
 
-    public Class< ? extends IRenderer> getRendererType() {
-        return BasicWMSCRenderer.class;
-    }
+    return false;
+  }
 
+  public AbstractRenderMetrics createMetrics(IRenderContext context) {
+    TileSet tileset = null;
+    try {
+      tileset = context.getLayer().getResource(TileSet.class, null);
+    } catch (IOException e) {
+      WMSPlugin.log("Cannot create render metrics from wmsc", e);
+    }
+    return new BasicWMSCRenderMetrics(context, this, tileset);
+  }
+
+  public Class<? extends IRenderer> getRendererType() {
+    return BasicWMSCRenderer.class;
+  }
 }

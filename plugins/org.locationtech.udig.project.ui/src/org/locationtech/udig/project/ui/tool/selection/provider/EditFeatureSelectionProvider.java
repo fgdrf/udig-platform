@@ -19,38 +19,36 @@ import org.locationtech.udig.project.ui.tool.IMapEditorSelectionProvider;
 
 /**
  * A selection provider that provides as the current selection the currently selected feature.
- * (map.getEditManager().getEditFeature()).  The feature will be an Adaptable feature that adapts
- * to the layer that the feature is from.
+ * (map.getEditManager().getEditFeature()). The feature will be an Adaptable feature that adapts to
+ * the layer that the feature is from.
  *
  * @author Jesse
  * @since 1.1.0
  */
-public class EditFeatureSelectionProvider extends AbstractMapEditorSelectionProvider implements IMapEditorSelectionProvider {
+public class EditFeatureSelectionProvider extends AbstractMapEditorSelectionProvider
+    implements IMapEditorSelectionProvider {
 
-    public void setActiveMap( IMap map, MapPart editor ) {
-        AdaptableFeature selectedFeature = (AdaptableFeature) map.getEditManager().getEditFeature();
-        if( selectedFeature==null )
-            selection=new StructuredSelection();
-        else{
-            selection=new StructuredSelection(selectedFeature);
-        }
-        
-        map.getEditManager().addListener(new IEditManagerListener(){
-
-            public void changed( EditManagerEvent event ) {
-                if( event.getType()== EditManagerEvent.EDIT_FEATURE ){
-                    AdaptableFeature selectedFeature = (AdaptableFeature) event.getNewValue();
-                    if( selectedFeature==null )
-                        selection=new StructuredSelection();
-                    else{
-                        selection=new StructuredSelection(selectedFeature);
-                    }
-                    notifyListeners();
-                }
-            }
-            
-        });
+  public void setActiveMap(IMap map, MapPart editor) {
+    AdaptableFeature selectedFeature = (AdaptableFeature) map.getEditManager().getEditFeature();
+    if (selectedFeature == null) selection = new StructuredSelection();
+    else {
+      selection = new StructuredSelection(selectedFeature);
     }
 
+    map.getEditManager()
+        .addListener(
+            new IEditManagerListener() {
 
+              public void changed(EditManagerEvent event) {
+                if (event.getType() == EditManagerEvent.EDIT_FEATURE) {
+                  AdaptableFeature selectedFeature = (AdaptableFeature) event.getNewValue();
+                  if (selectedFeature == null) selection = new StructuredSelection();
+                  else {
+                    selection = new StructuredSelection(selectedFeature);
+                  }
+                  notifyListeners();
+                }
+              }
+            });
+  }
 }

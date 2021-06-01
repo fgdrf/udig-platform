@@ -16,75 +16,70 @@ import java.util.Set;
 import java.util.WeakHashMap;
 
 /**
- * A set backed onto a WeakHashMap.  Will not allow nulls
- * 
+ * A set backed onto a WeakHashMap. Will not allow nulls
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class WeakHashSet<T> extends AbstractSet<T> implements Set<T> {
-    WeakHashMap<T, T> set=new WeakHashMap<T,T>();
-    
-    public int size() {
-        return set.keySet().size();
-    }
+  WeakHashMap<T, T> set = new WeakHashMap<T, T>();
 
-    public boolean isEmpty() {
-        return set.isEmpty();
-    }
+  public int size() {
+    return set.keySet().size();
+  }
 
-    public boolean contains( Object o ) {
-        return set.containsKey(o);
-    }
+  public boolean isEmpty() {
+    return set.isEmpty();
+  }
 
-    public Iterator<T> iterator() {
-        return set.keySet().iterator();
-    }
+  public boolean contains(Object o) {
+    return set.containsKey(o);
+  }
 
-    public Object[] toArray() {
-        return set.keySet().toArray();
-    }
+  public Iterator<T> iterator() {
+    return set.keySet().iterator();
+  }
 
-    public <M> M[] toArray( M[] a ) {
-        return set.keySet().toArray(a);
-    }
+  public Object[] toArray() {
+    return set.keySet().toArray();
+  }
 
-    public boolean add( T o ) {
-        if( o==null )
-            throw new NullPointerException("Argument is null"); //$NON-NLS-1$
-        if( set.containsKey(o) )
-            return false;
-        set.put(o, o);
-        return true;
-    }
+  public <M> M[] toArray(M[] a) {
+    return set.keySet().toArray(a);
+  }
 
-    public boolean remove( Object o ) {
-        return set.remove(o)!=null;
-    }
+  public boolean add(T o) {
+    if (o == null) throw new NullPointerException("Argument is null"); // $NON-NLS-1$
+    if (set.containsKey(o)) return false;
+    set.put(o, o);
+    return true;
+  }
 
-    public boolean containsAll( Collection< ? > c ) {
-        return set.keySet().containsAll(c);
-    }
+  public boolean remove(Object o) {
+    return set.remove(o) != null;
+  }
 
-    public boolean addAll( Collection< ? extends T> c ) {
-        boolean added=false;
-        for( T t : c ) {
-            if( add(t) )
-                added=true;
-        }
-        return added;
-    }
+  public boolean containsAll(Collection<?> c) {
+    return set.keySet().containsAll(c);
+  }
 
-    public boolean removeAll( Collection< ? > c ) {
-        boolean removed=false;
-        for( Object object : c ) {
-                if( remove(object) )
-                    removed=true;
-        }
-        return removed;
+  public boolean addAll(Collection<? extends T> c) {
+    boolean added = false;
+    for (T t : c) {
+      if (add(t)) added = true;
     }
+    return added;
+  }
 
-    public void clear() {
-        set.clear();
+  public boolean removeAll(Collection<?> c) {
+    boolean removed = false;
+    for (Object object : c) {
+      if (remove(object)) removed = true;
     }
+    return removed;
+  }
 
+  public void clear() {
+    set.clear();
+  }
 }

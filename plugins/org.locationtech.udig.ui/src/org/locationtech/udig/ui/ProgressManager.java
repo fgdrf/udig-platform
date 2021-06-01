@@ -9,36 +9,32 @@
  */
 package org.locationtech.udig.ui;
 
-import org.locationtech.udig.core.IProvider;
-
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.NullProgressMonitor;
+import org.locationtech.udig.core.IProvider;
 
 /**
  * Provides a consistent way to show progress of blocking operations.
- * 
+ *
  * @author Jesse
  * @since 1.1.0
  */
-public class ProgressManager implements IProvider<IProgressMonitor>{
-    private ProgressManager() {
-    }
-    private static final ProgressManager instance=new ProgressManager();
-    
-    /**
-     * Returns the singleton instance
-     *
-     * @return the singleton instance
-     */
-    public static ProgressManager instance(){
-        return instance;
-    }
+public class ProgressManager implements IProvider<IProgressMonitor> {
+  private ProgressManager() {}
 
-    /**
-     * Requires no parameters
-     */
-    public IProgressMonitor get(Object... params) {
-        return new NullProgressMonitor();
-    }
+  private static final ProgressManager instance = new ProgressManager();
 
+  /**
+   * Returns the singleton instance
+   *
+   * @return the singleton instance
+   */
+  public static ProgressManager instance() {
+    return instance;
+  }
+
+  /** Requires no parameters */
+  public IProgressMonitor get(Object... params) {
+    return new NullProgressMonitor();
+  }
 }

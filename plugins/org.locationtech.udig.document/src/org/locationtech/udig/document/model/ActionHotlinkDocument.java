@@ -10,36 +10,34 @@
 package org.locationtech.udig.document.model;
 
 import java.util.List;
-
 import org.locationtech.udig.catalog.document.IHotlinkSource.HotlinkDescriptor;
 
 /**
  * Document model for hotlink action documents.
- * 
+ *
  * @author Naz Chan
  */
 public class ActionHotlinkDocument extends AbstractHotlinkDocument {
-    
-    public ActionHotlinkDocument(String info, List<HotlinkDescriptor> descriptors) {
-        super(info, descriptors);
-    }
 
-    @Override
-    public Object getContent() {
-        return info;
-    }
-    
-    @Override
-    public String getContentName() {
-        if (!isEmpty()) {
-            return info;
-        }
-        return null;
-    }
+  public ActionHotlinkDocument(String info, List<HotlinkDescriptor> descriptors) {
+    super(info, descriptors);
+  }
 
-    @Override
-    public boolean open() {
-        return false;
-    }
+  @Override
+  public Object getContent() {
+    return info;
+  }
 
+  @Override
+  public String getContentName() {
+    if (!isEmpty()) {
+      return info;
+    }
+    return null;
+  }
+
+  @Override
+  public boolean open() {
+    return false;
+  }
 }

@@ -14,26 +14,22 @@ import org.locationtech.udig.tools.edit.EditState;
 import org.locationtech.udig.tools.edit.EditToolHandler;
 
 /**
- * Resets the state that has to do with Editing.  IE.  Current edit state and shape 
- * 
+ * Resets the state that has to do with Editing. IE. Current edit state and shape
+ *
  * @author jones
  * @since 1.1.0
  */
 public class ResetAllStateActivator implements Activator {
 
-    public void activate( EditToolHandler handler ) {
-        handler.setCurrentShape(null);
-        handler.setCurrentState(EditState.NONE);
-        handler.getEditBlackboard(handler.getEditLayer()).clear();
-    }
+  public void activate(EditToolHandler handler) {
+    handler.setCurrentShape(null);
+    handler.setCurrentState(EditState.NONE);
+    handler.getEditBlackboard(handler.getEditLayer()).clear();
+  }
 
-    public void deactivate( EditToolHandler handler ) {
-    }
+  public void deactivate(EditToolHandler handler) {}
 
-    public void handleActivateError( EditToolHandler handler, Throwable error ) {
-    }
+  public void handleActivateError(EditToolHandler handler, Throwable error) {}
 
-    public void handleDeactivateError( EditToolHandler handler, Throwable error ) {
-    }
-
+  public void handleDeactivateError(EditToolHandler handler, Throwable error) {}
 }

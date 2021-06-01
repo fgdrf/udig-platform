@@ -9,53 +9,42 @@
  */
 package org.locationtech.udig.project;
 
-
 /**
- * Represents a change on a IBlackboard. 
- * 
+ * Represents a change on a IBlackboard.
+ *
  * @author jones
  * @since 1.1.0
  */
 public class BlackboardEvent {
-    private final IBlackboard source;
-    private final Object oldValue;
-    private final Object key;
-    private final Object newValue;
-    
-    public BlackboardEvent(IBlackboard source2, Object key2, Object oldValue2, Object newValue2){
-        this.source=source2;
-        this.oldValue=oldValue2;
-        this.key=key2;
-        this.newValue=newValue2;
-    }
+  private final IBlackboard source;
+  private final Object oldValue;
+  private final Object key;
+  private final Object newValue;
 
-    /**
-     * @return Returns the key.
-     */
-    public Object getKey() {
-        return this.key;
-    }
+  public BlackboardEvent(IBlackboard source2, Object key2, Object oldValue2, Object newValue2) {
+    this.source = source2;
+    this.oldValue = oldValue2;
+    this.key = key2;
+    this.newValue = newValue2;
+  }
 
-    /**
-     * @return Returns the newValue.
-     */
-    public Object getNewValue() {
-        return this.newValue;
-    }
+  /** @return Returns the key. */
+  public Object getKey() {
+    return this.key;
+  }
 
-    /**
-     * @return Returns the oldValue.
-     */
-    public Object getOldValue() {
-        return this.oldValue;
-    }
+  /** @return Returns the newValue. */
+  public Object getNewValue() {
+    return this.newValue;
+  }
 
-    /**
-     * @return Returns the source.
-     */
-    public IBlackboard getSource() {
-        return this.source;
-    }
-    
-    
+  /** @return Returns the oldValue. */
+  public Object getOldValue() {
+    return this.oldValue;
+  }
+
+  /** @return Returns the source. */
+  public IBlackboard getSource() {
+    return this.source;
+  }
 }

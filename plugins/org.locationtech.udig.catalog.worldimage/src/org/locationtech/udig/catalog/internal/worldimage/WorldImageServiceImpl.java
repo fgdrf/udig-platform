@@ -19,80 +19,84 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
+import org.eclipse.core.runtime.IProgressMonitor;
+import org.eclipse.core.runtime.NullProgressMonitor;
+import org.geotools.gce.image.WorldImageFormatFactory;
 import org.locationtech.udig.catalog.URLUtils;
 import org.locationtech.udig.catalog.rasterings.AbstractRasterGeoResource;
 import org.locationtech.udig.catalog.rasterings.AbstractRasterService;
 import org.locationtech.udig.catalog.rasterings.AbstractRasterServiceInfo;
 
-import org.eclipse.core.runtime.IProgressMonitor;
-import org.eclipse.core.runtime.NullProgressMonitor;
-import org.geotools.gce.image.WorldImageFormatFactory;
-
 /**
  * Provides a handle to a world image service allowing the service to be lazily loaded.
- * 
+ *
  * @author mleslie
  * @since 0.6.0
  */
 public class WorldImageServiceImpl extends AbstractRasterService {
-    private AbstractRasterGeoResource resource;
+  private AbstractRasterGeoResource resource;
 
-    /**
-     * Construct <code>WorldImageServiceImpl</code>.
-     * 
-     * @param id
-     * @param factory
-     */
-    public WorldImageServiceImpl( URL id2, WorldImageFormatFactory factory ) {
-        super(id2, WorldImageServiceExtension.TYPE, factory);
-    }
+  /**
+   * Construct <code>WorldImageServiceImpl</code>.
+   *
+   * @param id
+   * @param factory
+   */
+  public WorldImageServiceImpl(URL id2, WorldImageFormatFactory factory) {
+    super(id2, WorldImageServiceExtension.TYPE, factory);
+  }
 
-    /** Added to prevent creation of new GeoResource on each call to members */
-    public synchronized AbstractRasterGeoResource getGeoResource( IProgressMonitor monitor ) {
-        if (resource == null) {
-            URL prjURL = null;
-            java.io.File baseFile = URLUtils.urlToFile(getIdentifier());
+  /** Added to prevent creation of new GeoResource on each call to members */
+  public synchronized AbstractRasterGeoResource getGeoResource(IProgressMonitor monitor) {
+    if (resource == null) {
+      URL prjURL = null;
+      java.io.File baseFile = URLUtils.urlToFile(getIdentifier());
 
-            java.io.File[] found = URLUtils.findRelatedFiles(baseFile, ".prj"); //$NON-NLS-1$
-            if (found.length > 0) {
-                try {
-                    prjURL = found[0].toURI().toURL();
-                } catch (MalformedURLException e) {
-                    e.printStackTrace();
-                }
-            }
-
-            resource = new WorldImageGeoResourceImpl(this, getHandle(), prjURL);
-        }
-        return resource;
-    }
-    @Override
-    public List<AbstractRasterGeoResource> resources( IProgressMonitor monitor ) throws IOException {
-        List<AbstractRasterGeoResource> list = new ArrayList<AbstractRasterGeoResource>();
-        list.add(getGeoResource(monitor));
-        return list;
-    }
-
-    protected AbstractRasterServiceInfo createInfo( IProgressMonitor monitor ) throws IOException {
-        if (monitor == null)
-            monitor = new NullProgressMonitor();
-        monitor.beginTask("world image", 2);
+      java.io.File[] found = URLUtils.findRelatedFiles(baseFile, ".prj"); // $NON-NLS-1$
+      if (found.length > 0) {
         try {
-            monitor.worked(1);
-            return new AbstractRasterServiceInfo(this,
-                    "WorldImage", "world image", ".gif", ".jpg", ".jpeg", //$NON-NLS-1$ //$NON-NLS-2$//$NON-NLS-3$//$NON-NLS-4$ //$NON-NLS-5$
-                    ".tif", ".tiff", ".png"); //$NON-NLS-1$//$NON-NLS-2$//$NON-NLS-3$);
-        } finally {
-            monitor.done();
+          prjURL = found[0].toURI().toURL();
+        } catch (MalformedURLException e) {
+          e.printStackTrace();
         }
-    }
+      }
 
-    @Override
-    public Map<String, Serializable> getConnectionParams() {
-        Map<String, Serializable> params = new HashMap<String, Serializable>();
-        params.put(WorldImageServiceExtension.URL_PARAM, getIdentifier());
-        return params;
+      resource = new WorldImageGeoResourceImpl(this, getHandle(), prjURL);
     }
+    return resource;
+  }
 
+  @Override
+  public List<AbstractRasterGeoResource> resources(IProgressMonitor monitor) throws IOException {
+    List<AbstractRasterGeoResource> list = new ArrayList<AbstractRasterGeoResource>();
+    list.add(getGeoResource(monitor));
+    return list;
+  }
+
+  protected AbstractRasterServiceInfo createInfo(IProgressMonitor monitor) throws IOException {
+    if (monitor == null) monitor = new NullProgressMonitor();
+    monitor.beginTask("world image", 2);
+    try {
+      monitor.worked(1);
+      return new AbstractRasterServiceInfo(
+          this,
+          "WorldImage",
+          "world image",
+          ".gif",
+          ".jpg",
+          ".jpeg", //$NON-NLS-1$ //$NON-NLS-2$//$NON-NLS-3$//$NON-NLS-4$ //$NON-NLS-5$
+          ".tif",
+          ".tiff",
+          ".png"); //$NON-NLS-1$//$NON-NLS-2$//$NON-NLS-3$);
+    } finally {
+      monitor.done();
+    }
+  }
+
+  @Override
+  public Map<String, Serializable> getConnectionParams() {
+    Map<String, Serializable> params = new HashMap<String, Serializable>();
+    params.put(WorldImageServiceExtension.URL_PARAM, getIdentifier());
+    return params;
+  }
 }

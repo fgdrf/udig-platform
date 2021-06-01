@@ -14,21 +14,22 @@ package org.locationtech.udig.browser.internal;
 import org.eclipse.osgi.util.NLS;
 
 public class Messages extends NLS {
-	private static final String BUNDLE_NAME = "org.locationtech.udig.browser.internal.messages"; //$NON-NLS-1$
-	public static String BrowserContainerView_back_text;
-	public static String BrowserContainerView_back_tooltip;
-	public static String BrowserContainerView_forward_text;
-	public static String BrowserContainerView_forward_tooltip;
-    public static String BrowserContainerView_loadingMessage;
-	public static String BrowserContainerView_pageCount;
-	public static String BrowserContainerView_refresh;
-	public static String BrowserContainerView_tabTitle;
-	public static String CatalogueBrowserWizard_windowTitle;
-	static {
-		// initialize resource bundle
-		NLS.initializeMessages(BUNDLE_NAME, Messages.class);
-	}
+  private static final String BUNDLE_NAME =
+      "org.locationtech.udig.browser.internal.messages"; //$NON-NLS-1$
+  public static String BrowserContainerView_back_text;
+  public static String BrowserContainerView_back_tooltip;
+  public static String BrowserContainerView_forward_text;
+  public static String BrowserContainerView_forward_tooltip;
+  public static String BrowserContainerView_loadingMessage;
+  public static String BrowserContainerView_pageCount;
+  public static String BrowserContainerView_refresh;
+  public static String BrowserContainerView_tabTitle;
+  public static String CatalogueBrowserWizard_windowTitle;
 
-	private Messages() {
-	}
+  static {
+    // initialize resource bundle
+    NLS.initializeMessages(BUNDLE_NAME, Messages.class);
+  }
+
+  private Messages() {}
 }

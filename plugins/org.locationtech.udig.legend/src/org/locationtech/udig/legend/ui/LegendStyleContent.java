@@ -14,64 +14,62 @@ package org.locationtech.udig.legend.ui;
 import java.awt.Color;
 import java.io.IOException;
 import java.net.URL;
-
+import org.eclipse.core.runtime.IProgressMonitor;
+import org.eclipse.ui.IMemento;
 import org.locationtech.udig.catalog.IGeoResource;
 import org.locationtech.udig.project.StyleContent;
 
-import org.eclipse.core.runtime.IProgressMonitor;
-import org.eclipse.ui.IMemento;
-
 public class LegendStyleContent extends StyleContent {
 
-    public static final String ID = "org.locationtech.udig.legend.legendStyle"; //$NON-NLS-1$
-    
-    public LegendStyleContent() {
-        super(ID);
-    }
-    
-    @Override
-    public Class<?> getStyleClass() {
-        return LegendStyle.class;
-    }
+  public static final String ID = "org.locationtech.udig.legend.legendStyle"; // $NON-NLS-1$
 
-    @Override
-    public void save( IMemento momento, Object value ) {
-    }
+  public LegendStyleContent() {
+    super(ID);
+  }
 
-    @Override
-    public Object load( IMemento momento ) {
-        return null;
-    }
+  @Override
+  public Class<?> getStyleClass() {
+    return LegendStyle.class;
+  }
 
-    @Override
-    public Object load( URL url, IProgressMonitor monitor ) throws IOException {
-        return null;
-    }
+  @Override
+  public void save(IMemento momento, Object value) {}
 
-    @Override
-    public Object createDefaultStyle( IGeoResource resource, Color colour, IProgressMonitor monitor ) throws IOException {
-        if( !resource.canResolve(LegendGraphic.class) )
-            return null;
-        return createDefault();
-    }
-    
-    /**
-     * Creates the default legend style
-     * @return
-     */
-    public static LegendStyle createDefault() {
-        LegendStyle style = new LegendStyle();
-        
-        style.verticalMargin = 3; 
-        style.horizontalMargin = 2; 
-        style.verticalSpacing = 5; 
-        style.horizontalSpacing = 3; 
-        style.indentSize = 10;
-        style.imageHeight = 16;
-        style.imageWidth = 16;
-               
-        style.backgroundColour = Color.WHITE;
-                
-        return style;
-    }
+  @Override
+  public Object load(IMemento momento) {
+    return null;
+  }
+
+  @Override
+  public Object load(URL url, IProgressMonitor monitor) throws IOException {
+    return null;
+  }
+
+  @Override
+  public Object createDefaultStyle(IGeoResource resource, Color colour, IProgressMonitor monitor)
+      throws IOException {
+    if (!resource.canResolve(LegendGraphic.class)) return null;
+    return createDefault();
+  }
+
+  /**
+   * Creates the default legend style
+   *
+   * @return
+   */
+  public static LegendStyle createDefault() {
+    LegendStyle style = new LegendStyle();
+
+    style.verticalMargin = 3;
+    style.horizontalMargin = 2;
+    style.verticalSpacing = 5;
+    style.horizontalSpacing = 3;
+    style.indentSize = 10;
+    style.imageHeight = 16;
+    style.imageWidth = 16;
+
+    style.backgroundColour = Color.WHITE;
+
+    return style;
+  }
 }

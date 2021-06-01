@@ -11,29 +11,29 @@ package org.locationtech.udig.ui;
 
 /**
  * Condition to wait for to become true;
- * 
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public interface WaitCondition {
-    public static final WaitCondition FALSE_CONDITION = new WaitCondition() {
-        
-        public boolean isTrue()  {
-            return false;
-        }
-    
-    };
-    public static final WaitCondition TRUE_CONDITION = new WaitCondition() {
-        
-        public boolean isTrue() {
-            return true;
-        }
-    
-    };
+  public static final WaitCondition FALSE_CONDITION =
+      new WaitCondition() {
 
-    /**
-	 * @return true if condition is meth
-	 * @throws Exception
-	 */
-	public boolean isTrue() ;
+        public boolean isTrue() {
+          return false;
+        }
+      };
+  public static final WaitCondition TRUE_CONDITION =
+      new WaitCondition() {
+
+        public boolean isTrue() {
+          return true;
+        }
+      };
+
+  /**
+   * @return true if condition is meth
+   * @throws Exception
+   */
+  public boolean isTrue();
 }

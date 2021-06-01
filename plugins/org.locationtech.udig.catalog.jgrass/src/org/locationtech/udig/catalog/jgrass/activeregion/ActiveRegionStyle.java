@@ -1,6 +1,6 @@
 /*
- * JGrass - Free Open Source Java GIS http://www.jgrass.org 
- * (C) HydroloGIS - www.hydrologis.com 
+ * JGrass - Free Open Source Java GIS http://www.jgrass.org
+ * (C) HydroloGIS - www.hydrologis.com
  *
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License v1.0
@@ -12,17 +12,17 @@ package org.locationtech.udig.catalog.jgrass.activeregion;
 import java.awt.Color;
 
 public class ActiveRegionStyle {
-    public Color foregroundColor;
-    public Color backgroundColor;
-    public float bAlpha;
-    public float fAlpha;
-    public boolean doGrid = false;
-    public float north;
-    public float south;
-    public float east;
-    public float west;
-    public int rows;
-    public int cols;
-    public String crsString;
-    public String windPath;
+  public Color foregroundColor;
+  public Color backgroundColor;
+  public float bAlpha;
+  public float fAlpha;
+  public boolean doGrid = false;
+  public float north;
+  public float south;
+  public float east;
+  public float west;
+  public int rows;
+  public int cols;
+  public String crsString;
+  public String windPath;
 }

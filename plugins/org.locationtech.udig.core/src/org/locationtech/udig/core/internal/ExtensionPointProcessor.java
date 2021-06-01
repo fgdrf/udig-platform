@@ -17,23 +17,23 @@ import org.eclipse.core.runtime.Plugin;
 
 /**
  * This interface should be implemented by all classes that wish to process Extensions.
- * 
+ *
  * @see org.locationtech.udig.core.internal.ExtensionPointUtil
  * @author Jesse Eichar
  * @version $Revision: 1.9 $
  */
 public interface ExtensionPointProcessor {
-    /**
-     * This method is called by ExtensionPointUtil.process(String, ExtensionPointProcessor). This is
-     * a callback method for the ExtensionPointUtil class.
-     * 
-     * @see org.locationtech.udig.core.internal.ExtensionPointUtil#process(Plugin, String,
-     *      ExtensionPointProcessor)
-     * @param extension An extension that extends the Extension point id specified in the
-     *        ExtensionPointUtil.process() call.
-     * @param element One of the configuration element of the extension. The process method is
-     *        called once for each configuration element
-     * @throws Exception Exception will be reported to user in the workbench log
-     */
-    public void process( IExtension extension, IConfigurationElement element ) throws Exception;
+  /**
+   * This method is called by ExtensionPointUtil.process(String, ExtensionPointProcessor). This is a
+   * callback method for the ExtensionPointUtil class.
+   *
+   * @see org.locationtech.udig.core.internal.ExtensionPointUtil#process(Plugin, String,
+   *     ExtensionPointProcessor)
+   * @param extension An extension that extends the Extension point id specified in the
+   *     ExtensionPointUtil.process() call.
+   * @param element One of the configuration element of the extension. The process method is called
+   *     once for each configuration element
+   * @throws Exception Exception will be reported to user in the workbench log
+   */
+  public void process(IExtension extension, IConfigurationElement element) throws Exception;
 }

@@ -10,45 +10,42 @@
 package org.locationtech.udig.project.internal.impl;
 
 import java.io.IOException;
-import java.util.Set;
-
-import org.locationtech.udig.project.internal.Messages;
-
 import org.geotools.data.DefaultTransaction;
 import org.geotools.data.Transaction;
+import org.locationtech.udig.project.internal.Messages;
 
 /**
  * This class helps protect the system from others trying to commit or close the transaction
  * programmatically rather than working through the EditManager API.
- * 
+ *
  * @author jones
  * @since 1.0.0
  */
 public class UDIGTransaction extends DefaultTransaction implements Transaction {
-    @Override
-    public void commit() throws IOException {
-        throw new IllegalStateException(Messages.UDIGTransaction_commitException); 
-    }
+  @Override
+  public void commit() throws IOException {
+    throw new IllegalStateException(Messages.UDIGTransaction_commitException);
+  }
 
-    @Override
-    public void rollback() throws IOException {
-        super.rollback();
-    }
+  @Override
+  public void rollback() throws IOException {
+    super.rollback();
+  }
 
-    @Override
-    public synchronized void close() {
-        throw new IllegalStateException(Messages.UDIGTransaction_closeException); 
-    }
+  @Override
+  public synchronized void close() {
+    throw new IllegalStateException(Messages.UDIGTransaction_closeException);
+  }
 
-    public void commitInternal() throws IOException {
-        super.commit();
-    }
+  public void commitInternal() throws IOException {
+    super.commit();
+  }
 
-    public void rollbackInternal() throws IOException {
-        super.rollback();
-    }
+  public void rollbackInternal() throws IOException {
+    super.rollback();
+  }
 
-    synchronized void closeInternal() {
-        super.close();
-    }
+  synchronized void closeInternal() {
+    super.close();
+  }
 }

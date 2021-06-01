@@ -12,41 +12,38 @@ package org.locationtech.udig.issues.internal.datastore;
 import java.io.IOException;
 import java.io.Serializable;
 import java.util.Map;
-
+import org.geotools.data.DataStore;
+import org.geotools.data.postgis.PostgisNGDataStoreFactory;
 import org.locationtech.udig.catalog.PostgisServiceExtension2;
 import org.locationtech.udig.issues.IListStrategy;
 
-import org.geotools.data.DataStore;
-import org.geotools.data.postgis.PostgisNGDataStoreFactory;
-
 /**
  * Strategy for obtaining a postgis datastore.
- * 
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class PostgisDatastoreStrategy extends AbstractDatastoreStrategy implements IListStrategy {
-    
-    private static final String ID = "org.locationtech.udig.issues.issuesList"; //$NON-NLS-1$
-    private DataStore datastore;
-   
 
-    protected synchronized DataStore getDataStore() throws IOException {
-        if( datastore!=null && tested ){
-            return datastore;
-        }
-        featureStore=null;
-        datastore=null;
-        PostgisServiceExtension2 ext=new PostgisServiceExtension2();
-        Map<String, Serializable> params = ext.createParams(PostgisServiceExtension2.DIALECT.toURL(url));
-        PostgisNGDataStoreFactory factory = new PostgisNGDataStoreFactory();
-        
-        datastore=factory.createDataStore(params);
-        return datastore;
+  private static final String ID = "org.locationtech.udig.issues.issuesList"; // $NON-NLS-1$
+  private DataStore datastore;
+
+  protected synchronized DataStore getDataStore() throws IOException {
+    if (datastore != null && tested) {
+      return datastore;
     }
+    featureStore = null;
+    datastore = null;
+    PostgisServiceExtension2 ext = new PostgisServiceExtension2();
+    Map<String, Serializable> params =
+        ext.createParams(PostgisServiceExtension2.DIALECT.toURL(url));
+    PostgisNGDataStoreFactory factory = new PostgisNGDataStoreFactory();
 
-    public String getExtensionID() {
-        return ID;
-    }
+    datastore = factory.createDataStore(params);
+    return datastore;
+  }
 
+  public String getExtensionID() {
+    return ID;
+  }
 }

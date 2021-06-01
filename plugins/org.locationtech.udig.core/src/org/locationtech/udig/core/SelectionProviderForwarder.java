@@ -18,60 +18,62 @@ import org.eclipse.jface.viewers.StructuredSelection;
 
 /**
  * Used by a Command Handler to adapt the provided selection to the provided type.
- * <p>
- * Examples:
+ *
+ * <p>Examples:
+ *
  * <ul>
- * <li>List the property pages for the current Map, when a layer (which can adapt to a Map) is selected</li>
+ *   <li>List the property pages for the current Map, when a layer (which can adapt to a Map) is
+ *       selected
  * </ul>
- * </p>
+ *
  * @author Jody Garnett (LISAsoft)
  * @since 1.3.2
  */
 public class SelectionProviderForwarder implements ISelectionProvider {
-    protected ISelectionProvider provider;
+  protected ISelectionProvider provider;
 
-    protected Class<?> forwardType;
+  protected Class<?> forwardType;
 
-    public SelectionProviderForwarder(ISelectionProvider provider, Class<?> forwardType) {
-        this.provider = provider;
-        this.forwardType = forwardType;
-    }
+  public SelectionProviderForwarder(ISelectionProvider provider, Class<?> forwardType) {
+    this.provider = provider;
+    this.forwardType = forwardType;
+  }
 
-    @Override
-    public void addSelectionChangedListener(ISelectionChangedListener listener) {
-        provider.addSelectionChangedListener(listener);
-    }
+  @Override
+  public void addSelectionChangedListener(ISelectionChangedListener listener) {
+    provider.addSelectionChangedListener(listener);
+  }
 
-    @Override
-    public ISelection getSelection() {
-        ISelection selection = provider.getSelection();
-        if (selection instanceof IStructuredSelection && !selection.isEmpty()) {
-            IStructuredSelection sel = (IStructuredSelection) selection;
-            Object element = sel.getFirstElement();
+  @Override
+  public ISelection getSelection() {
+    ISelection selection = provider.getSelection();
+    if (selection instanceof IStructuredSelection && !selection.isEmpty()) {
+      IStructuredSelection sel = (IStructuredSelection) selection;
+      Object element = sel.getFirstElement();
 
-            if (forwardType.isInstance(element)) {
-                return selection;
-            }
-            // check IAdaptable incase ILayer or another selection wants to play
-            if (element instanceof IAdaptable) {
-                IAdaptable adaptable = (IAdaptable) element;
+      if (forwardType.isInstance(element)) {
+        return selection;
+      }
+      // check IAdaptable incase ILayer or another selection wants to play
+      if (element instanceof IAdaptable) {
+        IAdaptable adaptable = (IAdaptable) element;
 
-                Object value = adaptable.getAdapter(forwardType);
-                if (value != null) {
-                    return new StructuredSelection(value);
-                }
-            }
+        Object value = adaptable.getAdapter(forwardType);
+        if (value != null) {
+          return new StructuredSelection(value);
         }
-        return StructuredSelection.EMPTY; // no dice!
+      }
     }
+    return StructuredSelection.EMPTY; // no dice!
+  }
 
-    @Override
-    public void removeSelectionChangedListener(ISelectionChangedListener listener) {
-        provider.addSelectionChangedListener(listener);
-    }
+  @Override
+  public void removeSelectionChangedListener(ISelectionChangedListener listener) {
+    provider.addSelectionChangedListener(listener);
+  }
 
-    @Override
-    public void setSelection(ISelection selection) {
-        provider.setSelection(selection);
-    }
+  @Override
+  public void setSelection(ISelection selection) {
+    provider.setSelection(selection);
+  }
 }

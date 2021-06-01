@@ -9,41 +9,41 @@
  */
 package org.locationtech.udig.tools.edit.preferences;
 
-import org.locationtech.udig.tools.edit.EditPlugin;
-import org.locationtech.udig.tools.edit.support.SnapBehaviour;
-
 import org.eclipse.core.runtime.preferences.AbstractPreferenceInitializer;
 import org.eclipse.jface.preference.IPreferenceStore;
 import org.eclipse.jface.preference.PreferenceConverter;
 import org.eclipse.swt.graphics.RGB;
+import org.locationtech.udig.tools.edit.EditPlugin;
+import org.locationtech.udig.tools.edit.support.SnapBehaviour;
 
 /**
  * Initializes Editing preferences
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class PreferenceInitializer extends AbstractPreferenceInitializer {
 
-    @Override
-    public void initializeDefaultPreferences() {
+  @Override
+  public void initializeDefaultPreferences() {
 
-        IPreferenceStore store = EditPlugin.getDefault().getPreferenceStore();
-        PreferenceConverter.setDefault(store, PreferenceConstants.P_SNAP_CIRCLE_COLOR, new RGB(0,
-                0, 0));
-        store.setDefault(PreferenceConstants.P_SNAP_RADIUS, 30);
-        store.setDefault(PreferenceConstants.P_VERTEX_SIZE, 4);
-        store.setDefault(PreferenceConstants.P_FILL_POLYGONS, true);
-        store.setDefault(PreferenceConstants.P_FILL_VERTICES, true);
-        store.setDefault(PreferenceConstants.P_HIDE_SELECTED_FEATURES, true);
-        store.setDefault(PreferenceConstants.P_SNAP_BEHAVIOUR, SnapBehaviour.OFF.toString());
-        store.setDefault(PreferenceConstants.P_ADVANCED_ACTIVE, false); 
-        store.setDefault(PreferenceConstants.P_SELECT_POST_ACCEPT, true);     
-        store.setDefault(PreferenceConstants.P_DELETE_TOOL_CONFIRM, true); 
-        store.setDefault(PreferenceConstants.P_DELETE_TOOL_SEARCH_SCALEFACTOR,
-                PreferenceConstants.P_DEFAULT_DELETE_SEARCH_SCALEFACTOR);
-        store.setDefault(PreferenceConstants.P_FILL_OPACITY, 35);
-        store.setDefault(PreferenceConstants.P_VERTEX_OPACITY, 35);
-        store.setDefault(PreferenceConstants.P_MESSAGE_DISPLAY_DELAY, 2000);
-    }
-
+    IPreferenceStore store = EditPlugin.getDefault().getPreferenceStore();
+    PreferenceConverter.setDefault(
+        store, PreferenceConstants.P_SNAP_CIRCLE_COLOR, new RGB(0, 0, 0));
+    store.setDefault(PreferenceConstants.P_SNAP_RADIUS, 30);
+    store.setDefault(PreferenceConstants.P_VERTEX_SIZE, 4);
+    store.setDefault(PreferenceConstants.P_FILL_POLYGONS, true);
+    store.setDefault(PreferenceConstants.P_FILL_VERTICES, true);
+    store.setDefault(PreferenceConstants.P_HIDE_SELECTED_FEATURES, true);
+    store.setDefault(PreferenceConstants.P_SNAP_BEHAVIOUR, SnapBehaviour.OFF.toString());
+    store.setDefault(PreferenceConstants.P_ADVANCED_ACTIVE, false);
+    store.setDefault(PreferenceConstants.P_SELECT_POST_ACCEPT, true);
+    store.setDefault(PreferenceConstants.P_DELETE_TOOL_CONFIRM, true);
+    store.setDefault(
+        PreferenceConstants.P_DELETE_TOOL_SEARCH_SCALEFACTOR,
+        PreferenceConstants.P_DEFAULT_DELETE_SEARCH_SCALEFACTOR);
+    store.setDefault(PreferenceConstants.P_FILL_OPACITY, 35);
+    store.setDefault(PreferenceConstants.P_VERTEX_OPACITY, 35);
+    store.setDefault(PreferenceConstants.P_MESSAGE_DISPLAY_DELAY, 2000);
+  }
 }

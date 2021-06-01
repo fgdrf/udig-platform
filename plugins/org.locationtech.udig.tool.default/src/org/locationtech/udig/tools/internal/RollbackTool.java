@@ -15,23 +15,21 @@ import org.locationtech.udig.project.ui.tool.AbstractActionTool;
 
 /**
  * Rollback current transaction
+ *
  * @author jgarnett
  * @since 0.6.0
  */
-public class RollbackTool  extends AbstractActionTool {
+public class RollbackTool extends AbstractActionTool {
 
+  /*
+   * @see org.locationtech.udig.project.ui.tool.ActionTool#run()
+   */
+  public void run() {
+    getContext().sendASyncCommand(getContext().getEditFactory().createRollbackCommand());
+  }
 
-    /*
-     * @see org.locationtech.udig.project.ui.tool.ActionTool#run()
-     */
-    public void run() {
-        getContext().sendASyncCommand(getContext().getEditFactory().createRollbackCommand());
-    }
-
-    /*
-     * @see org.locationtech.udig.project.ui.tool.Tool#dispose()
-     */
-    public void dispose() {
-    }
-
+  /*
+   * @see org.locationtech.udig.project.ui.tool.Tool#dispose()
+   */
+  public void dispose() {}
 }

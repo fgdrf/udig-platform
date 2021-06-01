@@ -14,10 +14,10 @@ package org.locationtech.udig.project.ui.commands;
 /**
  * PreMapDrawCommands are draw commands that are executed before the map is drawn onto the
  * IMapDisplay. A translation is an example
- * 
+ *
  * @author jeichar
  * @since 0.3
  */
 public interface IPreMapDrawCommand extends IDrawCommand {
-    // tag interface
+  // tag interface
 }

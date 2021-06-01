@@ -12,7 +12,6 @@
 package org.locationtech.udig.render.gridcoverage.tool.info.internal;
 
 import java.util.List;
-
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IToolBarManager;
 import org.eclipse.swt.SWT;
@@ -41,209 +40,202 @@ import org.opengis.referencing.crs.CoordinateReferenceSystem;
 
 /**
  * A view for displaying information about a specific image mosaic tile.
- *  
+ *
  * <p>
  *
- * </p>
  * @author Emily Gouge (Refractions Research, Inc.)
  * @since 1.1.0
  */
 public class MosaicInfoView extends ViewPart {
 
-    private static final String ICONS_DTOOL16_UNDO_EDIT = "icons/dtool16/undo_edit.gif"; //$NON-NLS-1$
+  private static final String ICONS_DTOOL16_UNDO_EDIT =
+      "icons/dtool16/undo_edit.gif"; //$NON-NLS-1$
 
-    private static final String ICONS_ETOOL16_UNDO_EDIT = "icons/etool16/undo_edit.gif"; //$NON-NLS-1$
+  private static final String ICONS_ETOOL16_UNDO_EDIT =
+      "icons/etool16/undo_edit.gif"; //$NON-NLS-1$
 
-    /**
-     * Identifier
-     */
-    public static final String VIEW_ID = "org.locationtech.udig.render.gridcoverage.view.infoView"; //$NON-NLS-1$
+  /** Identifier */
+  public static final String VIEW_ID =
+      "org.locationtech.udig.render.gridcoverage.view.infoView"; //$NON-NLS-1$
 
-    private Text information;
-    private MosaicInfoPanel infoPanel;
-    private Composite ctr;
-    private PageBook book;
-    
-    /**
-     * Undo action to allow you to undo the changes
-     */
-    private Action undoAction;
+  private Text information;
+  private MosaicInfoPanel infoPanel;
+  private Composite ctr;
+  private PageBook book;
 
-    public MosaicInfoView() {
-        super();
-    }
+  /** Undo action to allow you to undo the changes */
+  private Action undoAction;
 
-    @Override
-    public void createPartControl( Composite parent ) {
-        book = new PageBook(parent, SWT.NONE);
+  public MosaicInfoView() {
+    super();
+  }
 
-        information = new Text(book, SWT.WRAP);
-        information.setText(Messages.MosaicInfoView_DefaultViewText);
-        book.showPage(information);
+  @Override
+  public void createPartControl(Composite parent) {
+    book = new PageBook(parent, SWT.NONE);
 
-        infoPanel = new MosaicInfoPanel();
-        //add a listeners to deal with undo button
-        infoPanel.addFeatureSelectedListener(new MosaicInfoPanel.FeatureSelectedListener(){
-            public void fireFeatureSelected(SimpleFeature feature){
-                enableUndoAction();
-            }
+    information = new Text(book, SWT.WRAP);
+    information.setText(Messages.MosaicInfoView_DefaultViewText);
+    book.showPage(information);
+
+    infoPanel = new MosaicInfoPanel();
+    // add a listeners to deal with undo button
+    infoPanel.addFeatureSelectedListener(
+        new MosaicInfoPanel.FeatureSelectedListener() {
+          public void fireFeatureSelected(SimpleFeature feature) {
+            enableUndoAction();
+          }
         });
-        infoPanel.addFeatureUpdatedListener(new MosaicInfoPanel.FeatureUpdatedListener(){
-            public void fireFeatureUpdated(SimpleFeature feature){
-                enableUndoAction();
-            }
+    infoPanel.addFeatureUpdatedListener(
+        new MosaicInfoPanel.FeatureUpdatedListener() {
+          public void fireFeatureUpdated(SimpleFeature feature) {
+            enableUndoAction();
+          }
         });
-        
-        ctr = infoPanel.createControl(book);
-        
-        createActions();
-        createToolBar();
-       
-    }
-    
-    /**
-     * Sets the enabled/disabled status of the
-     * undo action based on the information in the infoPanel
-     */
-    private void enableUndoAction(){
-        Display.getDefault().asyncExec(new Runnable(){
-            public void run(){
+
+    ctr = infoPanel.createControl(book);
+
+    createActions();
+    createToolBar();
+  }
+
+  /**
+   * Sets the enabled/disabled status of the undo action based on the information in the infoPanel
+   */
+  private void enableUndoAction() {
+    Display.getDefault()
+        .asyncExec(
+            new Runnable() {
+              public void run() {
                 undoAction.setEnabled(infoPanel.canUndo());
-            }
-        });
-        
-    }
+              }
+            });
+  }
 
-    @Override
-    public void setFocus() {
-        // button.setFocus();
-    }
+  @Override
+  public void setFocus() {
+    // button.setFocus();
+  }
 
-    /**
-     * Updates the information using the first feature imagemosaic feature found
-     * which matches the request.
-     *
-     * @param request
-     */
-    public void updateInfo( InfoRequest request ) {
-        SimpleFeature selectedFeature = null;
-        ILayer selectedLayer = null;
+  /**
+   * Updates the information using the first feature imagemosaic feature found which matches the
+   * request.
+   *
+   * @param request
+   */
+  public void updateInfo(InfoRequest request) {
+    SimpleFeature selectedFeature = null;
+    ILayer selectedLayer = null;
 
-        for( int i = request.layers.size() - 1; i > -1; i-- ) {
-            ILayer layer = request.layers.get(i); // navigate the list backwards
+    for (int i = request.layers.size() - 1; i > -1; i--) {
+      ILayer layer = request.layers.get(i); // navigate the list backwards
 
-            if (!layer.isVisible())
-                continue;
+      if (!layer.isVisible()) continue;
 
-            // only working on image mosaics
-            if (layer.hasResource(FeatureSource.class)
-                    && layer.getGeoResource().canResolve(AbstractGridCoverage2DReader.class)) {
-                try {
-                    selectedFeature = findFirstFeature(layer, request.bbox);
-                    selectedLayer = layer;
-                    if (selectedFeature != null) {
-                        break;
-                    }
-                } catch (Throwable t) {
-                    RendererPlugin
-                            .log("Information request " + layer.getName() + " failed " + t, t); //$NON-NLS-1$ //$NON-NLS-2$
-                }
-                continue;
-            }
-
-        }
-        updateFeatureInfo(selectedFeature, selectedLayer);
-    }
-
-    /*
-     * Updates the feature info displayed on the control and
-     * ensures the correct page is displayed
-     */
-    private void updateFeatureInfo( SimpleFeature selectedFeature, ILayer selectedLayer ) {
-        infoPanel.updateInfo(selectedFeature, selectedLayer);
-        book.showPage(ctr);
-    }
-
-    /**
-     * Finds the first feature in the given layer 
-     * that interested the given bounding box.
-     * 
-     *
-     * @param layer
-     * @param bbox
-     * @return first feature which intersects the bounding box; null if not feature found
-     * @throws Exception
-     */
-    private SimpleFeature findFirstFeature( ILayer layer, ReferencedEnvelope bbox )
-            throws Exception {
-
-        FeatureSource<SimpleFeatureType, SimpleFeature> source = layer.getResource(FeatureSource.class, null);
-        SimpleFeatureType type = source.getSchema();
-        CoordinateReferenceSystem crs = layer.getCRS();
-
-        if (!bbox.getCoordinateReferenceSystem().equals(crs)) {
-            bbox = bbox.transform(crs, true);
-        }
-        FilterFactory2 factory = (FilterFactory2) CommonFactoryFinder.getFilterFactory(GeoTools
-                .getDefaultHints());
-        Geometry geom = new GeometryFactory().toGeometry(bbox);
-        Intersects filter = factory.intersects(factory.property(type.getGeometryDescriptor()
-                .getName()), factory.literal(geom));
-
-        layer.getQuery(false);
-        final FeatureCollection<SimpleFeatureType, SimpleFeature> results = source
-                .getFeatures(filter);
-
-        FeatureIterator<SimpleFeature> reader = results.features();
+      // only working on image mosaics
+      if (layer.hasResource(FeatureSource.class)
+          && layer.getGeoResource().canResolve(AbstractGridCoverage2DReader.class)) {
         try {
-            while( reader.hasNext() ) {
-                SimpleFeature f = reader.next();
-                return f;
-            }
-        } finally {
-            reader.close();
+          selectedFeature = findFirstFeature(layer, request.bbox);
+          selectedLayer = layer;
+          if (selectedFeature != null) {
+            break;
+          }
+        } catch (Throwable t) {
+          RendererPlugin.log(
+              "Information request " + layer.getName() + " failed " + t,
+              t); //$NON-NLS-1$ //$NON-NLS-2$
         }
-        return null;
+        continue;
+      }
     }
-    
-    
-    /**
-     * Create the actions associated with the view.
-     */
-    private void createActions(){
-        undoAction = new Action(Messages.MosaicInfoView_UndoAction){
-            public void run(){
-                if (infoPanel.canUndo()){
-                    infoPanel.undo();
-                }
+    updateFeatureInfo(selectedFeature, selectedLayer);
+  }
+
+  /*
+   * Updates the feature info displayed on the control and
+   * ensures the correct page is displayed
+   */
+  private void updateFeatureInfo(SimpleFeature selectedFeature, ILayer selectedLayer) {
+    infoPanel.updateInfo(selectedFeature, selectedLayer);
+    book.showPage(ctr);
+  }
+
+  /**
+   * Finds the first feature in the given layer that interested the given bounding box.
+   *
+   * @param layer
+   * @param bbox
+   * @return first feature which intersects the bounding box; null if not feature found
+   * @throws Exception
+   */
+  private SimpleFeature findFirstFeature(ILayer layer, ReferencedEnvelope bbox) throws Exception {
+
+    FeatureSource<SimpleFeatureType, SimpleFeature> source =
+        layer.getResource(FeatureSource.class, null);
+    SimpleFeatureType type = source.getSchema();
+    CoordinateReferenceSystem crs = layer.getCRS();
+
+    if (!bbox.getCoordinateReferenceSystem().equals(crs)) {
+      bbox = bbox.transform(crs, true);
+    }
+    FilterFactory2 factory =
+        (FilterFactory2) CommonFactoryFinder.getFilterFactory(GeoTools.getDefaultHints());
+    Geometry geom = new GeometryFactory().toGeometry(bbox);
+    Intersects filter =
+        factory.intersects(
+            factory.property(type.getGeometryDescriptor().getName()), factory.literal(geom));
+
+    layer.getQuery(false);
+    final FeatureCollection<SimpleFeatureType, SimpleFeature> results = source.getFeatures(filter);
+
+    FeatureIterator<SimpleFeature> reader = results.features();
+    try {
+      while (reader.hasNext()) {
+        SimpleFeature f = reader.next();
+        return f;
+      }
+    } finally {
+      reader.close();
+    }
+    return null;
+  }
+
+  /** Create the actions associated with the view. */
+  private void createActions() {
+    undoAction =
+        new Action(Messages.MosaicInfoView_UndoAction) {
+          public void run() {
+            if (infoPanel.canUndo()) {
+              infoPanel.undo();
             }
+          }
         };
-        undoAction.setDisabledImageDescriptor(RendererPlugin.getImageDescriptor(ICONS_DTOOL16_UNDO_EDIT));
-        undoAction.setImageDescriptor(RendererPlugin.getImageDescriptor(ICONS_ETOOL16_UNDO_EDIT));
-        
-        undoAction.setToolTipText(Messages.MosaicInfoView_UndoActionToolTip);
-        undoAction.setEnabled(false);
-    }
-    
-    /**
-     * Create the view tool bar and add undo action.
-     */
-    private void createToolBar(){
-        IToolBarManager mgr = getViewSite().getActionBars().getToolBarManager();
-        mgr.add(undoAction);
-    }
+    undoAction.setDisabledImageDescriptor(
+        RendererPlugin.getImageDescriptor(ICONS_DTOOL16_UNDO_EDIT));
+    undoAction.setImageDescriptor(RendererPlugin.getImageDescriptor(ICONS_ETOOL16_UNDO_EDIT));
 
-    /**
-     * Class to track the information request
-     * <p>
-     * </p>
-     * 
-     * @author Emily Gouge (Refractions Research, Inc)
-     * @since 1.1.0
-     */
-    public static class InfoRequest {
-        public ReferencedEnvelope bbox;
-        public List<ILayer> layers;
-    };
+    undoAction.setToolTipText(Messages.MosaicInfoView_UndoActionToolTip);
+    undoAction.setEnabled(false);
+  }
 
+  /** Create the view tool bar and add undo action. */
+  private void createToolBar() {
+    IToolBarManager mgr = getViewSite().getActionBars().getToolBarManager();
+    mgr.add(undoAction);
+  }
+
+  /**
+   * Class to track the information request
+   *
+   * <p>
+   *
+   * @author Emily Gouge (Refractions Research, Inc)
+   * @since 1.1.0
+   */
+  public static class InfoRequest {
+    public ReferencedEnvelope bbox;
+    public List<ILayer> layers;
+  }
+  ;
 }

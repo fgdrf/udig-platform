@@ -15,22 +15,22 @@ import java.util.ResourceBundle;
 
 public class JavaEditorMessages {
 
-    private static final String RESOURCE_BUNDLE = "org.locationtech.udig.jconsole.JavaEditorMessages";//$NON-NLS-1$
+  private static final String RESOURCE_BUNDLE =
+      "org.locationtech.udig.jconsole.JavaEditorMessages"; //$NON-NLS-1$
 
-    private static ResourceBundle fgResourceBundle = ResourceBundle.getBundle(RESOURCE_BUNDLE);
+  private static ResourceBundle fgResourceBundle = ResourceBundle.getBundle(RESOURCE_BUNDLE);
 
-    private JavaEditorMessages() {
+  private JavaEditorMessages() {}
+
+  public static String getString(String key) {
+    try {
+      return fgResourceBundle.getString(key);
+    } catch (MissingResourceException e) {
+      return "!" + key + "!"; // $NON-NLS-2$ //$NON-NLS-1$
     }
+  }
 
-    public static String getString( String key ) {
-        try {
-            return fgResourceBundle.getString(key);
-        } catch (MissingResourceException e) {
-            return "!" + key + "!";//$NON-NLS-2$ //$NON-NLS-1$
-        }
-    }
-
-    public static ResourceBundle getResourceBundle() {
-        return fgResourceBundle;
-    }
+  public static ResourceBundle getResourceBundle() {
+    return fgResourceBundle;
+  }
 }

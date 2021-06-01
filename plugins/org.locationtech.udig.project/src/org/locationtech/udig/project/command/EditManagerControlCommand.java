@@ -13,40 +13,36 @@ import org.locationtech.udig.project.internal.EditManager;
 
 /**
  * API comments please ... Provides ...TODO summary sentence
- * <p>
- * TODO Description
- * </p>
- * <p>
- * Responsibilities:
+ *
+ * <p>TODO Description
+ *
+ * <p>Responsibilities:
+ *
  * <ul>
- * <li>
- * <li>
+ *   <li>
+ *   <li>
  * </ul>
- * </p>
- * <p>
- * Example Use:
- * 
+ *
+ * <p>Example Use:
+ *
  * <pre><code>
- *    
+ *
  *     LayerManagerControlCommand x = new LayerManagerControlCommand( ... );
  *     TODO code example
- *     
+ *
  * </code></pre>
- * 
- * </p>
- * 
+ *
  * @author jeichar
  * @deprecated
  * @since 0.3
  */
 public interface EditManagerControlCommand extends MapCommand {
 
-    /**
-     * This is old and shouldn't be used anymore
-     * 
-     * @param layerManager
-     * @deprecated
-     */
-    public void setLayerManager( EditManager layerManager );
-
+  /**
+   * This is old and shouldn't be used anymore
+   *
+   * @param layerManager
+   * @deprecated
+   */
+  public void setLayerManager(EditManager layerManager);
 }

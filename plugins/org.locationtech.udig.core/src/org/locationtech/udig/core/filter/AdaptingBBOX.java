@@ -16,24 +16,24 @@ import org.opengis.geometry.BoundingBox;
 
 class AdaptingBBOX extends AdaptingFilter<BBOX> implements BBOX {
 
-    AdaptingBBOX( BBOX filter ) {
-        super(filter);
-    }
+  AdaptingBBOX(BBOX filter) {
+    super(filter);
+  }
 
-    public Expression getExpression1() {
-        return wrapped.getExpression1();
-    }
+  public Expression getExpression1() {
+    return wrapped.getExpression1();
+  }
 
-    public Expression getExpression2() {
-        return wrapped.getExpression2();
-    }
+  public Expression getExpression2() {
+    return wrapped.getExpression2();
+  }
 
-    public MatchAction getMatchAction() {
-        return wrapped.getMatchAction();
-    }
+  public MatchAction getMatchAction() {
+    return wrapped.getMatchAction();
+  }
 
-    @Override
-    public BoundingBox getBounds() {
-        return wrapped.getBounds();
-    }    
+  @Override
+  public BoundingBox getBounds() {
+    return wrapped.getBounds();
+  }
 }

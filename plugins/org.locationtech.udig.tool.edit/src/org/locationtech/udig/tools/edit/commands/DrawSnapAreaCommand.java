@@ -10,45 +10,40 @@
 package org.locationtech.udig.tools.edit.commands;
 
 import java.awt.Rectangle;
-
+import org.eclipse.core.runtime.IProgressMonitor;
 import org.locationtech.udig.core.IProvider;
 import org.locationtech.udig.project.ui.commands.AbstractDrawCommand;
 import org.locationtech.udig.tools.edit.preferences.PreferenceUtil;
 import org.locationtech.udig.tools.edit.support.Point;
 
-import org.eclipse.core.runtime.IProgressMonitor;
+public class DrawSnapAreaCommand extends AbstractDrawCommand {
 
-public class DrawSnapAreaCommand extends AbstractDrawCommand{
+  /** DrawSnapArea behaviour field */
+  private IProvider<Point> tracker;
 
-    /** DrawSnapArea behaviour field */
-    private IProvider<Point> tracker;
-    private Rectangle lastArea;
+  private Rectangle lastArea;
 
-    public DrawSnapAreaCommand(IProvider<Point> tracker){
-        this.tracker=tracker;
-    }
-    
-    public void run( IProgressMonitor monitor ) throws Exception {
-        graphics.setColor(PreferenceUtil.instance().getFeedbackColor());
-        int radius = PreferenceUtil.instance().getSnappingRadius();
-        Point point = tracker.get();
-        int y = point.getY()-radius;
-        int x = point.getX()-radius;
-        graphics.drawOval(x, y, radius*2, radius*2);
-        lastArea = new Rectangle(x-4, y-4, radius*2+8, radius*2+8);
-    }
+  public DrawSnapAreaCommand(IProvider<Point> tracker) {
+    this.tracker = tracker;
+  }
 
-    public Rectangle getValidArea() {
-        int radius = PreferenceUtil.instance().getSnappingRadius();
-        Point point = tracker.get();
-        int y = point.getY()-radius;
-        int x = point.getX()-radius;
-        Rectangle rectangle = new Rectangle(x-4, y-4, radius*2+8, radius*2+8);
-        if( lastArea!=null )
-            return rectangle.union(lastArea);
-        else
-            return rectangle;
-        
-    }
+  public void run(IProgressMonitor monitor) throws Exception {
+    graphics.setColor(PreferenceUtil.instance().getFeedbackColor());
+    int radius = PreferenceUtil.instance().getSnappingRadius();
+    Point point = tracker.get();
+    int y = point.getY() - radius;
+    int x = point.getX() - radius;
+    graphics.drawOval(x, y, radius * 2, radius * 2);
+    lastArea = new Rectangle(x - 4, y - 4, radius * 2 + 8, radius * 2 + 8);
+  }
 
+  public Rectangle getValidArea() {
+    int radius = PreferenceUtil.instance().getSnappingRadius();
+    Point point = tracker.get();
+    int y = point.getY() - radius;
+    int x = point.getX() - radius;
+    Rectangle rectangle = new Rectangle(x - 4, y - 4, radius * 2 + 8, radius * 2 + 8);
+    if (lastArea != null) return rectangle.union(lastArea);
+    else return rectangle;
+  }
 }

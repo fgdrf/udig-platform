@@ -9,23 +9,25 @@
  */
 package org.locationtech.udig.ui.operations;
 
+import org.eclipse.core.runtime.IConfigurationElement;
 import org.locationtech.udig.internal.ui.UiPlugin;
 
-import org.eclipse.core.runtime.IConfigurationElement;
+public class AdaptsToParserImpl implements FilterParser {
 
-public class AdaptsToParserImpl implements FilterParser { 
+  public OpFilter parse(IConfigurationElement element) {
+    String adaptsTo = element.getAttribute("target"); // $NON-NLS-1$
+    if (adaptsTo.trim().length() == 0) {
+      UiPlugin.log(
+          "AdaptsToParserImpl:Parsing OpFilter: adapts to attribute is empty string"
+              + element.getNamespaceIdentifier(),
+          null); //$NON-NLS-1$
 
-    public OpFilter parse( IConfigurationElement element ) {
-        String adaptsTo = element.getAttribute("target"); //$NON-NLS-1$
-        if( adaptsTo.trim().length()==0 ){
-            UiPlugin.log("AdaptsToParserImpl:Parsing OpFilter: adapts to attribute is empty string"+element.getNamespaceIdentifier(), null); //$NON-NLS-1$
-
-            return OpFilter.TRUE;
-        }
-        return new AdaptsToFilter(adaptsTo);
+      return OpFilter.TRUE;
     }
+    return new AdaptsToFilter(adaptsTo);
+  }
 
-    public String getElementName() {
-        return "adaptsTo"; //$NON-NLS-1$
-    }
+  public String getElementName() {
+    return "adaptsTo"; //$NON-NLS-1$
+  }
 }

@@ -10,93 +10,87 @@
 package org.locationtech.udig.catalog.internal.wmt.tile;
 
 import java.util.List;
-
+import org.geotools.geometry.jts.ReferencedEnvelope;
+import org.locationtech.jts.geom.Envelope;
 import org.locationtech.udig.catalog.internal.wmt.wmtsource.WMTSource;
 import org.locationtech.udig.catalog.wmsc.server.TiledWebMapServer;
 import org.locationtech.udig.catalog.wmsc.server.WMSTileSet;
-
-import org.geotools.geometry.jts.ReferencedEnvelope;
 import org.opengis.referencing.crs.CoordinateReferenceSystem;
 
-import org.locationtech.jts.geom.Envelope;
-
 public class WMTTileSetWrapper extends WMSTileSet {
-    private WMTSource wmtSource;
-    
-    
-    public WMTTileSetWrapper(WMTSource wmtSource) {
-        this.wmtSource = wmtSource;
-    }
+  private WMTSource wmtSource;
 
-    @Override
-    public String createQueryString(Envelope tile) {
-        return super.createQueryString(tile);
-    }
+  public WMTTileSetWrapper(WMTSource wmtSource) {
+    this.wmtSource = wmtSource;
+  }
 
-    @Override
-    public ReferencedEnvelope getBounds() {
-        return super.getBounds();
-    }
+  @Override
+  public String createQueryString(Envelope tile) {
+    return super.createQueryString(tile);
+  }
 
-    @Override
-    public List<Envelope> getBoundsListForZoom( Envelope bounds, double zoom ) {
-        return super.getBoundsListForZoom(bounds, zoom);
-    }
+  @Override
+  public ReferencedEnvelope getBounds() {
+    return super.getBounds();
+  }
 
-    @Override
-    public CoordinateReferenceSystem getCoordinateReferenceSystem() {
-        return super.getCoordinateReferenceSystem();
-    }
+  @Override
+  public List<Envelope> getBoundsListForZoom(Envelope bounds, double zoom) {
+    return super.getBoundsListForZoom(bounds, zoom);
+  }
 
-    @Override
-    public String getEPSGCode() {
-        return super.getEPSGCode();
-    }
+  @Override
+  public CoordinateReferenceSystem getCoordinateReferenceSystem() {
+    return super.getCoordinateReferenceSystem();
+  }
 
-    @Override
-    public String getFormat() {
-        return "image\\" + wmtSource.getFileFormat(); //$NON-NLS-1$
-    }
+  @Override
+  public String getEPSGCode() {
+    return super.getEPSGCode();
+  }
 
-    @Override
-    public int getHeight() {
-        return wmtSource.getTileHeight();
-    }
+  @Override
+  public String getFormat() {
+    return "image\\" + wmtSource.getFileFormat(); // $NON-NLS-1$
+  }
 
-    @Override
-    public int getId() {
-        return super.getId();
-    }
+  @Override
+  public int getHeight() {
+    return wmtSource.getTileHeight();
+  }
 
-    @Override
-    public String getLayers() {
-        return ""; //$NON-NLS-1$
-    }
+  @Override
+  public int getId() {
+    return super.getId();
+  }
 
-    @Override
-    public int getNumLevels() {
-        return 0;
-    }
+  @Override
+  public String getLayers() {
+    return ""; //$NON-NLS-1$
+  }
 
-    @Override
-    public double[] getResolutions() {
-        return null;
-    }
+  @Override
+  public int getNumLevels() {
+    return 0;
+  }
 
-    @Override
-    public TiledWebMapServer getServer() {
-        return null;
-    }
+  @Override
+  public double[] getResolutions() {
+    return null;
+  }
 
-    @Override
-    public String getStyles() {
-        return ""; //$NON-NLS-1$
-    }
+  @Override
+  public TiledWebMapServer getServer() {
+    return null;
+  }
 
-    @Override
-    public int getWidth() {
-        return wmtSource.getTileWidth();
-    }
-   
+  @Override
+  public String getStyles() {
+    return ""; //$NON-NLS-1$
+  }
 
+  @Override
+  public int getWidth() {
+    return wmtSource.getTileWidth();
+  }
 }

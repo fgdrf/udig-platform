@@ -18,24 +18,29 @@ import org.locationtech.udig.tools.edit.commands.DifferenceFeatureCommand;
 
 /**
  * Executes the {@link DifferenceFeatureCommand}
- * 
- * <p>Requirements: * <ul> * <li>currentShape is not null</li>
- * <li>edit blackboard has a geometry that is not the currentShape</li>
- * <li></li> * </ul> * </p> * @author jones
+ *
+ * <p>Requirements:
+ *
+ * <ul>
+ *   <li>currentShape is not null
+ *   <li>edit blackboard has a geometry that is not the currentShape
+ *   <li>
+ * </ul>
+ *
+ * @author jones
  * @since 1.1.0
  */
 public class DifferenceFeatureAcceptBehaviour implements Behaviour {
 
-    public boolean isValid( EditToolHandler handler ) {
-        return handler.getCurrentShape()!=null && handler.getCurrentShape().getNumPoints()>0;
-    }
+  public boolean isValid(EditToolHandler handler) {
+    return handler.getCurrentShape() != null && handler.getCurrentShape().getNumPoints() > 0;
+  }
 
-    public UndoableMapCommand getCommand( EditToolHandler handler ) {
-        return new DifferenceFeatureCommand(handler, EditState.NONE);
-    }
+  public UndoableMapCommand getCommand(EditToolHandler handler) {
+    return new DifferenceFeatureCommand(handler, EditState.NONE);
+  }
 
-    public void handleError( EditToolHandler handler, Throwable error, UndoableMapCommand command ) {
-        EditPlugin.log("", error); //$NON-NLS-1$
-    }
-
+  public void handleError(EditToolHandler handler, Throwable error, UndoableMapCommand command) {
+    EditPlugin.log("", error); // $NON-NLS-1$
+  }
 }

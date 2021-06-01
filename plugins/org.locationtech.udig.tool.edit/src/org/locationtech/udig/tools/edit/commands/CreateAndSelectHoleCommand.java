@@ -10,7 +10,7 @@
 package org.locationtech.udig.tools.edit.commands;
 
 import java.util.List;
-
+import org.eclipse.core.runtime.IProgressMonitor;
 import org.locationtech.udig.core.IBlockingProvider;
 import org.locationtech.udig.project.command.AbstractCommand;
 import org.locationtech.udig.project.command.UndoableMapCommand;
@@ -19,71 +19,63 @@ import org.locationtech.udig.tools.edit.EditToolHandler;
 import org.locationtech.udig.tools.edit.support.EditUtils;
 import org.locationtech.udig.tools.edit.support.PrimitiveShape;
 
-import org.eclipse.core.runtime.IProgressMonitor;
-
 /**
- * Creates a hole in a EditGeom and sets it as the currentShape in the handler (if a handler is provided).
- * 
+ * Creates a hole in a EditGeom and sets it as the currentShape in the handler (if a handler is
+ * provided).
+ *
  * @author jones
  * @since 1.1.0
  */
 public class CreateAndSelectHoleCommand extends AbstractCommand implements UndoableMapCommand {
 
-    private EditToolHandler handler;
-    private PrimitiveShape hole;
-    private PrimitiveShape oldShape;
-    private IBlockingProvider<PrimitiveShape> newShape;
+  private EditToolHandler handler;
+  private PrimitiveShape hole;
+  private PrimitiveShape oldShape;
+  private IBlockingProvider<PrimitiveShape> newShape;
 
-    
-    public CreateAndSelectHoleCommand( EditToolHandler handler ) {
-        this.handler=handler;
-        newShape=new EditUtils.EditToolHandlerShapeProvider(handler);
-    }
-    
-    public CreateAndSelectHoleCommand( IBlockingProvider<PrimitiveShape> shape ) {
-        this.newShape=shape;
-    }
+  public CreateAndSelectHoleCommand(EditToolHandler handler) {
+    this.handler = handler;
+    newShape = new EditUtils.EditToolHandlerShapeProvider(handler);
+  }
 
-    public void run( IProgressMonitor monitor ) throws Exception {
-        PrimitiveShape primitiveShape = newShape.get(monitor);
-        List<PrimitiveShape> holes = primitiveShape.getEditGeom().getHoles();
-        for( PrimitiveShape shape : holes ) {
-            if( shape.getNumPoints()==0 ){
-                hole=shape;
-                break;
-            }
-        }
-        if( hole==null )
-            this.hole = primitiveShape.getEditGeom().newHole();
-        if( handler!=null ){
-            this.oldShape=handler.getCurrentShape();
-            handler.setCurrentShape(hole);
-        }
-    }
+  public CreateAndSelectHoleCommand(IBlockingProvider<PrimitiveShape> shape) {
+    this.newShape = shape;
+  }
 
-    public String getName() {
-        return Messages.CreateAndSelectHoleCommand_name;
+  public void run(IProgressMonitor monitor) throws Exception {
+    PrimitiveShape primitiveShape = newShape.get(monitor);
+    List<PrimitiveShape> holes = primitiveShape.getEditGeom().getHoles();
+    for (PrimitiveShape shape : holes) {
+      if (shape.getNumPoints() == 0) {
+        hole = shape;
+        break;
+      }
     }
-
-    public void rollback( IProgressMonitor monitor ) throws Exception {
-        if( handler!=null)
-            handler.setCurrentShape(oldShape);
-        newShape.get(monitor).getEditGeom().getHoles().remove(hole);
+    if (hole == null) this.hole = primitiveShape.getEditGeom().newHole();
+    if (handler != null) {
+      this.oldShape = handler.getCurrentShape();
+      handler.setCurrentShape(hole);
     }
+  }
 
-    /**
-     *
-     * @return
-     */
-    public IBlockingProvider<PrimitiveShape> getHoleProvider() {
-        return new ShapeProvider();
+  public String getName() {
+    return Messages.CreateAndSelectHoleCommand_name;
+  }
+
+  public void rollback(IProgressMonitor monitor) throws Exception {
+    if (handler != null) handler.setCurrentShape(oldShape);
+    newShape.get(monitor).getEditGeom().getHoles().remove(hole);
+  }
+
+  /** @return */
+  public IBlockingProvider<PrimitiveShape> getHoleProvider() {
+    return new ShapeProvider();
+  }
+
+  class ShapeProvider implements IBlockingProvider<PrimitiveShape> {
+
+    public PrimitiveShape get(IProgressMonitor monitor, Object... params) {
+      return hole;
     }
-
-    class ShapeProvider implements IBlockingProvider<PrimitiveShape>{
-
-        public PrimitiveShape get(IProgressMonitor monitor, Object... params) {
-            return hole;
-        }
-        
-    }
+  }
 }

@@ -13,7 +13,6 @@ package org.locationtech.udig.project.ui.internal.actions;
 
 import java.io.File;
 import java.io.IOException;
-
 import org.apache.commons.io.FileUtils;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.jface.action.IAction;
@@ -35,36 +34,35 @@ import org.locationtech.udig.ui.ProgressManager;
 
 /**
  * Action to save a project to disk in any location. Links to export.
- * 
- * @author Andrea Antonello (www.hydrologis.com)
  *
+ * @author Andrea Antonello (www.hydrologis.com)
  */
 public class SaveAsProject implements IWorkbenchWindowActionDelegate {
-    private IStructuredSelection selection;
-    private IWorkbenchWindow window;
-    private Project project;
+  private IStructuredSelection selection;
+  private IWorkbenchWindow window;
+  private Project project;
 
-    /**
-     * @see org.eclipse.ui.IActionDelegate#run(org.eclipse.jface.action.IAction)
-     */
-    public void run( IAction action ) {
-        Object firstElement = selection.getFirstElement();
+  /** @see org.eclipse.ui.IActionDelegate#run(org.eclipse.jface.action.IAction) */
+  public void run(IAction action) {
+    Object firstElement = selection.getFirstElement();
 
-        if (firstElement instanceof MapImpl) {
-            MapImpl map = (MapImpl) firstElement;
-            project = (Project) map.getProject();
-        }
+    if (firstElement instanceof MapImpl) {
+      MapImpl map = (MapImpl) firstElement;
+      project = (Project) map.getProject();
+    }
 
-        if (firstElement instanceof Project) {
-            project = (Project) firstElement;
-        }
-        Display.getDefault().syncExec(new Runnable(){
-            public void run() {
+    if (firstElement instanceof Project) {
+      project = (Project) firstElement;
+    }
+    Display.getDefault()
+        .syncExec(
+            new Runnable() {
+              public void run() {
                 Shell shell = null;
                 if (window == null || window.getShell() == null) {
-                    shell = Display.getDefault().getActiveShell();
-                }else{
-                    shell = window.getShell();
+                  shell = Display.getDefault().getActiveShell();
+                } else {
+                  shell = window.getShell();
                 }
                 DirectoryDialog fileDialog = new DirectoryDialog(shell, SWT.OPEN);
                 fileDialog.setMessage(Messages.SaveProject_Destination);
@@ -78,52 +76,55 @@ public class SaveAsProject implements IWorkbenchWindowActionDelegate {
 
                 File dest = new File(destinationUdigFolder);
                 if (dest.exists()) {
-                    boolean isOk = MessageDialog.openConfirm(shell, Messages.SaveProject_Export, //$NON-NLS-1$
-                            Messages.SaveProject_Overwrite);
-                    if (isOk) {
-                        try {
-                            FileUtils.deleteDirectory(dest);
-                        } catch (IOException e) {
-                            e.printStackTrace();
-                        }
-                    } else {
-                        return;
+                  boolean isOk =
+                      MessageDialog.openConfirm(
+                          shell,
+                          Messages.SaveProject_Export, // $NON-NLS-1$
+                          Messages.SaveProject_Overwrite);
+                  if (isOk) {
+                    try {
+                      FileUtils.deleteDirectory(dest);
+                    } catch (IOException e) {
+                      e.printStackTrace();
                     }
+                  } else {
+                    return;
+                  }
                 }
 
                 if (path != null && path.length() > 0) {
-                    ExportProjectUtils.exportProject(project, path, ProgressManager.instance().get(null));
-                    File destPrj = new File(destinationProject);
-                    if (destPrj.exists()) {
-                        MessageDialog.openInformation(shell, Messages.SaveProject_Export, //$NON-NLS-1$
-                                Messages.SaveProject_Success);
-                    } else {
-                        MessageDialog.openError(shell, Messages.SaveProject_Export, //$NON-NLS-1$
-                                Messages.SaveProject_Fail);
-                    }
-
+                  ExportProjectUtils.exportProject(
+                      project, path, ProgressManager.instance().get(null));
+                  File destPrj = new File(destinationProject);
+                  if (destPrj.exists()) {
+                    MessageDialog.openInformation(
+                        shell,
+                        Messages.SaveProject_Export, // $NON-NLS-1$
+                        Messages.SaveProject_Success);
+                  } else {
+                    MessageDialog.openError(
+                        shell,
+                        Messages.SaveProject_Export, // $NON-NLS-1$
+                        Messages.SaveProject_Fail);
+                  }
                 }
-            }
-        });
+              }
+            });
+  }
 
-    }
+  /**
+   * @see org.eclipse.ui.IActionDelegate#selectionChanged(org.eclipse.jface.action.IAction,
+   *     org.eclipse.jface.viewers.ISelection)
+   */
+  public void selectionChanged(IAction action, ISelection selection) {
+    if (selection instanceof IStructuredSelection)
+      this.selection = (IStructuredSelection) selection;
+    else this.selection = new StructuredSelection();
+  }
 
-    /**
-     * @see org.eclipse.ui.IActionDelegate#selectionChanged(org.eclipse.jface.action.IAction,
-     *      org.eclipse.jface.viewers.ISelection)
-     */
-    public void selectionChanged( IAction action, ISelection selection ) {
-        if (selection instanceof IStructuredSelection)
-            this.selection = (IStructuredSelection) selection;
-        else
-            this.selection = new StructuredSelection();
-    }
+  public void dispose() {}
 
-    public void dispose() {
-    }
-
-    public void init( IWorkbenchWindow window ) {
-        this.window = window;
-    }
-
+  public void init(IWorkbenchWindow window) {
+    this.window = window;
+  }
 }

@@ -9,19 +9,18 @@
  */
 package org.locationtech.udig.project.render;
 
-
 /**
  * A listener interested in Bounds and CRS changes.
- * 
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public interface IViewportModelListener {
 
-    /**
-     * Called when a event occurs.
-     *
-     * @param event Event that occurred.
-     */
-    public void changed( ViewportModelEvent event );
+  /**
+   * Called when a event occurs.
+   *
+   * @param event Event that occurred.
+   */
+  public void changed(ViewportModelEvent event);
 }

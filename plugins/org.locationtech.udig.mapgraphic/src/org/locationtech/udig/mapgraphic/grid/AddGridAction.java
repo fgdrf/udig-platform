@@ -9,27 +9,26 @@
  */
 package org.locationtech.udig.mapgraphic.grid;
 
-import org.locationtech.udig.mapgraphic.AbstractToggleMapGraphicAction;
-
 import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.IWorkbenchWindowActionDelegate;
+import org.locationtech.udig.mapgraphic.AbstractToggleMapGraphicAction;
 
 /**
  * Adds or removes legend layers to/from a map
+ *
  * @author Jesse
  * @since 1.1.0
  */
-public class AddGridAction extends AbstractToggleMapGraphicAction implements IWorkbenchWindowActionDelegate {
+public class AddGridAction extends AbstractToggleMapGraphicAction
+    implements IWorkbenchWindowActionDelegate {
 
-    protected Class<GridMapGraphic> getMapGraphicClass() {
-        return GridMapGraphic.class;
-    }
+  protected Class<GridMapGraphic> getMapGraphicClass() {
+    return GridMapGraphic.class;
+  }
 
-    protected String getExtensionID() {
-        return "grid"; //$NON-NLS-1$
-    }
-    
-    public void init( IWorkbenchWindow window ) {
-    }
+  protected String getExtensionID() {
+    return "grid"; //$NON-NLS-1$
+  }
 
+  public void init(IWorkbenchWindow window) {}
 }

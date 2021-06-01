@@ -12,68 +12,68 @@
 package org.locationtech.udig.printing.ui.internal.editor.parts;
 
 import java.util.List;
-
+import org.eclipse.gef.editparts.AbstractTreeEditPart;
 import org.locationtech.udig.printing.model.Page;
 import org.locationtech.udig.printing.model.PropertyListener;
 
-import org.eclipse.gef.editparts.AbstractTreeEditPart;
-
 /**
  * Provides ...TODO summary sentence
- * <p>
- * TODO Description
- * </p><p>
- * Responsibilities:
+ *
+ * <p>TODO Description
+ *
+ * <p>Responsibilities:
+ *
  * <ul>
- * <li>
- * <li>
+ *   <li>
+ *   <li>
  * </ul>
- * </p><p>
- * Example Use:<pre><code>
+ *
+ * <p>Example Use:
+ *
+ * <pre><code>
  * PageTreeEditPart x = new PageTreeEditPart( ... );
  * TODO code example
  * </code></pre>
- * </p>
+ *
  * @author Richard Gould
  * @since 0.3
  */
 public class PageTreeEditPart extends AbstractTreeEditPart {
-    private InternalPropertyListener listener = new InternalPropertyListener();
+  private InternalPropertyListener listener = new InternalPropertyListener();
 
-    public PageTreeEditPart( Page page) {
-        super(page);
-    }
-    
-    public void activate() {
-        if (isActive()) {
-            return;
-        }
-        super.activate();
-        ((Page) getModel()).eAdapters().add(this.listener);
-    }
-    public void deactivate() {
-        if (!isActive()) {
-            return;
-        }
-        super.deactivate();
-        ((Page) getModel()).eAdapters().remove(this.listener);
-    }
-    
-    protected List getModelChildren() {
-        return ((Page) getModel()).getBoxes();
-    }
-    
-    protected class InternalPropertyListener extends PropertyListener {
-        
-            /**
-         * TODO summary sentence for boxesChanged ...
-         * 
-         * @see org.locationtech.udig.printing.model.PropertyListener#boxesChanged()
-         * 
-         */
-        protected void boxesChanged() {
-            refreshChildren();
-        }
-    }
+  public PageTreeEditPart(Page page) {
+    super(page);
+  }
 
+  public void activate() {
+    if (isActive()) {
+      return;
+    }
+    super.activate();
+    ((Page) getModel()).eAdapters().add(this.listener);
+  }
+
+  public void deactivate() {
+    if (!isActive()) {
+      return;
+    }
+    super.deactivate();
+    ((Page) getModel()).eAdapters().remove(this.listener);
+  }
+
+  protected List getModelChildren() {
+    return ((Page) getModel()).getBoxes();
+  }
+
+  protected class InternalPropertyListener extends PropertyListener {
+
+    /**
+     * TODO summary sentence for boxesChanged ...
+     *
+     * @see org.locationtech.udig.printing.model.PropertyListener#boxesChanged()
+     */
+    protected void boxesChanged() {
+      refreshChildren();
+    }
+  }
 }

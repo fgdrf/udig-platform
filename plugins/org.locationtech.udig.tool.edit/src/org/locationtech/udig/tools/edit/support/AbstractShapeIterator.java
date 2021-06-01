@@ -17,130 +17,125 @@ import java.util.NoSuchElementException;
 
 /**
  * PathIterator for a simple primitive shape.
+ *
  * @author jones
  * @since 1.1.0
  */
-public abstract class AbstractShapeIterator implements PathIterator{
+public abstract class AbstractShapeIterator implements PathIterator {
 
-    private PrimitiveShape pointShape;
+  private PrimitiveShape pointShape;
 
-    protected PrimitiveShape shape;
+  protected PrimitiveShape shape;
 
-    protected Iterator<Point> points;
-    protected Point currentPoint, nextPoint;
+  protected Iterator<Point> points;
+  protected Point currentPoint, nextPoint;
 
-    private PrimitiveShape trueShape;
-    
-    protected AbstractShapeIterator( PrimitiveShape shape ) {
-        this.trueShape=shape;
+  private PrimitiveShape trueShape;
+
+  protected AbstractShapeIterator(PrimitiveShape shape) {
+    this.trueShape = shape;
+  }
+
+  public synchronized Shape toShape() {
+    reset();
+    GeneralPath path = new GeneralPath();
+    path.append(this, false);
+    return path;
+  }
+
+  public synchronized void reset() {
+    currentPoint = null;
+    if (trueShape.getNumPoints() == 1) shape = getPointShape();
+    else shape = trueShape;
+    points = shape.iterator();
+    nextPoint = null;
+  }
+
+  private synchronized PrimitiveShape getPointShape() {
+    if (pointShape == null) {
+      pointShape = new PrimitiveShape(trueShape.getEditGeom());
+      Point point = trueShape.getPoint(0);
+      pointShape.getEditGeom().initializing = true;
+      Point valueOf = Point.valueOf(point.getX() - 2, point.getY() - 2);
+      pointShape.getMutator().addPoint(valueOf, null);
+      valueOf = Point.valueOf(point.getX() + 2, point.getY() - 2);
+      pointShape.getMutator().addPoint(valueOf, null);
+      valueOf = Point.valueOf(point.getX() + 2, point.getY() + 2);
+      pointShape.getMutator().addPoint(valueOf, null);
+      valueOf = Point.valueOf(point.getX() - 2, point.getY() + 2);
+      pointShape.getMutator().addPoint(valueOf, null);
+      valueOf = Point.valueOf(point.getX() - 2, point.getY() - 2);
+      pointShape.getMutator().addPoint(valueOf, null);
+      pointShape.getEditGeom().initializing = false;
     }
-    
-    public synchronized Shape toShape(){
-        reset();
-        GeneralPath path=new GeneralPath();
-        path.append( this, false );
-        return path;
+
+    return pointShape;
+  }
+
+  public int getWindingRule() {
+    return WIND_EVEN_ODD;
+  }
+
+  public boolean isDone() {
+    return isDoneInternal();
+  }
+
+  private boolean isDoneInternal() {
+    if (nextPoint != null) return false;
+
+    if (points.hasNext()) {
+      nextPoint = points.next();
+      return false;
     }
-    
-    public synchronized void reset(){
-        currentPoint=null;
-        if( trueShape.getNumPoints()==1 )
-            shape=getPointShape();
-        else
-            shape=trueShape;
-        points=shape.iterator();
-        nextPoint=null;
-    }
-    
-    private synchronized PrimitiveShape getPointShape() {
-        if( pointShape==null ){
-            pointShape = new PrimitiveShape(trueShape.getEditGeom());
-            Point point = trueShape.getPoint(0);
-            pointShape.getEditGeom().initializing=true;
-            Point valueOf = Point.valueOf(point.getX()-2, point.getY()-2);
-            pointShape.getMutator().addPoint(valueOf, null);
-            valueOf = Point.valueOf(point.getX()+2, point.getY()-2);
-            pointShape.getMutator().addPoint(valueOf, null);
-            valueOf = Point.valueOf(point.getX()+2, point.getY()+2);
-            pointShape.getMutator().addPoint(valueOf, null);
-            valueOf = Point.valueOf(point.getX()-2, point.getY()+2);
-            pointShape.getMutator().addPoint(valueOf, null);
-            valueOf = Point.valueOf(point.getX()-2, point.getY()-2);
-            pointShape.getMutator().addPoint(valueOf, null);
-            pointShape.getEditGeom().initializing=false;
+
+    return true;
+  }
+
+  public void next() {
+    try {
+      nextPoint = null;
+      if (points.hasNext()) {
+        if (isDone()) {
+          return;
         }
-        
-        return pointShape;
+        currentPoint = nextPoint;
+      } else {
+        isDone();
+        currentPoint = null;
+      }
+    } catch (NoSuchElementException e) {
+      throw new NoSuchElementException(
+          "Shape is done, make sure to check isDone before calling next()"); //$NON-NLS-1$
+    }
+  }
+
+  public int currentSegment(float[] coords) {
+    int result = SEG_LINETO;
+
+    if (currentPoint == null) {
+      coords[0] = nextPoint.getX();
+      coords[1] = nextPoint.getY();
+      return SEG_MOVETO;
     }
 
+    coords[0] = currentPoint.getX();
+    coords[1] = currentPoint.getY();
 
-    public int getWindingRule() {
-        return WIND_EVEN_ODD;
+    return result;
+  }
+
+  public int currentSegment(double[] coords) {
+    int result = SEG_LINETO;
+
+    if (currentPoint == null) {
+      coords[0] = nextPoint.getX();
+      coords[1] = nextPoint.getY();
+      return SEG_MOVETO;
     }
 
-    public boolean isDone() {
-        return isDoneInternal();
-    }
-    
-    private boolean isDoneInternal() {
-        if( nextPoint!=null )
-            return false;
-        
-        if( points.hasNext() ){
-            nextPoint=points.next();
-            return false;
-        }
-        
-        return true;
-    }
+    coords[0] = currentPoint.getX();
+    coords[1] = currentPoint.getY();
 
-
-    public void next() {
-        try{
-            nextPoint=null;
-            if( points.hasNext() ){
-                if ( isDone() ){
-                    return;
-                }
-                currentPoint=nextPoint;
-            }else{
-                isDone();
-                currentPoint=null;
-            }
-            }catch(NoSuchElementException e ){
-                throw new NoSuchElementException(
-                        "Shape is done, make sure to check isDone before calling next()"); //$NON-NLS-1$
-            }
-    }
-
-    public int currentSegment( float[] coords ) {
-        int result=SEG_LINETO;
-
-        if (currentPoint==null){
-            coords[0] = nextPoint.getX();
-            coords[1] = nextPoint.getY();
-            return SEG_MOVETO;
-        }
-        
-        coords[0] = currentPoint.getX();
-        coords[1] = currentPoint.getY();
-
-        return result;
-    }
-
-    public int currentSegment( double[] coords ) {
-        int result=SEG_LINETO;
-
-        if (currentPoint==null){
-            coords[0] = nextPoint.getX();
-            coords[1] = nextPoint.getY();
-            return SEG_MOVETO;
-        }
-        
-        coords[0] = currentPoint.getX();
-        coords[1] = currentPoint.getY();
-
-        return result;
-    }
-
+    return result;
+  }
 }

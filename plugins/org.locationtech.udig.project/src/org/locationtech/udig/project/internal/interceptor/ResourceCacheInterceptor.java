@@ -11,51 +11,50 @@ package org.locationtech.udig.project.internal.interceptor;
 
 import java.util.HashMap;
 import java.util.Map;
-
+import org.geotools.styling.Style;
 import org.locationtech.udig.catalog.IGeoResource;
 import org.locationtech.udig.project.ILayer;
 import org.locationtech.udig.project.IResourceCachingInterceptor;
-
-import org.geotools.styling.Style;
 import org.opengis.coverage.grid.GridCoverage;
 
 /**
  * Caches all resources and returns the cached instance.
- * <p>
- * This is used to ensure layers do not request a new feature source on every use.
- * 
+ *
+ * <p>This is used to ensure layers do not request a new feature source on every use.
+ *
  * @author Jesse
  * @since 1.1.0
  */
 @SuppressWarnings("unchecked")
 public class ResourceCacheInterceptor implements IResourceCachingInterceptor {
-    public static final String ID = "org.locationtech.udig.project.caching"; //$NON-NLS-1$
-    private Map<Class, Object> resources = new HashMap<Class, Object>();
+  public static final String ID = "org.locationtech.udig.project.caching"; // $NON-NLS-1$
+  private Map<Class, Object> resources = new HashMap<Class, Object>();
 
-    private <T> void registerClasses( Class<T> clazz, Object obj ) {
-        if (obj instanceof Style || obj instanceof GridCoverage) {
-            return;
-        }
-        if (clazz.getSuperclass() != null && clazz.getSuperclass() != Object.class) {
-            registerClasses(clazz.getSuperclass(), obj);
-        }
-        for( int i = 0; i < clazz.getInterfaces().length; i++ ) {
-            registerClasses(clazz.getInterfaces()[i], obj);
-        }
-        resources.put(clazz, obj);
+  private <T> void registerClasses(Class<T> clazz, Object obj) {
+    if (obj instanceof Style || obj instanceof GridCoverage) {
+      return;
     }
-    public <T> T get( ILayer layer, Class<T> requestedType ) {
-        return (T) resources.get(requestedType);
+    if (clazz.getSuperclass() != null && clazz.getSuperclass() != Object.class) {
+      registerClasses(clazz.getSuperclass(), obj);
     }
+    for (int i = 0; i < clazz.getInterfaces().length; i++) {
+      registerClasses(clazz.getInterfaces()[i], obj);
+    }
+    resources.put(clazz, obj);
+  }
 
-    public <T> boolean isCached( ILayer layer, IGeoResource resource, Class<T> requestedType ) {
-        // return resources.containsKey(resource.getClass());
-        return resources.containsKey(requestedType);
-    }
+  public <T> T get(ILayer layer, Class<T> requestedType) {
+    return (T) resources.get(requestedType);
+  }
 
-    public <T> void put( ILayer layer, T resource, Class<T> requestedType ) {
-        if (resource != null) {
-            registerClasses(resource.getClass(), resource);
-        }
+  public <T> boolean isCached(ILayer layer, IGeoResource resource, Class<T> requestedType) {
+    // return resources.containsKey(resource.getClass());
+    return resources.containsKey(requestedType);
+  }
+
+  public <T> void put(ILayer layer, T resource, Class<T> requestedType) {
+    if (resource != null) {
+      registerClasses(resource.getClass(), resource);
     }
+  }
 }

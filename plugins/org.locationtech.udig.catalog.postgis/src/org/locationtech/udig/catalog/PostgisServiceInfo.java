@@ -14,57 +14,56 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.List;
-
-import org.locationtech.udig.catalog.internal.postgis.PostgisPlugin;
-
 import org.eclipse.core.runtime.NullProgressMonitor;
 import org.eclipse.ui.plugin.AbstractUIPlugin;
+import org.locationtech.udig.catalog.internal.postgis.PostgisPlugin;
 
 /**
  * The service info for the PostgisService
- * 
+ *
  * @author jesse
  * @since 1.1.0
  */
 public class PostgisServiceInfo extends IServiceInfo {
 
-    private PostgisService2 service;
-    public PostgisServiceInfo( PostgisService2 service ) throws IOException {
-        this.service = service;
-        List<String> tmpKeywords = new ArrayList<String>();
-        tmpKeywords.add("Postgis"); //$NON-NLS-1$
-        
-        List<PostgisGeoResource2> resources = service.resources(new NullProgressMonitor());
-        for( PostgisGeoResource2 postgisGeoResource2 : resources ) {
-            tmpKeywords.add(postgisGeoResource2.typename);
-        }
-        keywords = tmpKeywords.toArray(new String[0]);
-        
-        try {
-            schema = new URI("jdbc://postgis/gml"); //$NON-NLS-1$
-        } catch (URISyntaxException e) {
-            PostgisPlugin.log(null, e);
-        }
-        
-        icon = AbstractUIPlugin.imageDescriptorFromPlugin(PostgisPlugin.ID,
-            "icons/obj16/postgis_16.gif"); //$NON-NLS-1$
+  private PostgisService2 service;
+
+  public PostgisServiceInfo(PostgisService2 service) throws IOException {
+    this.service = service;
+    List<String> tmpKeywords = new ArrayList<String>();
+    tmpKeywords.add("Postgis"); // $NON-NLS-1$
+
+    List<PostgisGeoResource2> resources = service.resources(new NullProgressMonitor());
+    for (PostgisGeoResource2 postgisGeoResource2 : resources) {
+      tmpKeywords.add(postgisGeoResource2.typename);
+    }
+    keywords = tmpKeywords.toArray(new String[0]);
+
+    try {
+      schema = new URI("jdbc://postgis/gml"); // $NON-NLS-1$
+    } catch (URISyntaxException e) {
+      PostgisPlugin.log(null, e);
     }
 
-    public String getDescription() {
-        return service.getIdentifier().toString();
-    }
+    icon =
+        AbstractUIPlugin.imageDescriptorFromPlugin(
+            PostgisPlugin.ID, "icons/obj16/postgis_16.gif"); // $NON-NLS-1$
+  }
 
-    public URI getSource() {
-        try {
-            return service.getIdentifier().toURI();
-        } catch (URISyntaxException e) {
-            // This would be bad 
-            throw (RuntimeException) new RuntimeException( ).initCause( e );
-        }
-    }
+  public String getDescription() {
+    return service.getIdentifier().toString();
+  }
 
-    public String getTitle() {
-    	return service.getTitle();
+  public URI getSource() {
+    try {
+      return service.getIdentifier().toURI();
+    } catch (URISyntaxException e) {
+      // This would be bad
+      throw (RuntimeException) new RuntimeException().initCause(e);
     }
+  }
 
+  public String getTitle() {
+    return service.getTitle();
+  }
 }

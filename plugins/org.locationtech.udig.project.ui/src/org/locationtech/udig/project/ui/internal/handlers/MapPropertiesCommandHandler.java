@@ -13,16 +13,15 @@ import org.locationtech.udig.project.IMap;
 import org.locationtech.udig.ui.properties.ProperitesCommandHandler;
 
 /**
- * Command hander for the MapProperties command, opens a Property Dialog focused on the IMap associated with
- * the current selection.
- * 
+ * Command hander for the MapProperties command, opens a Property Dialog focused on the IMap
+ * associated with the current selection.
+ *
  * @author jesse
  * @since 1.1.0
  * @version 1.3.2
  */
 public class MapPropertiesCommandHandler extends ProperitesCommandHandler {
-    public MapPropertiesCommandHandler(){
-        super( IMap.class );
-    }
-
+  public MapPropertiesCommandHandler() {
+    super(IMap.class);
+  }
 }

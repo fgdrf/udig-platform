@@ -17,28 +17,24 @@ import org.locationtech.udig.project.ui.tool.AbstractTool;
 
 /**
  * This class Provides zoom box and click functionality.
- * 
+ *
  * @author Jesse Eichar
  * @version $Revision: 1.9 $
  */
-public class ZoomExtent extends AbstractActionTool{
-    
-    /**
-     * @see AbstractTool#AbstractTool(int)
-     */
-    public ZoomExtent() {
-        super();
-    }
+public class ZoomExtent extends AbstractActionTool {
 
-    /**
-     * @see org.locationtech.udig.project.ui.tool.ActionTool#run()
-     */
-    public void run() {
-    	NavigationUpdateThread.getUpdater().cancel();
-    	getContext().sendASyncCommand(new ZoomExtentCommand());
-    }
+  /** @see AbstractTool#AbstractTool(int) */
+  public ZoomExtent() {
+    super();
+  }
 
-    public void dispose() {
-        // do nothing
-    }
+  /** @see org.locationtech.udig.project.ui.tool.ActionTool#run() */
+  public void run() {
+    NavigationUpdateThread.getUpdater().cancel();
+    getContext().sendASyncCommand(new ZoomExtentCommand());
+  }
+
+  public void dispose() {
+    // do nothing
+  }
 }

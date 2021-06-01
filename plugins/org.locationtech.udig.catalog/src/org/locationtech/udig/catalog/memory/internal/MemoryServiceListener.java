@@ -12,28 +12,28 @@
 package org.locationtech.udig.catalog.memory.internal;
 
 /**
- *  summary sentence.
- * <p>
- * Paragraph ...
- * </p><p>
- * Responsibilities:
+ * summary sentence.
+ *
+ * <p>Paragraph ...
+ *
+ * <p>Responsibilities:
+ *
  * <ul>
- * <li>
- * <li>
+ *   <li>
+ *   <li>
  * </ul>
- * </p><p>
- * Example:<pre><code>
+ *
+ * <p>Example:
+ *
+ * <pre><code>
  * MemoryServiceListener x = new MemoryServiceListener( ... );
  * TODO code example
  * </code></pre>
- * </p>
+ *
  * @author mleslie
  * @since 0.6.0
  */
 public interface MemoryServiceListener {
-    /**
-     * TODO summary sentence for schemaChanged ...
-     * 
-     */
-    public void schemaChanged();
+  /** TODO summary sentence for schemaChanged ... */
+  public void schemaChanged();
 }

@@ -13,50 +13,49 @@ package org.locationtech.udig.project.render;
 
 /**
  * Indicates that an exception during Rendering has occurred.
- * 
+ *
  * @author jeichar
  * @since 0.6.0
  */
 public class RenderException extends Exception {
 
-    /** <code>serialVersionUID</code> field */
-    private static final long serialVersionUID = 3762814883208902450L;
+  /** <code>serialVersionUID</code> field */
+  private static final long serialVersionUID = 3762814883208902450L;
 
-    /**
-     * Construct <code>RenderException</code>.
-     * 
-     * @param msg comment about the exception
-     * @param t the exception that occurred
-     */
-    public RenderException( String msg, Throwable t ) {
-        super(msg, t);
-    }
+  /**
+   * Construct <code>RenderException</code>.
+   *
+   * @param msg comment about the exception
+   * @param t the exception that occurred
+   */
+  public RenderException(String msg, Throwable t) {
+    super(msg, t);
+  }
 
-    /**
-     * Construct <code>RenderException</code>.
-     * 
-     * @param msg comment about the exception
-     */
-    public RenderException( String msg ) {
-        super(msg);
-    }
+  /**
+   * Construct <code>RenderException</code>.
+   *
+   * @param msg comment about the exception
+   */
+  public RenderException(String msg) {
+    super(msg);
+  }
 
-    /**
-     * Construct <code>RenderException</code>.
-     * 
-     * @param msg comment about the exception
-     */
-    public RenderException() {
-        super();
-    }
+  /**
+   * Construct <code>RenderException</code>.
+   *
+   * @param msg comment about the exception
+   */
+  public RenderException() {
+    super();
+  }
 
-    /**
-     * Construct <code>RenderException</code>.
-     * 
-     * @param t the exception that occurred
-     */
-    public RenderException( Throwable t ) {
-        super(t);
-    }
-
+  /**
+   * Construct <code>RenderException</code>.
+   *
+   * @param t the exception that occurred
+   */
+  public RenderException(Throwable t) {
+    super(t);
+  }
 }

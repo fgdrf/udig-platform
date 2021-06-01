@@ -14,18 +14,17 @@ import org.locationtech.udig.printing.ui.TemplateFactory;
 
 /**
  * Creates a Landscape LegalSized template
- * 
+ *
  * @author jesse
  * @since 1.1.0
  */
 public class LandscapeTemplateFactory implements TemplateFactory {
 
-    public Template createTemplate() {
-        return new A4LandscapeTemplate();
-    }
+  public Template createTemplate() {
+    return new A4LandscapeTemplate();
+  }
 
-    public String getName() {
-        return createTemplate().getName();
-    }
-
+  public String getName() {
+    return createTemplate().getName();
+  }
 }

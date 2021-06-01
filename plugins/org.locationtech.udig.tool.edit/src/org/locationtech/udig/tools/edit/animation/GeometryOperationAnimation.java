@@ -12,50 +12,47 @@ package org.locationtech.udig.tools.edit.animation;
 import java.awt.Color;
 import java.awt.Rectangle;
 import java.awt.Shape;
-
+import org.eclipse.core.runtime.IProgressMonitor;
 import org.locationtech.udig.core.IProvider;
 import org.locationtech.udig.project.ui.IAnimation;
 import org.locationtech.udig.project.ui.commands.AbstractDrawCommand;
 
-import org.eclipse.core.runtime.IProgressMonitor;
-
 public class GeometryOperationAnimation extends AbstractDrawCommand implements IAnimation {
 
-    private int frame;
-    private Shape shape;
-    private IProvider<Boolean> stopAnimationProvider;
+  private int frame;
+  private Shape shape;
+  private IProvider<Boolean> stopAnimationProvider;
 
-    /**
-     * @param currentJavaShape
-     */
-    public GeometryOperationAnimation( Shape currentJavaShape, IProvider<Boolean> stopAnimationProvider ) {
-        this.shape = currentJavaShape;
-        this.stopAnimationProvider=stopAnimationProvider;
-    }
+  /** @param currentJavaShape */
+  public GeometryOperationAnimation(
+      Shape currentJavaShape, IProvider<Boolean> stopAnimationProvider) {
+    this.shape = currentJavaShape;
+    this.stopAnimationProvider = stopAnimationProvider;
+  }
 
-    public short getFrameInterval() {
-        return 100;
-    }
+  public short getFrameInterval() {
+    return 100;
+  }
 
-    public void nextFrame() {
-        frame++;
-        frame = frame % 2;
-    }
+  public void nextFrame() {
+    frame++;
+    frame = frame % 2;
+  }
 
-    public boolean hasNext() {
-        return isValid()&& stopAnimationProvider.get();
-    }
+  public boolean hasNext() {
+    return isValid() && stopAnimationProvider.get();
+  }
 
-    public void run( IProgressMonitor monitor ) throws Exception {
-        if (frame == 0) {
-            graphics.setColor(Color.RED);
-        } else {
-            graphics.setColor(Color.BLACK);
-        }
-        graphics.draw(shape);
+  public void run(IProgressMonitor monitor) throws Exception {
+    if (frame == 0) {
+      graphics.setColor(Color.RED);
+    } else {
+      graphics.setColor(Color.BLACK);
     }
+    graphics.draw(shape);
+  }
 
-    public Rectangle getValidArea() {
-        return shape.getBounds();
-    }
+  public Rectangle getValidArea() {
+    return shape.getBounds();
+  }
 }

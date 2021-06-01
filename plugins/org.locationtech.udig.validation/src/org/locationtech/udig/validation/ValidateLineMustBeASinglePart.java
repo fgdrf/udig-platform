@@ -11,28 +11,27 @@ package org.locationtech.udig.validation;
 
 import org.geotools.validation.FeatureValidation;
 import org.geotools.validation.spatial.LineMustBeASinglePartValidation;
-import org.opengis.feature.simple.SimpleFeatureType;
-
 import org.locationtech.jts.geom.LineString;
+import org.opengis.feature.simple.SimpleFeatureType;
 
 /**
  * Overrides the FeatureValidationOp abstract class to return LineMustBeASinglePartValidation()
+ *
  * <p>
- * </p>
- * 
+ *
  * @author chorner
  * @since 1.0.1
  */
 public class ValidateLineMustBeASinglePart extends FeatureValidationOp {
-    public FeatureValidation getValidator() {
-        return new LineMustBeASinglePartValidation();
+  public FeatureValidation getValidator() {
+    return new LineMustBeASinglePartValidation();
+  }
+
+  @Override
+  protected boolean canValidate(SimpleFeatureType featureType) {
+    if (featureType.getGeometryDescriptor() instanceof LineString) {
+      return true;
     }
-    
-    @Override
-    protected boolean canValidate( SimpleFeatureType featureType ) {
-        if (featureType.getGeometryDescriptor() instanceof LineString) {
-            return true;
-        }
-        return false;
-    }
+    return false;
+  }
 }

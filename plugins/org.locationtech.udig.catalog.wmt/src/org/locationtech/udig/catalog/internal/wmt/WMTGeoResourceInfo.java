@@ -10,29 +10,23 @@
 package org.locationtech.udig.catalog.internal.wmt;
 
 import java.io.IOException;
-
-import org.locationtech.udig.catalog.IGeoResourceInfo;
-
 import org.eclipse.core.runtime.IProgressMonitor;
+import org.locationtech.udig.catalog.IGeoResourceInfo;
 import org.opengis.referencing.crs.CoordinateReferenceSystem;
 
-
 class WMTGeoResourceInfo extends IGeoResourceInfo {
-    /** WMTResourceInfo resource field */
-    private final WMTGeoResource resource;
-    
-    WMTGeoResourceInfo(WMTGeoResource resource, IProgressMonitor monitor) throws IOException {
-        this.resource = resource;
-        
-        this.title = this.resource.getTitle();        
-        this.bounds = this.resource.getSource().getBounds();
-                  
-    }
-    @Override
-    public CoordinateReferenceSystem getCRS() {
-        return this.resource.getSource().getTileCrs();
-    }
-    
-    
-   
+  /** WMTResourceInfo resource field */
+  private final WMTGeoResource resource;
+
+  WMTGeoResourceInfo(WMTGeoResource resource, IProgressMonitor monitor) throws IOException {
+    this.resource = resource;
+
+    this.title = this.resource.getTitle();
+    this.bounds = this.resource.getSource().getBounds();
+  }
+
+  @Override
+  public CoordinateReferenceSystem getCRS() {
+    return this.resource.getSource().getTileCrs();
+  }
 }

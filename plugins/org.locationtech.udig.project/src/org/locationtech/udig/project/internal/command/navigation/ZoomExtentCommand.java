@@ -9,38 +9,30 @@
  */
 package org.locationtech.udig.project.internal.command.navigation;
 
+import org.eclipse.core.runtime.IProgressMonitor;
 import org.locationtech.udig.project.command.MapCommand;
 import org.locationtech.udig.project.internal.Messages;
 
-import org.eclipse.core.runtime.IProgressMonitor;
-
 /**
  * A command for making the viewport zoom out fully so the entire map is displayed.
- * 
+ *
  * @author jeichar
  * @since 0.3
  */
 public class ZoomExtentCommand extends AbstractNavCommand {
 
-    /**
-     * @see org.locationtech.udig.project.internal.command.MapCommand#copy()
-     */
-    public MapCommand copy() {
-        return new ZoomExtentCommand();
-    }
+  /** @see org.locationtech.udig.project.internal.command.MapCommand#copy() */
+  public MapCommand copy() {
+    return new ZoomExtentCommand();
+  }
 
-    /**
-     * @see org.locationtech.udig.project.internal.command.navigation.AbstractNavCommand#runImpl()
-     */
-    protected void runImpl( IProgressMonitor monitor ) {
-        model.zoomToExtent();
-    }
+  /** @see org.locationtech.udig.project.internal.command.navigation.AbstractNavCommand#runImpl() */
+  protected void runImpl(IProgressMonitor monitor) {
+    model.zoomToExtent();
+  }
 
-    /**
-     * @see org.locationtech.udig.project.command.MapCommand#getName()
-     */
-    public String getName() {
-        return Messages.ZoomExtentCommand_name; 
-    }
-
+  /** @see org.locationtech.udig.project.command.MapCommand#getName() */
+  public String getName() {
+    return Messages.ZoomExtentCommand_name;
+  }
 }

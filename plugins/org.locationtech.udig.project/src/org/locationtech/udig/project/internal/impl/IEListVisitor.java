@@ -10,23 +10,17 @@
 package org.locationtech.udig.project.internal.impl;
 
 /**
- * Visitor pattern used to callback when an element is visited, for example, while iterating
- * over lists. This is used to provide synced access to list traversals without making internal
- * APIs public.
- * 
+ * Visitor pattern used to callback when an element is visited, for example, while iterating over
+ * lists. This is used to provide synced access to list traversals without making internal APIs
+ * public.
+ *
  * @param T type of element hold by the EList
- * 
  * @author Frank Gasdorf
  * @author Erdal Karaca
- * 
  * @since 2.0.0
- * 
  * @see {@link SynchronizedEObjectWithInverseResolvingEList#syncedIteration(IEListVisitor)}.
  */
 public interface IEListVisitor<T> {
-    /**
-     * 
-     * @param t element to work with 
-     */
-    void visit( T t );
+  /** @param t element to work with */
+  void visit(T t);
 }

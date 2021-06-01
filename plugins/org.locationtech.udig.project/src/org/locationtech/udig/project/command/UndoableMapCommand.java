@@ -11,9 +11,8 @@ package org.locationtech.udig.project.command;
 
 /**
  * Describes an undoable MapCommand as opposed to a normal undoable command.
+ *
  * @author jones
  * @since 1.0.0
  */
-public interface UndoableMapCommand extends MapCommand, UndoableCommand {
-
-}
+public interface UndoableMapCommand extends MapCommand, UndoableCommand {}

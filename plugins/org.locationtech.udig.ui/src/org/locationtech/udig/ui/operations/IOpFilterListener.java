@@ -9,19 +9,18 @@
  */
 package org.locationtech.udig.ui.operations;
 
-
 /**
  * A listener that is notified when the value of the OpFilter may have changed.
- * 
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public interface IOpFilterListener {
 
-    /**
-     * Notifies that a listener has changed.
-     * @param changed the object that has changed and whose cache must be emptied.
-     */
-    void notifyChange(Object changed);
-
+  /**
+   * Notifies that a listener has changed.
+   *
+   * @param changed the object that has changed and whose cache must be emptied.
+   */
+  void notifyChange(Object changed);
 }

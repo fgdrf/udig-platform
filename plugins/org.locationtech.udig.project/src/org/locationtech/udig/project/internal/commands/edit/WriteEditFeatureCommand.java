@@ -9,7 +9,6 @@
  */
 package org.locationtech.udig.project.internal.commands.edit;
 
-import java.util.stream.Collectors;
 
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.geotools.data.FeatureStore;
@@ -27,7 +26,6 @@ import org.locationtech.udig.project.internal.Messages;
 import org.locationtech.udig.project.internal.ProjectPlugin;
 import org.opengis.feature.simple.SimpleFeature;
 import org.opengis.feature.simple.SimpleFeatureType;
-import org.opengis.feature.type.AttributeDescriptor;
 import org.opengis.feature.type.Name;
 import org.opengis.filter.Filter;
 import org.opengis.filter.FilterFactory;
@@ -36,100 +34,90 @@ import org.opengis.filter.FilterFactory;
  * Compares the editFeature with the corresponding feature in the data store (The feature with the
  * same fid) and replaces the old feature with the edit feature. If the feature is a new feature
  * then the feature is added to the datastore.
- * 
+ *
  * @author jeichar
  * @since 0.3
  */
-public class WriteEditFeatureCommand extends AbstractEditCommand implements UndoableMapCommand{
-    private SimpleFeature old;
-    private boolean added=false;
-    private boolean noChange=false;
+public class WriteEditFeatureCommand extends AbstractEditCommand implements UndoableMapCommand {
+  private SimpleFeature old;
+  private boolean added = false;
+  private boolean noChange = false;
 
-    public WriteEditFeatureCommand() {
+  public WriteEditFeatureCommand() {}
+
+  /** @see org.locationtech.udig.project.internal.command.MapCommand#run() */
+  public void run(IProgressMonitor monitor) throws Exception {
+    monitor.beginTask(Messages.WriteEditFeatureCommand_runTask, IProgressMonitor.UNKNOWN);
+
+    SimpleFeature editFeature = getMap().getEditManager().getEditFeature();
+    ILayer editLayer = getMap().getEditManager().getEditLayer();
+    editFeature = getMap().getEditManagerInternal().getEditFeature();
+    editLayer = getMap().getEditManagerInternal().getEditLayerInternal();
+    if (editFeature == null || editLayer == null) {
+      noChange = true;
+      return;
     }
-    
+    old = SimpleFeatureBuilder.copy(editFeature);
+    SimpleFeatureType featureType = editFeature.getFeatureType();
+    FilterFactory factory = CommonFactoryFinder.getFilterFactory(GeoTools.getDefaultHints());
+    FeatureStore<SimpleFeatureType, SimpleFeature> store =
+        editLayer.getResource(FeatureStore.class, null);
+    Filter filter = factory.id(FeatureUtils.stringToId(factory, editFeature.getID()));
+    FeatureCollection<SimpleFeatureType, SimpleFeature> results = store.getFeatures(filter);
 
-    /**
-     * @see org.locationtech.udig.project.internal.command.MapCommand#run()
-     */
-    public void run( IProgressMonitor monitor ) throws Exception {
-        monitor.beginTask(Messages.WriteEditFeatureCommand_runTask, IProgressMonitor.UNKNOWN); 
-
-        SimpleFeature editFeature = getMap().getEditManager().getEditFeature();
-        ILayer editLayer = getMap().getEditManager().getEditLayer();
-        editFeature = getMap().getEditManagerInternal().getEditFeature();
-        editLayer = getMap().getEditManagerInternal().getEditLayerInternal();
-        if (editFeature == null || editLayer == null){
-            noChange=true;
-            return;
-        }
-        old=SimpleFeatureBuilder.copy(editFeature);
-        SimpleFeatureType featureType = editFeature.getFeatureType();
-        FilterFactory factory = CommonFactoryFinder.getFilterFactory(GeoTools.getDefaultHints());
-        FeatureStore<SimpleFeatureType, SimpleFeature> store = editLayer.getResource(FeatureStore.class, null);
-        Filter filter = factory.id(FeatureUtils.stringToId(factory, editFeature.getID()));
-        FeatureCollection<SimpleFeatureType, SimpleFeature>  results = store.getFeatures(filter);
-
-        Name[] names = featureType.getAttributeDescriptors().stream().map(e->e.getName()).toArray(Name[]::new);
-        FeatureIterator<SimpleFeature> reader = results.features();
+    Name[] names =
+        featureType.getAttributeDescriptors().stream().map(e -> e.getName()).toArray(Name[]::new);
+    FeatureIterator<SimpleFeature> reader = results.features();
+    try {
+      if (reader.hasNext()) {
         try {
-            if (reader.hasNext()) {
-                try {
-                    store.modifyFeatures(names, editFeature
-                            .getAttributes().toArray(), filter);
-                } catch (Exception e) {
-                    ProjectPlugin.log("",e); //$NON-NLS-1$
-                    noChange=true;
-                }
-
-            } else {
-                added=true;
-                getMap().getEditManagerInternal().addFeature(editFeature, (Layer) editLayer);
-            }
-        } finally {
-            if (reader != null)
-                reader.close();
+          store.modifyFeatures(names, editFeature.getAttributes().toArray(), filter);
+        } catch (Exception e) {
+          ProjectPlugin.log("", e); // $NON-NLS-1$
+          noChange = true;
         }
-        monitor.done();
-    }
 
-    /**
-     * @see org.locationtech.udig.project.internal.command.MapCommand#copy()
-     */
-    public MapCommand copy() {
-        return new WriteEditFeatureCommand();
+      } else {
+        added = true;
+        getMap().getEditManagerInternal().addFeature(editFeature, (Layer) editLayer);
+      }
+    } finally {
+      if (reader != null) reader.close();
     }
+    monitor.done();
+  }
 
-    /**
-     * @see org.locationtech.udig.project.command.MapCommand#getName()
-     */
-    public String getName() {
-        return Messages.SetEditFeatureCommand_setCurrentEditFeature; 
+  /** @see org.locationtech.udig.project.internal.command.MapCommand#copy() */
+  public MapCommand copy() {
+    return new WriteEditFeatureCommand();
+  }
+
+  /** @see org.locationtech.udig.project.command.MapCommand#getName() */
+  public String getName() {
+    return Messages.SetEditFeatureCommand_setCurrentEditFeature;
+  }
+
+  public void rollback(IProgressMonitor monitor) throws Exception {
+    if (noChange) return;
+    monitor.beginTask(Messages.WriteEditFeatureCommand_rollbackTask, IProgressMonitor.UNKNOWN);
+    SimpleFeature editFeature = getMap().getEditManager().getEditFeature();
+    ILayer editLayer = getMap().getEditManager().getEditLayer();
+    if (editFeature == null || editLayer == null) return;
+
+    FilterFactory factory = CommonFactoryFinder.getFilterFactory(GeoTools.getDefaultHints());
+    Filter filter = factory.id(FeatureUtils.stringToId(factory, old.getID()));
+    FeatureStore<SimpleFeatureType, SimpleFeature> store =
+        editLayer.getResource(FeatureStore.class, null);
+    if (added) {
+      store.removeFeatures(filter);
+      getMap().getEditManagerInternal().setEditFeature(null, null);
+    } else {
+      SimpleFeatureType featureType = old.getFeatureType();
+
+      Name[] names =
+          featureType.getAttributeDescriptors().stream().map(e -> e.getName()).toArray(Name[]::new);
+      store.modifyFeatures(names, old.getAttributes().toArray(), filter);
     }
-
-    public void rollback( IProgressMonitor monitor ) throws Exception {
-        if( noChange )
-            return;
-        monitor.beginTask(Messages.WriteEditFeatureCommand_rollbackTask, IProgressMonitor.UNKNOWN); 
-        SimpleFeature editFeature = getMap().getEditManager().getEditFeature();
-        ILayer editLayer = getMap().getEditManager().getEditLayer();
-       if( editFeature==null || editLayer==null )
-            return;
-        
-        FilterFactory factory = CommonFactoryFinder.getFilterFactory(GeoTools.getDefaultHints());
-        Filter filter = factory.id(FeatureUtils.stringToId(factory, old.getID()));
-        FeatureStore<SimpleFeatureType, SimpleFeature> store = editLayer.getResource(FeatureStore.class, null);
-        if( added ){
-            store.removeFeatures(filter);
-            getMap().getEditManagerInternal().setEditFeature(null,null);
-        }else{
-            SimpleFeatureType featureType = old.getFeatureType();
-            
-            Name[] names = featureType.getAttributeDescriptors().stream().map(e->e.getName()).toArray(Name[]::new);
-            store.modifyFeatures(names, old
-                    .getAttributes().toArray(), filter);            
-        }
-        monitor.done();
-    }
-
+    monitor.done();
+  }
 }

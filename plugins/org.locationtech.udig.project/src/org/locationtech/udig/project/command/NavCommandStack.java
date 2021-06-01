@@ -11,43 +11,40 @@ package org.locationtech.udig.project.command;
 
 /**
  * API comment me Provides ...TODO summary sentence
- * <p>
- * TODO Description
- * </p>
- * <p>
- * Responsibilities:
+ *
+ * <p>TODO Description
+ *
+ * <p>Responsibilities:
+ *
  * <ul>
- * <li>
- * <li>
+ *   <li>
+ *   <li>
  * </ul>
- * </p>
- * <p>
- * Example Use:
- * 
+ *
+ * <p>Example Use:
+ *
  * <pre><code>
- *  
+ *
  *   NavCommandStack x = new NavCommandStack( ... );
  *   TODO code example
- *   
+ *
  * </code></pre>
- * 
- * </p>
+ *
  * API access the stack elements?
- * 
+ *
  * @author Jesse
  * @since 0.3
  */
 public interface NavCommandStack {
-    /**
-     * @return <code>true</code> if there is a position in the command stack that the viewport can
-     *         return to.
-     */
-    public boolean hasBackHistory();
+  /**
+   * @return <code>true</code> if there is a position in the command stack that the viewport can
+   *     return to.
+   */
+  public boolean hasBackHistory();
 
-    /**
-     * @return <code>true</code> if the backHistory method has been called and no new nav commands
-     *         have occurred;
-     */
-    public boolean hasForwardHistory();
-
+  /**
+   * @return <code>true</code> if the backHistory method has been called and no new nav commands
+   *     have occurred;
+   */
+  public boolean hasForwardHistory();
 }

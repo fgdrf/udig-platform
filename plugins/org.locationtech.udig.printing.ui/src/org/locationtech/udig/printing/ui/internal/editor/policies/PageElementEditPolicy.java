@@ -11,40 +11,42 @@
  */
 package org.locationtech.udig.printing.ui.internal.editor.policies;
 
+import org.eclipse.gef.commands.Command;
+import org.eclipse.gef.editpolicies.ComponentEditPolicy;
+import org.eclipse.gef.requests.GroupRequest;
 import org.locationtech.udig.printing.model.Box;
 import org.locationtech.udig.printing.model.Page;
 import org.locationtech.udig.printing.ui.internal.editor.commands.DeleteCommand;
 
-import org.eclipse.gef.commands.Command;
-import org.eclipse.gef.editpolicies.ComponentEditPolicy;
-import org.eclipse.gef.requests.GroupRequest;
-
 /**
  * Provides ...TODO summary sentence
- * <p>
- * TODO Description
- * </p><p>
- * Responsibilities:
+ *
+ * <p>TODO Description
+ *
+ * <p>Responsibilities:
+ *
  * <ul>
- * <li>
- * <li>
+ *   <li>
+ *   <li>
  * </ul>
- * </p><p>
- * Example Use:<pre><code>
+ *
+ * <p>Example Use:
+ *
+ * <pre><code>
  * PageElementEditPolicy x = new PageElementEditPolicy( ... );
  * TODO code example
  * </code></pre>
- * </p>
+ *
  * @author Richard Gould
  * @since 0.3
  */
 public class PageElementEditPolicy extends ComponentEditPolicy {
 
-    protected Command createDeleteCommand( GroupRequest deleteRequest ) {
-    	Object parent = getHost().getParent().getModel();
-    	DeleteCommand deleteCmd = new DeleteCommand();
-    	deleteCmd.setParent((Page)parent);
-    	deleteCmd.setChild((Box)getHost().getModel());
-    	return deleteCmd;
-    }
+  protected Command createDeleteCommand(GroupRequest deleteRequest) {
+    Object parent = getHost().getParent().getModel();
+    DeleteCommand deleteCmd = new DeleteCommand();
+    deleteCmd.setParent((Page) parent);
+    deleteCmd.setChild((Box) getHost().getModel());
+    return deleteCmd;
+  }
 }

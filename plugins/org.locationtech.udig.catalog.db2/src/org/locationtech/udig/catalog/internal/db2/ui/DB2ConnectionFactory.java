@@ -13,30 +13,29 @@ package org.locationtech.udig.catalog.internal.db2.ui;
 import java.io.Serializable;
 import java.net.URL;
 import java.util.Map;
-
 import org.locationtech.udig.catalog.ServiceExtension2;
 import org.locationtech.udig.catalog.internal.db2.DB2ServiceExtension;
 import org.locationtech.udig.catalog.ui.AbstractUDIGConnectionFactory;
 
 public class DB2ConnectionFactory extends AbstractUDIGConnectionFactory {
 
-    @Override
-    protected Map<String, Serializable> doCreateConnectionParameters( Object context ) {
-        return null;
-    }
+  @Override
+  protected Map<String, Serializable> doCreateConnectionParameters(Object context) {
+    return null;
+  }
 
-    @Override
-    protected URL doCreateConnectionURL( Object context ) {
-        return null;
-    }
+  @Override
+  protected URL doCreateConnectionURL(Object context) {
+    return null;
+  }
 
-    @Override
-    protected boolean doOtherChecks( Object context ) {
-        return false;
-    }
+  @Override
+  protected boolean doOtherChecks(Object context) {
+    return false;
+  }
 
-    @Override
-    protected ServiceExtension2 getServiceExtension() {
-        return new DB2ServiceExtension();
-    }
+  @Override
+  protected ServiceExtension2 getServiceExtension() {
+    return new DB2ServiceExtension();
+  }
 }

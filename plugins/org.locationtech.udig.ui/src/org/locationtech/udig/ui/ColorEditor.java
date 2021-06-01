@@ -16,48 +16,47 @@ import org.eclipse.swt.widgets.Composite;
 
 /**
  * A "button" of a certain color determined by the color picker.
- * 
- * Bridges from superclass {@link ColorSelector} implementation to notify using
- * selection changed events.
- * 
- * @author Jody Garnett 
+ *
+ * <p>Bridges from superclass {@link ColorSelector} implementation to notify using selection changed
+ * events.
+ *
+ * @author Jody Garnett
  */
 public class ColorEditor extends ColorSelector {
-    
-    /**
-     * Construct <code>ColorEditor</code>.
-     * 
-     * @param parent
-     */
-    public ColorEditor( Composite parent ) {
-        super( parent );
-    }
 
-    public ColorEditor(Composite parent, SelectionListener buttonSelectionListerner) {
-        this(parent);
-        addButtonSelectionListener(buttonSelectionListerner);
-    }
+  /**
+   * Construct <code>ColorEditor</code>.
+   *
+   * @param parent
+   */
+  public ColorEditor(Composite parent) {
+    super(parent);
+  }
 
-    public java.awt.Color getColor(){
-        RGB rgb = getColorValue();
-        return new java.awt.Color( rgb.red, rgb.green, rgb.blue);
-    }
-    
-    public void setColor( java.awt.Color color ){
-        if( color == null ){
-            setColorValue( null );
-        }
-        else {
-            RGB rgb = new RGB(color.getRed(), color.getGreen(), color.getBlue() );
-            setColorValue( rgb );    
-        }                
-    }
+  public ColorEditor(Composite parent, SelectionListener buttonSelectionListerner) {
+    this(parent);
+    addButtonSelectionListener(buttonSelectionListerner);
+  }
 
-    public void addButtonSelectionListener(final SelectionListener selectionListener) {
-        getButton().addSelectionListener(selectionListener);
-    }
+  public java.awt.Color getColor() {
+    RGB rgb = getColorValue();
+    return new java.awt.Color(rgb.red, rgb.green, rgb.blue);
+  }
 
-    public void removeButtonSelectionListener(final SelectionListener selectionListener) {
-        getButton().removeSelectionListener(selectionListener);
+  public void setColor(java.awt.Color color) {
+    if (color == null) {
+      setColorValue(null);
+    } else {
+      RGB rgb = new RGB(color.getRed(), color.getGreen(), color.getBlue());
+      setColorValue(rgb);
     }
+  }
+
+  public void addButtonSelectionListener(final SelectionListener selectionListener) {
+    getButton().addSelectionListener(selectionListener);
+  }
+
+  public void removeButtonSelectionListener(final SelectionListener selectionListener) {
+    getButton().removeSelectionListener(selectionListener);
+  }
 }

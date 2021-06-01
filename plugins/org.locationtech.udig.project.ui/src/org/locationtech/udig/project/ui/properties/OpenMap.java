@@ -15,27 +15,25 @@ import org.locationtech.udig.ui.operations.PropertyValue;
 
 /**
  * Returns true if there is an open map.
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class OpenMap implements PropertyValue {
 
-    public boolean isTrue( Object object, String value ) {
-        return ApplicationGIS.getActiveMap()!=ApplicationGIS.NO_MAP;
-    }
+  public boolean isTrue(Object object, String value) {
+    return ApplicationGIS.getActiveMap() != ApplicationGIS.NO_MAP;
+  }
 
-    public void addListener( IOpFilterListener listener ) {
-    }
+  public void addListener(IOpFilterListener listener) {}
 
-    public boolean canCacheResult() {
-        return false;
-    }
+  public boolean canCacheResult() {
+    return false;
+  }
 
-    public boolean isBlocking() {
-        return false;
-    }
+  public boolean isBlocking() {
+    return false;
+  }
 
-    public void removeListener( IOpFilterListener listener ) {
-    }
-
+  public void removeListener(IOpFilterListener listener) {}
 }

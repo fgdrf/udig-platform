@@ -18,7 +18,13 @@ import java.net.URISyntaxException;
 import java.net.URL;
 import java.util.Iterator;
 import java.util.List;
-
+import org.eclipse.core.runtime.IProgressMonitor;
+import org.eclipse.jface.resource.ImageDescriptor;
+import org.geotools.data.wfs.WFSDataStore;
+import org.geotools.ows.wms.WebMapServer;
+import org.geotools.ows.wms.xml.WMSSchema;
+import org.geotools.wfs.WFS;
+import org.locationtech.jts.geom.Envelope;
 import org.locationtech.udig.catalog.CatalogPlugin;
 import org.locationtech.udig.catalog.IGeoResource;
 import org.locationtech.udig.catalog.IGeoResourceInfo;
@@ -29,120 +35,118 @@ import org.locationtech.udig.catalog.internal.CatalogImpl;
 import org.locationtech.udig.catalog.internal.ResolveChangeEvent;
 import org.locationtech.udig.catalog.internal.ResolveDelta;
 
-import org.eclipse.core.runtime.IProgressMonitor;
-import org.eclipse.jface.resource.ImageDescriptor;
-import org.geotools.data.wfs.WFSDataStore;
-import org.geotools.ows.wms.WebMapServer;
-import org.geotools.ows.wms.xml.WMSSchema;
-import org.geotools.wfs.WFS;
-
-import org.locationtech.jts.geom.Envelope;
-
 /**
- * A Georesource that lazily loads the "real" WFS or WMS resource.  GetInfo will return a placeholder until
- * the "real" resource is loaded.
- * 
+ * A Georesource that lazily loads the "real" WFS or WMS resource. GetInfo will return a placeholder
+ * until the "real" resource is loaded.
  */
 abstract class CswResource extends IGeoResource {
 
-    public static CswResource getResource(OGCLayer layer) {
-        if (layer.getServertype().equalsIgnoreCase("WMS")) { //$NON-NLS-1$
-            return getWMSResource(layer);
-        } 
-        if (layer.getServertype().equalsIgnoreCase("WFS")) { //$NON-NLS-1$
-            return getWFSResource(layer);
-        }
-        return null;
+  public static CswResource getResource(OGCLayer layer) {
+    if (layer.getServertype().equalsIgnoreCase("WMS")) { // $NON-NLS-1$
+      return getWMSResource(layer);
     }
-    
-    public static CswResource getWMSResource(OGCLayer layer) {
-        return new CswWMSResource(layer);
+    if (layer.getServertype().equalsIgnoreCase("WFS")) { // $NON-NLS-1$
+      return getWFSResource(layer);
     }
-    public static CswResource getWFSResource(OGCLayer layer) {
-        return new CswWFSResource(layer);
-    }
-    
-    protected Throwable msg = null;
-    private URL id = null;
-    
-    public CswResource(OGCLayer layer) {
-        service = null; // we do not have a service (you will need to connect first!)
-        id = layer.getId();
-        info = new IGeoResourceInfo(layer.getTitle(), layer.getName(), layer.getDescription(), getSchema(), 
-                new Envelope(), null, new String[] {layer.getServertype(), layer.getName(), layer.getTitle()}, getIcon() );
-    }
-    
-    protected abstract URI getSchema();
-    protected abstract ImageDescriptor getIcon();
-    
-    /*
-     * Required adaptions:
-     * <ul>
-     * <li>IGeoResourceInfo.class
-     * <li>IService.class
-     * </ul>
-     * 
-     * @see org.locationtech.udig.catalog.IResolve#resolve(java.lang.Class, org.eclipse.core.runtime.IProgressMonitor)
-     */
-    public <T> T resolve( Class<T> adaptee, IProgressMonitor monitor ) throws IOException{
-        if(adaptee == null)
-            return null;
+    return null;
+  }
 
-        if(real != null)
-            return real.resolve(adaptee,monitor);
-        
-        if(adaptee.isAssignableFrom(IGeoResourceInfo.class))
-            return adaptee.cast( this.createInfo(monitor));
-        
-        loadReal(monitor);
-        if(real != null)
-            return real.resolve(adaptee,monitor);
-        return super.resolve(adaptee, monitor);
-    }
-    protected IGeoResourceInfo createInfo(IProgressMonitor monitor) throws IOException{
-        if(real==null){
-            return null; // could not connect
-        }
-        return real.getInfo(monitor);
-    }
-    protected IGeoResource real = null;
-    protected abstract void loadReal(IProgressMonitor monitor) throws IOException;
-    
-    /*
-     * @see org.locationtech.udig.catalog.IResolve#canResolve(java.lang.Class)
-     */
-    public <T> boolean canResolve( Class<T> adaptee ) {
-        if(adaptee == null)
-            return false;
-        return (adaptee.isAssignableFrom(IGeoResourceInfo.class) || 
-                adaptee.isAssignableFrom(IService.class))||
-                super.canResolve(adaptee);
-    }
+  public static CswResource getWMSResource(OGCLayer layer) {
+    return new CswWMSResource(layer);
+  }
 
-    /*
-     * @see org.locationtech.udig.catalog.IResolve#getStatus()
-     */
-    public Status getStatus() {
-        return msg==null?Status.CONNECTED:Status.BROKEN;
-    }
+  public static CswResource getWFSResource(OGCLayer layer) {
+    return new CswWFSResource(layer);
+  }
 
-    /*
-     * @see org.locationtech.udig.catalog.IResolve#getMessage()
-     */
-    public Throwable getMessage() {
-        return msg;
-    }
+  protected Throwable msg = null;
+  private URL id = null;
 
-    /*
-     * @see org.locationtech.udig.catalog.IResolve#getIdentifier()
-     */
-    public URL getIdentifier() {
-        if( real!=null )
-            return real.getIdentifier();
-        return id;
-    }
+  public CswResource(OGCLayer layer) {
+    service = null; // we do not have a service (you will need to connect first!)
+    id = layer.getId();
+    info =
+        new IGeoResourceInfo(
+            layer.getTitle(),
+            layer.getName(),
+            layer.getDescription(),
+            getSchema(),
+            new Envelope(),
+            null,
+            new String[] {layer.getServertype(), layer.getName(), layer.getTitle()},
+            getIcon());
+  }
 
-static class CswWMSResource extends CswResource{
+  protected abstract URI getSchema();
+
+  protected abstract ImageDescriptor getIcon();
+
+  /*
+   * Required adaptions:
+   * <ul>
+   * <li>IGeoResourceInfo.class
+   * <li>IService.class
+   * </ul>
+   *
+   * @see org.locationtech.udig.catalog.IResolve#resolve(java.lang.Class, org.eclipse.core.runtime.IProgressMonitor)
+   */
+  public <T> T resolve(Class<T> adaptee, IProgressMonitor monitor) throws IOException {
+    if (adaptee == null) return null;
+
+    if (real != null) return real.resolve(adaptee, monitor);
+
+    if (adaptee.isAssignableFrom(IGeoResourceInfo.class))
+      return adaptee.cast(this.createInfo(monitor));
+
+    loadReal(monitor);
+    if (real != null) return real.resolve(adaptee, monitor);
+    return super.resolve(adaptee, monitor);
+  }
+
+  protected IGeoResourceInfo createInfo(IProgressMonitor monitor) throws IOException {
+    if (real == null) {
+      return null; // could not connect
+    }
+    return real.getInfo(monitor);
+  }
+
+  protected IGeoResource real = null;
+
+  protected abstract void loadReal(IProgressMonitor monitor) throws IOException;
+
+  /*
+   * @see org.locationtech.udig.catalog.IResolve#canResolve(java.lang.Class)
+   */
+  public <T> boolean canResolve(Class<T> adaptee) {
+    if (adaptee == null) return false;
+    return (adaptee.isAssignableFrom(IGeoResourceInfo.class)
+            || adaptee.isAssignableFrom(IService.class))
+        || super.canResolve(adaptee);
+  }
+
+  /*
+   * @see org.locationtech.udig.catalog.IResolve#getStatus()
+   */
+  public Status getStatus() {
+    return msg == null ? Status.CONNECTED : Status.BROKEN;
+  }
+
+  /*
+   * @see org.locationtech.udig.catalog.IResolve#getMessage()
+   */
+  public Throwable getMessage() {
+    return msg;
+  }
+
+  /*
+   * @see org.locationtech.udig.catalog.IResolve#getIdentifier()
+   */
+  public URL getIdentifier() {
+    if (real != null) return real.getIdentifier();
+    return id;
+  }
+
+  static class CswWMSResource extends CswResource {
 
     /**
      * Construct <code>CswWMSResource</code>.
@@ -150,84 +154,82 @@ static class CswWMSResource extends CswResource{
      * @param layer
      * @throws MalformedURLException
      */
-    public CswWMSResource( OGCLayer layer ) {
-        super(layer);
-        url = layer.getOnlineresource();
+    public CswWMSResource(OGCLayer layer) {
+      super(layer);
+      url = layer.getOnlineresource();
     }
+
     private URL url = null;
 
     /*
      * @see org.locationtech.udig.catalog.Csw.CswResource#getSchema()
      */
     protected URI getSchema() {
-        return WMSSchema.NAMESPACE;
+      return WMSSchema.NAMESPACE;
     }
 
     /*
      * @see org.locationtech.udig.catalog.Csw.CswResource#getIcon()
      */
     protected ImageDescriptor getIcon() {
-        return null;
+      return null;
     }
-    
+
     @Override
-    public <T> boolean canResolve( Class<T> adaptee ) {
-        if(adaptee == null)
-            return false;
-        return super.canResolve(adaptee) ||
-            adaptee.isAssignableFrom(WebMapServer.class) ||
-            adaptee.isAssignableFrom(org.geotools.ows.wms.Layer.class)||
-            super.canResolve(adaptee);
-        
+    public <T> boolean canResolve(Class<T> adaptee) {
+      if (adaptee == null) return false;
+      return super.canResolve(adaptee)
+          || adaptee.isAssignableFrom(WebMapServer.class)
+          || adaptee.isAssignableFrom(org.geotools.ows.wms.Layer.class)
+          || super.canResolve(adaptee);
     }
 
     /*
      * @see org.locationtech.udig.catalog.Csw.CswResource#loadReal(org.eclipse.core.runtime.IProgressMonitor)
      */
-    protected void loadReal( IProgressMonitor monitor ) throws IOException {
-        createInfo(monitor); // load me
-        if(info == null || url == null|| info.getName() == null)
-            return;
-        
-        URL id = getIdentifier();
-        if(id==null)
-            return;
-        
-        if(service == null){
-        	List<IService> services = CatalogPlugin.getDefault().getServiceFactory().createService(url);
-        	Iterator<IService> srv = services.iterator();
-        	while(srv.hasNext()){
-        		IService s = srv.next();
-        		if(s.canResolve(WebMapServer.class)){
-        			service = s;
-        		}
-        	}
+    protected void loadReal(IProgressMonitor monitor) throws IOException {
+      createInfo(monitor); // load me
+      if (info == null || url == null || info.getName() == null) return;
 
-            if(service == null){
-                return;
-            }
+      URL id = getIdentifier();
+      if (id == null) return;
+
+      if (service == null) {
+        List<IService> services = CatalogPlugin.getDefault().getServiceFactory().createService(url);
+        Iterator<IService> srv = services.iterator();
+        while (srv.hasNext()) {
+          IService s = srv.next();
+          if (s.canResolve(WebMapServer.class)) {
+            service = s;
+          }
         }
-        if(real == null){
-	        CatalogPlugin.getDefault().getLocalCatalog().add(service);
-	        // search for the child
-	        List<? extends IGeoResource> resL = service.resources(monitor);
-	        if(resL==null){
-	            return;
-	        }
-	        Iterator<? extends IGeoResource> res = resL.iterator();
-	        while(res.hasNext() && real == null){
-	            IGeoResource restmp = res.next();
-	            if(restmp!=null && restmp.getIdentifier()!=null && info.getName().equals(restmp.getIdentifier().getRef()))
-	                real = restmp;
-	        }
+
+        if (service == null) {
+          return;
         }
-        IResolveDelta delta = new ResolveDelta( this, real, null);
-        ((CatalogImpl)CatalogPlugin.getDefault().getLocalCatalog()).fire( new ResolveChangeEvent( this, IResolveChangeEvent.Type.POST_CHANGE, delta )  );
+      }
+      if (real == null) {
+        CatalogPlugin.getDefault().getLocalCatalog().add(service);
+        // search for the child
+        List<? extends IGeoResource> resL = service.resources(monitor);
+        if (resL == null) {
+          return;
+        }
+        Iterator<? extends IGeoResource> res = resL.iterator();
+        while (res.hasNext() && real == null) {
+          IGeoResource restmp = res.next();
+          if (restmp != null
+              && restmp.getIdentifier() != null
+              && info.getName().equals(restmp.getIdentifier().getRef())) real = restmp;
+        }
+      }
+      IResolveDelta delta = new ResolveDelta(this, real, null);
+      ((CatalogImpl) CatalogPlugin.getDefault().getLocalCatalog())
+          .fire(new ResolveChangeEvent(this, IResolveChangeEvent.Type.POST_CHANGE, delta));
     }
-}
+  }
 
-
-static class CswWFSResource extends CswResource{
+  static class CswWFSResource extends CswResource {
 
     /**
      * Construct <code>CswWMSResource</code>.
@@ -235,73 +237,72 @@ static class CswWFSResource extends CswResource{
      * @param layer
      * @throws MalformedURLException
      */
-    public CswWFSResource( OGCLayer layer ) {
-        super(layer);
-        url = layer.getOnlineresource();
+    public CswWFSResource(OGCLayer layer) {
+      super(layer);
+      url = layer.getOnlineresource();
     }
+
     private URL url = null;
 
     /*
      * @see org.locationtech.udig.catalog.Csw.CswResource#getSchema()
      */
     protected URI getSchema() {
-        try {
-			return new URI(WFS.NAMESPACE);
-		} catch (URISyntaxException e) {
-			return null;
-		}
+      try {
+        return new URI(WFS.NAMESPACE);
+      } catch (URISyntaxException e) {
+        return null;
+      }
     }
 
     /*
      * @see org.locationtech.udig.catalog.Csw.CswResource#getIcon()
      */
     protected ImageDescriptor getIcon() {
-        return null;
+      return null;
     }
 
     /*
      * @see org.locationtech.udig.catalog.Csw.CswResource#loadReal(org.eclipse.core.runtime.IProgressMonitor)
      */
-    protected void loadReal( IProgressMonitor monitor ) throws IOException {
-        createInfo(monitor); // load me
-        if(info == null || url == null|| info.getName() == null)
-            return;
-        
-        URL id = getIdentifier();
-        if(id==null)
-            return;
-        
-        if(service == null){
+    protected void loadReal(IProgressMonitor monitor) throws IOException {
+      createInfo(monitor); // load me
+      if (info == null || url == null || info.getName() == null) return;
 
-        	List<IService> services = CatalogPlugin.getDefault().getServiceFactory().createService(url);
-        	Iterator<IService> srv = services.iterator();
-        	while(srv.hasNext()){
-        		IService s = srv.next();
-        		if(s.canResolve(WFSDataStore.class)){
-        			service = s;
-        		}
-        	}
+      URL id = getIdentifier();
+      if (id == null) return;
 
-            if(service == null){
-                return;
-            }
+      if (service == null) {
+
+        List<IService> services = CatalogPlugin.getDefault().getServiceFactory().createService(url);
+        Iterator<IService> srv = services.iterator();
+        while (srv.hasNext()) {
+          IService s = srv.next();
+          if (s.canResolve(WFSDataStore.class)) {
+            service = s;
+          }
         }
 
-        if(real == null){
-	        // search for the child
-	        List<? extends IGeoResource> resL = service.resources(monitor);
-	        if(resL==null)
-	            return;
-	        Iterator<? extends IGeoResource> res = resL.iterator();
-	        while(res.hasNext() && real == null){
-	            IGeoResource restmp = res.next();
-	            if(restmp!=null && restmp.getIdentifier()!=null && info.getName().equals(restmp.getIdentifier().getRef()))
-	                real = restmp;
-	        }
+        if (service == null) {
+          return;
         }
-        IResolveDelta delta = new ResolveDelta( this, real, null );
-        ((CatalogImpl)CatalogPlugin.getDefault().getLocalCatalog()).fire( new ResolveChangeEvent( this, IResolveChangeEvent.Type.POST_CHANGE, delta )  );
+      }
+
+      if (real == null) {
+        // search for the child
+        List<? extends IGeoResource> resL = service.resources(monitor);
+        if (resL == null) return;
+        Iterator<? extends IGeoResource> res = resL.iterator();
+        while (res.hasNext() && real == null) {
+          IGeoResource restmp = res.next();
+          if (restmp != null
+              && restmp.getIdentifier() != null
+              && info.getName().equals(restmp.getIdentifier().getRef())) real = restmp;
+        }
+      }
+      IResolveDelta delta = new ResolveDelta(this, real, null);
+      ((CatalogImpl) CatalogPlugin.getDefault().getLocalCatalog())
+          .fire(new ResolveChangeEvent(this, IResolveChangeEvent.Type.POST_CHANGE, delta));
     }
-}
-
+  }
 }

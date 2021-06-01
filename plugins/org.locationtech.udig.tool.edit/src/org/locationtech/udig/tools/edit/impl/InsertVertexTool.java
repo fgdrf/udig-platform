@@ -11,7 +11,8 @@ package org.locationtech.udig.tools.edit.impl;
 
 import java.util.List;
 import java.util.Set;
-
+import org.eclipse.swt.SWT;
+import org.locationtech.jts.geom.Geometry;
 import org.locationtech.udig.core.StaticProvider;
 import org.locationtech.udig.tool.edit.internal.Messages;
 import org.locationtech.udig.tools.edit.AbstractEditTool;
@@ -26,62 +27,63 @@ import org.locationtech.udig.tools.edit.behaviour.AcceptOnDoubleClickBehaviour;
 import org.locationtech.udig.tools.edit.behaviour.CursorControlBehaviour;
 import org.locationtech.udig.tools.edit.behaviour.InsertVertexOnEdgeBehaviour;
 import org.locationtech.udig.tools.edit.behaviour.SelectFeatureBehaviour;
-
-import org.eclipse.swt.SWT;
 import org.opengis.filter.spatial.Intersects;
-
-import org.locationtech.jts.geom.Geometry;
 
 /**
  * A Tool that adds vertices to EditGeoms and selects features.
- * 
+ *
  * @author jones
  * @since 1.1.0
  */
 public class InsertVertexTool extends AbstractEditTool {
 
-    @Override
-    protected void initActivators( Set<Activator> activators ) {
-        DrawType type = DrawGeomsActivator.DrawType.POLYGON;
-        Set<Activator> defaults = DefaultEditToolBehaviour.createDefaultEditActivators(type);
-        activators.addAll(defaults);
-    }
+  @Override
+  protected void initActivators(Set<Activator> activators) {
+    DrawType type = DrawGeomsActivator.DrawType.POLYGON;
+    Set<Activator> defaults = DefaultEditToolBehaviour.createDefaultEditActivators(type);
+    activators.addAll(defaults);
+  }
 
-    @Override
-    protected void initAcceptBehaviours( List<Behaviour> acceptBehaviours ) {
-        List<Behaviour> defaults = DefaultEditToolBehaviour.createAcceptAllChanges();
-        acceptBehaviours.addAll(defaults);
-    }
+  @Override
+  protected void initAcceptBehaviours(List<Behaviour> acceptBehaviours) {
+    List<Behaviour> defaults = DefaultEditToolBehaviour.createAcceptAllChanges();
+    acceptBehaviours.addAll(defaults);
+  }
 
-    @Override
-    protected void initCancelBehaviours( List<Behaviour> cancelBehaviours ) {
-        List<Behaviour> defaults = DefaultEditToolBehaviour.createDefaultCancelBehaviours();
-        cancelBehaviours.addAll(defaults);
-    }
+  @Override
+  protected void initCancelBehaviours(List<Behaviour> cancelBehaviours) {
+    List<Behaviour> defaults = DefaultEditToolBehaviour.createDefaultCancelBehaviours();
+    cancelBehaviours.addAll(defaults);
+  }
 
-    @SuppressWarnings("unchecked")
-    @Override
-    protected void initEventBehaviours( EditToolConfigurationHelper helper ) {
-        //helper.add( new DrawCreateVertexSnapAreaBehaviour());
-        helper.add( new CursorControlBehaviour(handler, new StaticProvider<String>(Messages.AddVertexTool_select_feature),
-                null,null, 
-                new CursorControlBehaviour.SystemCursorProvider(SWT.CURSOR_CROSS), new StaticProvider<String>(Messages.AddVertexTool_add_vertex)));
+  @SuppressWarnings("unchecked")
+  @Override
+  protected void initEventBehaviours(EditToolConfigurationHelper helper) {
+    // helper.add( new DrawCreateVertexSnapAreaBehaviour());
+    helper.add(
+        new CursorControlBehaviour(
+            handler,
+            new StaticProvider<String>(Messages.AddVertexTool_select_feature),
+            null,
+            null,
+            new CursorControlBehaviour.SystemCursorProvider(SWT.CURSOR_CROSS),
+            new StaticProvider<String>(Messages.AddVertexTool_add_vertex)));
 
-//      vertex selection OR geometry selection should not both happen so make them a mutual exclusion behaviour
-        helper.startMutualExclusiveList();
-        helper.add(new SelectFeatureBehaviour(new Class[]{Geometry.class}, Intersects.class));
-        helper.add(new InsertVertexOnEdgeBehaviour());
-        helper.stopMutualExclusiveList();
-        
-        helper.add( new AcceptOnDoubleClickBehaviour() );
-        helper.done();
-    }
+    //      vertex selection OR geometry selection should not both happen so make them a mutual
+    // exclusion behaviour
+    helper.startMutualExclusiveList();
+    helper.add(new SelectFeatureBehaviour(new Class[] {Geometry.class}, Intersects.class));
+    helper.add(new InsertVertexOnEdgeBehaviour());
+    helper.stopMutualExclusiveList();
 
-    @Override
-    protected void initEnablementBehaviours( List<EnablementBehaviour> enablementBehaviours ) {
-        List<EnablementBehaviour> defaults = DefaultEditToolBehaviour.createEnabledWithAllGeometryLayerBehaviour();
-        enablementBehaviours.addAll(defaults);
-    }
+    helper.add(new AcceptOnDoubleClickBehaviour());
+    helper.done();
+  }
 
-
+  @Override
+  protected void initEnablementBehaviours(List<EnablementBehaviour> enablementBehaviours) {
+    List<EnablementBehaviour> defaults =
+        DefaultEditToolBehaviour.createEnabledWithAllGeometryLayerBehaviour();
+    enablementBehaviours.addAll(defaults);
+  }
 }

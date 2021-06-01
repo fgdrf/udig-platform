@@ -15,32 +15,34 @@ import org.opengis.filter.spatial.DWithin;
 
 /**
  * AdaptingFilter that implements DWithin interface.
- * 
+ *
  * @author Jody
  * @since 1.1.0
  * @version 1.2.2
  */
-class AdaptingDWithin extends AdaptingFilter<DWithin> implements DWithin{
+class AdaptingDWithin extends AdaptingFilter<DWithin> implements DWithin {
 
-    AdaptingDWithin( DWithin filter ) {
-        super(filter);
-    }
-    public double getDistance() {
-        return wrapped.getDistance();
-    }
+  AdaptingDWithin(DWithin filter) {
+    super(filter);
+  }
 
-    public String getDistanceUnits() {
-        return wrapped.getDistanceUnits();
-    }
+  public double getDistance() {
+    return wrapped.getDistance();
+  }
 
-    public Expression getExpression1() {
-        return wrapped.getExpression1();
-    }
+  public String getDistanceUnits() {
+    return wrapped.getDistanceUnits();
+  }
 
-    public Expression getExpression2() {
-        return wrapped.getExpression2();
-    }
-    public MatchAction getMatchAction() {
-        return wrapped.getMatchAction();
-    }
+  public Expression getExpression1() {
+    return wrapped.getExpression1();
+  }
+
+  public Expression getExpression2() {
+    return wrapped.getExpression2();
+  }
+
+  public MatchAction getMatchAction() {
+    return wrapped.getMatchAction();
+  }
 }

@@ -11,10 +11,10 @@ package org.locationtech.udig.project.internal.render;
 
 /**
  * Interface for renderers that wrap other renderers in order to extend their functionality.
- * 
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public interface RendererDecorator {
-    Renderer getRenderer();
+  Renderer getRenderer();
 }

@@ -14,22 +14,23 @@ package org.locationtech.udig.catalog.mysql.internal;
 import org.eclipse.osgi.util.NLS;
 
 public class Messages extends NLS {
-	private static final String BUNDLE_NAME = "org.locationtech.udig.catalog.mysql.internal.messages"; //$NON-NLS-1$
+  private static final String BUNDLE_NAME =
+      "org.locationtech.udig.catalog.mysql.internal.messages"; //$NON-NLS-1$
 
-	public static String MySQLServiceExtension_badURL;
+  public static String MySQLServiceExtension_badURL;
 
-    public static String MySQLWizardPage_0;
-	public static String MySQLWizardPage_title;
-	public static String MySQLWizardPage_button_looseBBox_tooltip;
-	public static String MySQLWizardPage_button_looseBBox_text;
-	public static String MySQLWizardPage_button_wkb_tooltip;
-	public static String MySQLWizardPage_button_wkb_text;
-	public static String MySQLGeoResource_error_layer_bounds;
-	static {
-		// initialize resource bundle
-		NLS.initializeMessages(BUNDLE_NAME, Messages.class);
-	}
+  public static String MySQLWizardPage_0;
+  public static String MySQLWizardPage_title;
+  public static String MySQLWizardPage_button_looseBBox_tooltip;
+  public static String MySQLWizardPage_button_looseBBox_text;
+  public static String MySQLWizardPage_button_wkb_tooltip;
+  public static String MySQLWizardPage_button_wkb_text;
+  public static String MySQLGeoResource_error_layer_bounds;
 
-	private Messages() {
-	}
+  static {
+    // initialize resource bundle
+    NLS.initializeMessages(BUNDLE_NAME, Messages.class);
+  }
+
+  private Messages() {}
 }

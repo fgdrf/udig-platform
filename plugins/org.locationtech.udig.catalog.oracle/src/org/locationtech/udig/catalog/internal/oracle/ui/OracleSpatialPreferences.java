@@ -11,66 +11,65 @@
  */
 package org.locationtech.udig.catalog.internal.oracle.ui;
 
-
 import java.net.URL;
-
-import org.locationtech.udig.catalog.internal.oracle.OracleServiceExtension;
-import org.locationtech.udig.catalog.oracle.internal.Messages;
-import org.locationtech.udig.catalog.ui.preferences.AbstractProprietaryJarPreferencePage;
-
 import org.eclipse.core.runtime.Platform;
 import org.eclipse.jface.resource.ImageDescriptor;
 import org.eclipse.ui.IWorkbenchPreferencePage;
 import org.geotools.data.oracle.OracleNGDataStoreFactory;
+import org.locationtech.udig.catalog.internal.oracle.OracleServiceExtension;
+import org.locationtech.udig.catalog.oracle.internal.Messages;
+import org.locationtech.udig.catalog.ui.preferences.AbstractProprietaryJarPreferencePage;
 
 /**
  * Oracle Database wizard page allowing people to install the correct drivers.
+ *
  * @author jones
  */
-public class OracleSpatialPreferences extends AbstractProprietaryJarPreferencePage implements IWorkbenchPreferencePage {
-    /**
-     * @param title
-     * @param image
-     */
-    public OracleSpatialPreferences() {
-        super(Messages.OraclePreferences_title); 
-    }
+public class OracleSpatialPreferences extends AbstractProprietaryJarPreferencePage
+    implements IWorkbenchPreferencePage {
+  /**
+   * @param title
+   * @param image
+   */
+  public OracleSpatialPreferences() {
+    super(Messages.OraclePreferences_title);
+  }
 
-    public OracleSpatialPreferences( String file ) {
-        super(file);
-    }
+  public OracleSpatialPreferences(String file) {
+    super(file);
+  }
 
-    public OracleSpatialPreferences( String file, ImageDescriptor desc ) {
-        super(file, desc);
-    }
+  public OracleSpatialPreferences(String file, ImageDescriptor desc) {
+    super(file, desc);
+  }
 
-    protected String getDriverLabel(int index) {
-        return Messages.OraclePreferences_driverLabel;
-    }
+  protected String getDriverLabel(int index) {
+    return Messages.OraclePreferences_driverLabel;
+  }
 
-    @Override
-    protected String getDefaultJarName(int index) {
-        return "oracle-driver.jar"; //$NON-NLS-1$
-    }
+  @Override
+  protected String getDefaultJarName(int index) {
+    return "oracle-driver.jar"; //$NON-NLS-1$
+  }
 
-    @Override
-    protected boolean installed() {
-        return isInstalled();
-    }
-    
-    public static boolean isInstalled() {
-        OracleNGDataStoreFactory factory = OracleServiceExtension.getFactory();
-        return factory != null && factory.isAvailable();
-    }
+  @Override
+  protected boolean installed() {
+    return isInstalled();
+  }
 
-    @Override
-    protected int getRequiredJarsCount() {
-        return 1;
-    }
+  public static boolean isInstalled() {
+    OracleNGDataStoreFactory factory = OracleServiceExtension.getFactory();
+    return factory != null && factory.isAvailable();
+  }
 
-    @Override
-    protected URL getLibsURL() {
-        return Platform.getBundle("org.locationtech.udig.libs.oracle").getEntry("/libs"); //$NON-NLS-1$ //$NON-NLS-2$
-    }
+  @Override
+  protected int getRequiredJarsCount() {
+    return 1;
+  }
 
+  @Override
+  protected URL getLibsURL() {
+    return Platform.getBundle("org.locationtech.udig.libs.oracle")
+        .getEntry("/libs"); // $NON-NLS-1$ //$NON-NLS-2$
+  }
 }

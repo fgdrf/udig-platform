@@ -12,37 +12,31 @@ package org.locationtech.udig.project.ui.tool;
 import org.eclipse.core.commands.AbstractHandler;
 
 /**
- * A convenience class. 
- * 
+ * A convenience class.
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public abstract class AbstractToolCommandHandler extends AbstractHandler implements IToolHandler {
 
-    private String currentCommandId;
-    private Tool currentTool;
+  private String currentCommandId;
+  private Tool currentTool;
 
-    public void setTool( Tool tool ) {
-        this.currentTool=tool;
-    }
+  public void setTool(Tool tool) {
+    this.currentTool = tool;
+  }
 
-    public void setCurrentCommandId( String currentCommandId ) {
-        this.currentCommandId=currentCommandId;
-    }
+  public void setCurrentCommandId(String currentCommandId) {
+    this.currentCommandId = currentCommandId;
+  }
 
-    /**
-     * @return Returns the currentTool.
-     */
-    public Tool getCurrentTool() {
-        return currentTool;
-    }
+  /** @return Returns the currentTool. */
+  public Tool getCurrentTool() {
+    return currentTool;
+  }
 
-    /**
-     * @return Returns the currentCommandId.
-     */
-    public String getCurrentCommandId() {
-        return currentCommandId;
-    }
-
-
+  /** @return Returns the currentCommandId. */
+  public String getCurrentCommandId() {
+    return currentCommandId;
+  }
 }

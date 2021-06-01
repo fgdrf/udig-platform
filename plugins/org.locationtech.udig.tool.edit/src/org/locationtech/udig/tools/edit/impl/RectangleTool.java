@@ -14,7 +14,12 @@ import java.awt.geom.AffineTransform;
 import java.awt.geom.GeneralPath;
 import java.util.List;
 import java.util.Set;
-
+import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.geom.LineString;
+import org.locationtech.jts.geom.LinearRing;
+import org.locationtech.jts.geom.MultiLineString;
+import org.locationtech.jts.geom.MultiPolygon;
+import org.locationtech.jts.geom.Polygon;
 import org.locationtech.udig.tools.edit.AbstractEditTool;
 import org.locationtech.udig.tools.edit.Activator;
 import org.locationtech.udig.tools.edit.Behaviour;
@@ -26,82 +31,84 @@ import org.locationtech.udig.tools.edit.activator.EditStateListenerActivator;
 import org.locationtech.udig.tools.edit.activator.ResetHandlerActivator;
 import org.locationtech.udig.tools.edit.activator.SetRenderingFilter;
 import org.locationtech.udig.tools.edit.behaviour.CreateShapeBehaviour;
-import org.locationtech.udig.tools.edit.behaviour.DefaultCancelBehaviour;
 import org.locationtech.udig.tools.edit.behaviour.CreateShapeBehaviour.ShapeFactory;
+import org.locationtech.udig.tools.edit.behaviour.DefaultCancelBehaviour;
 import org.locationtech.udig.tools.edit.behaviour.accept.AcceptChangesBehaviour;
 import org.locationtech.udig.tools.edit.enablement.ValidToolDetectionActivator;
 import org.locationtech.udig.tools.edit.enablement.WithinLegalLayerBoundsBehaviour;
 import org.locationtech.udig.tools.edit.support.ShapeType;
 
-import org.locationtech.jts.geom.Geometry;
-import org.locationtech.jts.geom.LineString;
-import org.locationtech.jts.geom.LinearRing;
-import org.locationtech.jts.geom.MultiLineString;
-import org.locationtech.jts.geom.MultiPolygon;
-import org.locationtech.jts.geom.Polygon;
-
 /**
  * Tool for drawing and resizing rectangles.
- * 
+ *
  * @author jones
  * @since 1.1.0
  */
 public class RectangleTool extends AbstractEditTool {
-    @Override
-    protected void initEnablementBehaviours( List<EnablementBehaviour> helper ) {
-        helper.add(new WithinLegalLayerBoundsBehaviour());
-        helper.add(new ValidToolDetectionActivator(new Class[]{Geometry.class, MultiLineString.class, 
-                LineString.class, LinearRing.class, Polygon.class, MultiPolygon.class}));
-    }
+  @Override
+  protected void initEnablementBehaviours(List<EnablementBehaviour> helper) {
+    helper.add(new WithinLegalLayerBoundsBehaviour());
+    helper.add(
+        new ValidToolDetectionActivator(
+            new Class[] {
+              Geometry.class,
+              MultiLineString.class,
+              LineString.class,
+              LinearRing.class,
+              Polygon.class,
+              MultiPolygon.class
+            }));
+  }
 
-    @Override
-    protected void initActivators( Set<Activator> activators ) {
-        activators.add(new EditStateListenerActivator());
-        activators.add(new ResetHandlerActivator());
-        activators.add(new SetRenderingFilter());
-        activators.add(new ClearCurrentSelectionActivator());
-    }
+  @Override
+  protected void initActivators(Set<Activator> activators) {
+    activators.add(new EditStateListenerActivator());
+    activators.add(new ResetHandlerActivator());
+    activators.add(new SetRenderingFilter());
+    activators.add(new ClearCurrentSelectionActivator());
+  }
 
-    @Override
-    protected void initAcceptBehaviours( List<Behaviour> acceptBehaviours ) {
-        acceptBehaviours.add( new AcceptChangesBehaviour(Polygon.class, true){
-            @Override
-            public boolean isValid( EditToolHandler handler ) {
-                return super.isValid(handler) && handler.getCurrentGeom().getShapeType()==ShapeType.POLYGON;
-            }
+  @Override
+  protected void initAcceptBehaviours(List<Behaviour> acceptBehaviours) {
+    acceptBehaviours.add(
+        new AcceptChangesBehaviour(Polygon.class, true) {
+          @Override
+          public boolean isValid(EditToolHandler handler) {
+            return super.isValid(handler)
+                && handler.getCurrentGeom().getShapeType() == ShapeType.POLYGON;
+          }
         });
-        acceptBehaviours.add( new AcceptChangesBehaviour(LinearRing.class, true){
-            @Override
-            public boolean isValid( EditToolHandler handler ) {
-                return super.isValid(handler) && handler.getCurrentGeom().getShapeType()==ShapeType.LINE;
-            }
+    acceptBehaviours.add(
+        new AcceptChangesBehaviour(LinearRing.class, true) {
+          @Override
+          public boolean isValid(EditToolHandler handler) {
+            return super.isValid(handler)
+                && handler.getCurrentGeom().getShapeType() == ShapeType.LINE;
+          }
         });
-        
-    }
+  }
 
-    @Override
-    protected void initCancelBehaviours( List<Behaviour> cancelBehaviours ) {
-        cancelBehaviours.add(new DefaultCancelBehaviour());
-    }
+  @Override
+  protected void initCancelBehaviours(List<Behaviour> cancelBehaviours) {
+    cancelBehaviours.add(new DefaultCancelBehaviour());
+  }
 
-    @Override
-    protected void initEventBehaviours( EditToolConfigurationHelper helper ) {
+  @Override
+  protected void initEventBehaviours(EditToolConfigurationHelper helper) {
 
-        helper.add(new CreateShapeBehaviour(getShapeFactory()));
-        helper.done();
-    }
+    helper.add(new CreateShapeBehaviour(getShapeFactory()));
+    helper.done();
+  }
 
-    protected ShapeFactory getShapeFactory() {
-        return new CreateShapeBehaviour.ShapeFactory(){
+  protected ShapeFactory getShapeFactory() {
+    return new CreateShapeBehaviour.ShapeFactory() {
 
-            @Override
-            public GeneralPath create(int width, int height) {
-                GeneralPath path=new GeneralPath();
-                path.append(new Rectangle(width, height).getPathIterator(new AffineTransform()), false);
-                return path;
-            }
-            
-        };
-    }
-
+      @Override
+      public GeneralPath create(int width, int height) {
+        GeneralPath path = new GeneralPath();
+        path.append(new Rectangle(width, height).getPathIterator(new AffineTransform()), false);
+        return path;
+      }
+    };
+  }
 }

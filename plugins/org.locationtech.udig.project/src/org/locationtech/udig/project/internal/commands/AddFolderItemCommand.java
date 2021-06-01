@@ -9,61 +9,55 @@
  */
 package org.locationtech.udig.project.internal.commands;
 
+import org.eclipse.core.runtime.IProgressMonitor;
 import org.locationtech.udig.project.command.AbstractCommand;
 import org.locationtech.udig.project.command.UndoableMapCommand;
 import org.locationtech.udig.project.internal.Folder;
 import org.locationtech.udig.project.internal.Messages;
 
-import org.eclipse.core.runtime.IProgressMonitor;
-
 /**
  * Adds a Folder item to the map. More specifically, adds a Folder item into the LegendItem list of
  * the map.
- * 
+ *
  * @author Naz Chan (LISAsoft)
  * @since 1.3.1
  */
 public class AddFolderItemCommand extends AbstractCommand implements UndoableMapCommand {
 
-    /**
-     * Default folder insert position.
-     */
-    private static final int POSITION = 0;
-    
-    /**
-     * Folder to be added
-     */
-    private Folder folder;
-    
-    /**
-     * Creates an add folder command.
-     * @param folder
-     */
-    public AddFolderItemCommand (Folder folder) {
-        this.folder = folder;
-    }
-    
-    @Override
-    public String getName() {
-        return Messages.AddFolderItemCommand_Name;
-    }
+  /** Default folder insert position. */
+  private static final int POSITION = 0;
 
-    @Override
-    public void run( IProgressMonitor monitor ) throws Exception {
-        if (folder != null) {
-            getMap().getLegend().add(POSITION, folder);
-            //TODO - Save currently selected item
-            //TODO - Select folder as currently selected item
-        }
-    }
+  /** Folder to be added */
+  private Folder folder;
 
-    @Override
-    public void rollback( IProgressMonitor monitor ) throws Exception {
-        if (folder != null) {
-            getMap().getLegend().remove(folder);
-            //TODO - Restore currently selected item
-        }
-    }
+  /**
+   * Creates an add folder command.
+   *
+   * @param folder
+   */
+  public AddFolderItemCommand(Folder folder) {
+    this.folder = folder;
+  }
 
+  @Override
+  public String getName() {
+    return Messages.AddFolderItemCommand_Name;
+  }
+
+  @Override
+  public void run(IProgressMonitor monitor) throws Exception {
+    if (folder != null) {
+      getMap().getLegend().add(POSITION, folder);
+      // TODO - Save currently selected item
+      // TODO - Select folder as currently selected item
+    }
+  }
+
+  @Override
+  public void rollback(IProgressMonitor monitor) throws Exception {
+    if (folder != null) {
+      getMap().getLegend().remove(folder);
+      // TODO - Restore currently selected item
+    }
+  }
 }
-

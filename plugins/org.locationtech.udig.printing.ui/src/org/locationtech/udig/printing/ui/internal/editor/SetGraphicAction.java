@@ -10,71 +10,70 @@
 package org.locationtech.udig.printing.ui.internal.editor;
 
 import java.util.List;
-
+import org.eclipse.gef.commands.Command;
+import org.eclipse.jface.window.Window;
+import org.eclipse.swt.widgets.Display;
 import org.locationtech.udig.mapgraphic.MapGraphicChooserDialog;
 import org.locationtech.udig.mapgraphic.internal.MapGraphicResource;
 import org.locationtech.udig.printing.model.impl.MapGraphicBoxPrinter;
 import org.locationtech.udig.printing.ui.IBoxEditAction;
 import org.locationtech.udig.printing.ui.internal.editor.parts.BoxPart;
 
-import org.eclipse.gef.commands.Command;
-import org.eclipse.jface.window.Window;
-import org.eclipse.swt.widgets.Display;
-
 /**
  * Changes the MapGraphic within the MapGraphic Box
+ *
  * @author jesse
  * @since 1.1.0
  */
 public class SetGraphicAction implements IBoxEditAction {
 
-    private BoxPart owner;
-    private MapGraphicResource graphic;
+  private BoxPart owner;
+  private MapGraphicResource graphic;
 
-    public Command getCommand() {
-        final MapGraphicResource newGraphic = graphic;
-        graphic = null;
-        final MapGraphicBoxPrinter boxPrinter = getBoxPrinter();
-        final MapGraphicResource old = boxPrinter.getMapGraphic();
-        
-        return new Command(){
-            @Override
-            public void execute() {
-                boxPrinter.setMapGraphic(newGraphic);
-            }
-            
-            @Override
-            public void undo() {
-                boxPrinter.setMapGraphic(old);
-            }
-        };
-    }
+  public Command getCommand() {
+    final MapGraphicResource newGraphic = graphic;
+    graphic = null;
+    final MapGraphicBoxPrinter boxPrinter = getBoxPrinter();
+    final MapGraphicResource old = boxPrinter.getMapGraphic();
 
-    public void init( BoxPart owner ) {
-        this.owner = owner;
-    }
+    return new Command() {
+      @Override
+      public void execute() {
+        boxPrinter.setMapGraphic(newGraphic);
+      }
 
-    public boolean isDone() {
-        return graphic!=null;
-    }
+      @Override
+      public void undo() {
+        boxPrinter.setMapGraphic(old);
+      }
+    };
+  }
 
-    public void perform() {
-        graphic = null;
-        MapGraphicChooserDialog dialog = new MapGraphicChooserDialog(Display.getCurrent().getActiveShell(), false);
-        dialog.setBlockOnOpen(true);
-        
-        dialog.open();
-        
-        if( dialog.getReturnCode() == Window.OK ){
-            List<MapGraphicResource> selectedResources = dialog.getSelectedResources();
-            if( selectedResources!=null && !selectedResources.isEmpty()){
-                this.graphic = selectedResources.get(0);
-            }
-        }
-    }
-    
-    private MapGraphicBoxPrinter getBoxPrinter(){
-        return (MapGraphicBoxPrinter) owner.getBoxPrinter();
-    }
+  public void init(BoxPart owner) {
+    this.owner = owner;
+  }
 
+  public boolean isDone() {
+    return graphic != null;
+  }
+
+  public void perform() {
+    graphic = null;
+    MapGraphicChooserDialog dialog =
+        new MapGraphicChooserDialog(Display.getCurrent().getActiveShell(), false);
+    dialog.setBlockOnOpen(true);
+
+    dialog.open();
+
+    if (dialog.getReturnCode() == Window.OK) {
+      List<MapGraphicResource> selectedResources = dialog.getSelectedResources();
+      if (selectedResources != null && !selectedResources.isEmpty()) {
+        this.graphic = selectedResources.get(0);
+      }
+    }
+  }
+
+  private MapGraphicBoxPrinter getBoxPrinter() {
+    return (MapGraphicBoxPrinter) owner.getBoxPrinter();
+  }
 }

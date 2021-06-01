@@ -13,16 +13,19 @@ import org.eclipse.core.runtime.IProgressMonitor;
 
 /**
  * Parameter Object for notifying loading listeners
+ *
  * @author Jesse
  * @since 1.1.0
  */
 class LoadingEvent {
-    final boolean canceled;
-    final IProgressMonitor monitor;
-    final boolean loading;
-    public LoadingEvent( final boolean canceled, final IProgressMonitor monitor, final boolean loading ) {
-        this.canceled = canceled;
-        this.monitor = monitor;
-        this.loading = loading;
-    }
+  final boolean canceled;
+  final IProgressMonitor monitor;
+  final boolean loading;
+
+  public LoadingEvent(
+      final boolean canceled, final IProgressMonitor monitor, final boolean loading) {
+    this.canceled = canceled;
+    this.monitor = monitor;
+    this.loading = loading;
+  }
 }

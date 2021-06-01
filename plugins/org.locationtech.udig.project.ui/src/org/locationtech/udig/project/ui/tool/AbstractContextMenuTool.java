@@ -11,10 +11,9 @@ package org.locationtech.udig.project.ui.tool;
 
 /**
  * Old 1.0.5 class replaced by SimpleTool
+ *
  * @author Jesse
  * @since 1.1.0
- * @deprecated just for backwards compatibility.  use SimpleTool
+ * @deprecated just for backwards compatibility. use SimpleTool
  */
-public abstract class AbstractContextMenuTool extends SimpleTool {
-
-}
+public abstract class AbstractContextMenuTool extends SimpleTool {}

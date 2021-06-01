@@ -16,17 +16,16 @@ import org.osgi.service.prefs.Preferences;
 
 /**
  * Fill in the default value for our navigation tool preferences.
- * 
+ *
  * @author Jody Garnett (LISAsoft)
  * @since 1.2.3
  */
 public class NavigationPreferenceInitializer extends AbstractPreferenceInitializer {
 
-    @Override
-    public void initializeDefaultPreferences() {
-        Preferences node = DefaultScope.INSTANCE.getNode(ToolsPlugin.ID);
-        node.putBoolean(NavigationToolPreferencePage.SCALE,false);
-        node.putBoolean(NavigationToolPreferencePage.TILED,false);
-    }
-
+  @Override
+  public void initializeDefaultPreferences() {
+    Preferences node = DefaultScope.INSTANCE.getNode(ToolsPlugin.ID);
+    node.putBoolean(NavigationToolPreferencePage.SCALE, false);
+    node.putBoolean(NavigationToolPreferencePage.TILED, false);
+  }
 }

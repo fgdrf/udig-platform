@@ -11,37 +11,34 @@ package org.locationtech.udig.document.model;
 
 import java.io.File;
 import java.io.IOException;
-
 import org.apache.commons.io.FileUtils;
-
 import org.locationtech.udig.catalog.document.IAttachment;
 import org.locationtech.udig.catalog.document.IDocumentSource.DocumentInfo;
 
 /**
  * Document model for attachment file documents.
- * 
+ *
  * @author Naz Chan
  */
 public class FileAttachmentDocument extends FileLinkedDocument implements IAttachment {
 
-    public FileAttachmentDocument(DocumentInfo info) {
-        super(info);
-    }
- 
-    @Override
-    public boolean saveAs(File newfile) {
-        try {
-            FileUtils.copyFile(file, newfile);
-            return true;
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-        return false;
-    }
+  public FileAttachmentDocument(DocumentInfo info) {
+    super(info);
+  }
 
-    @Override
-    public Type getType() {
-        return Type.ATTACHMENT;
+  @Override
+  public boolean saveAs(File newfile) {
+    try {
+      FileUtils.copyFile(file, newfile);
+      return true;
+    } catch (IOException e) {
+      e.printStackTrace();
     }
-    
+    return false;
+  }
+
+  @Override
+  public Type getType() {
+    return Type.ATTACHMENT;
+  }
 }

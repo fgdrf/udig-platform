@@ -14,6 +14,7 @@ import org.geotools.data.simple.SimpleFeatureCollection;
 import org.geotools.data.simple.SimpleFeatureIterator;
 import org.geotools.feature.FeatureCollection;
 import org.geotools.geometry.jts.JTS;
+import org.locationtech.jts.geom.Geometry;
 import org.locationtech.udig.catalog.ui.internal.Messages;
 import org.locationtech.udig.ui.ProgressFeatureCollection;
 import org.opengis.feature.simple.SimpleFeature;
@@ -23,89 +24,92 @@ import org.opengis.feature.type.Name;
 import org.opengis.referencing.operation.MathTransform;
 import org.opengis.referencing.operation.TransformException;
 
-import org.locationtech.jts.geom.Geometry;
-
 /**
- * Reprojects the features that as they are read from the collection.  The features are read only so don't try to attempt to 
- * set any values on the features.
- * 
+ * Reprojects the features that as they are read from the collection. The features are read only so
+ * don't try to attempt to set any values on the features.
+ *
  * @author Jesse
  * @since 1.1.0
  */
 public class ReprojectingFeatureCollection extends ProgressFeatureCollection
-        implements
-        FeatureCollection<SimpleFeatureType, SimpleFeature> {
+    implements FeatureCollection<SimpleFeatureType, SimpleFeature> {
 
-    private SimpleFeatureType featureType;
-    private MathTransform mt;
+  private SimpleFeatureType featureType;
+  private MathTransform mt;
 
-    /**
-     * new instance
-     * @param delegate the feature collection to transform
-     * @param monitor the monitor to update
-     * @param featureType the featureType of the <em>final</em> featureType.  Which means that the default geometry attribute 
-     * type declares the projection <em>after</em> the transformation.
-     * @param mt
-     */
-    public ReprojectingFeatureCollection( 
-            SimpleFeatureCollection delegate, IProgressMonitor monitor, 
-            SimpleFeatureType SimplefeatureType, MathTransform mt ) {
-        super(delegate, monitor);
-        this.mt=mt;
-        this.featureType=SimplefeatureType;
+  /**
+   * new instance
+   *
+   * @param delegate the feature collection to transform
+   * @param monitor the monitor to update
+   * @param featureType the featureType of the <em>final</em> featureType. Which means that the
+   *     default geometry attribute type declares the projection <em>after</em> the transformation.
+   * @param mt
+   */
+  public ReprojectingFeatureCollection(
+      SimpleFeatureCollection delegate,
+      IProgressMonitor monitor,
+      SimpleFeatureType SimplefeatureType,
+      MathTransform mt) {
+    super(delegate, monitor);
+    this.mt = mt;
+    this.featureType = SimplefeatureType;
+  }
+
+  @Override
+  public SimpleFeatureIterator features() {
+
+    final SimpleFeatureIterator iterator = delegate.features();
+
+    if (size == -1) {
+      size = delegate.size();
+      monitor.beginTask(delegate.getID(), size);
     }
-    
-    @Override
-    public SimpleFeatureIterator features() {
-        
-        final SimpleFeatureIterator iterator = delegate.features();
-        
-        if( size == -1 ){
-            size = delegate.size();
-            monitor.beginTask(delegate.getID(), size );
+    return new SimpleFeatureIterator() {
+      int index = 0;
+      private FeatureWrapper feature;
+
+      public boolean hasNext() {
+        while (feature == null) {
+          if (!iterator.hasNext()) return false;
+          SimpleFeature next = iterator.next();
+          if (next == null) continue;
+          Geometry geometry = (Geometry) next.getDefaultGeometry();
+          if (geometry != null) {
+            try {
+              geometry = JTS.transform(geometry, mt);
+            } catch (TransformException e) {
+              throw (RuntimeException)
+                  new RuntimeException(
+                          Messages.ReprojectingFeatureCollection_transformationError + next.getID())
+                      .initCause(e);
+            }
+          }
+          GeometryDescriptor defaultGeometry2 = featureType.getGeometryDescriptor();
+          Name name = defaultGeometry2.getName();
+          String localPart = name.getLocalPart();
+          feature =
+              new FeatureWrapper(
+                  next, featureType, new Geometry[] {geometry}, new String[] {localPart});
         }
-        return new SimpleFeatureIterator(){
-            int index = 0;
-            private FeatureWrapper feature;
-            public boolean hasNext() {
-                while( feature == null ) {
-                    if( !iterator.hasNext() )
-                        return false;
-                    SimpleFeature next = iterator.next();
-                    if( next==null )
-                        continue;
-                    Geometry geometry = (Geometry) next.getDefaultGeometry();
-                    if( geometry!=null ){
-                            try {
-                                geometry = JTS.transform(geometry, mt);
-                            } catch (TransformException e) {
-                                throw (RuntimeException) new RuntimeException(
-                                        Messages.ReprojectingFeatureCollection_transformationError + next.getID()).initCause(e);
-                            }
-                    }
-                    GeometryDescriptor defaultGeometry2 = featureType.getGeometryDescriptor();
-                    Name name = defaultGeometry2.getName();
-                    String localPart = name.getLocalPart();
-                    feature = new FeatureWrapper(next, featureType, new Geometry[]{geometry}, 
-                                new String[]{ localPart});
-                }
-                return feature!=null;
-            }
-            public SimpleFeature next() {
-                index++;
-                if( index > progress){
-                    progress = index;
-                    monitor.worked(1);
-                }
-                FeatureWrapper tmp = feature;
-                feature=null;
-                return tmp;
-            }
-            public void close() {
-                monitor.done();
-                iterator.close();                
-            }            
-        };
-    }
+        return feature != null;
+      }
 
+      public SimpleFeature next() {
+        index++;
+        if (index > progress) {
+          progress = index;
+          monitor.worked(1);
+        }
+        FeatureWrapper tmp = feature;
+        feature = null;
+        return tmp;
+      }
+
+      public void close() {
+        monitor.done();
+        iterator.close();
+      }
+    };
+  }
 }

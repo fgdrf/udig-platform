@@ -15,20 +15,19 @@ import com.lowagie.text.PageSize;
 import com.lowagie.text.Rectangle;
 
 /**
- * Implementation of an letter size Template in landscape mode. 
- * 
+ * Implementation of an letter size Template in landscape mode.
+ *
  * @author Andrea Antonello (www.hydrologis.com)
  */
 public class LetterLandscapeTemplate extends AbstractPrinterPageTemplate {
 
-    protected Rectangle getPaperSize() {
-        Rectangle letter = PageSize.LETTER;
-        Rectangle letterLandscape = new Rectangle(0f, 0f, letter.getHeight(), letter.getWidth());
-        return letterLandscape;
-    }
+  protected Rectangle getPaperSize() {
+    Rectangle letter = PageSize.LETTER;
+    Rectangle letterLandscape = new Rectangle(0f, 0f, letter.getHeight(), letter.getWidth());
+    return letterLandscape;
+  }
 
-    public String getAbbreviation() {
-        return "LetL";
-    }
-
+  public String getAbbreviation() {
+    return "LetL";
+  }
 }

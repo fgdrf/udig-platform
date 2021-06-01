@@ -10,7 +10,6 @@
 package org.locationtech.udig.project.ui.internal.commands.draw;
 
 import java.util.List;
-
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.locationtech.udig.project.command.AbstractCommand;
 import org.locationtech.udig.project.command.UndoableMapCommand;
@@ -21,39 +20,39 @@ import org.locationtech.udig.project.ui.internal.Messages;
 
 /**
  * Stops an animation on run and starts it on rollback.
- * 
+ *
  * @author jones
  * @since 1.1.0
  */
 public class StartAnimationCommand extends AbstractCommand implements UndoableMapCommand {
 
-    private List<IAnimation> animations;
-    private IMapDisplay display;
+  private List<IAnimation> animations;
+  private IMapDisplay display;
 
-    /**
-     * New instance
-     * @param animations animations to run.
-     */
-    public StartAnimationCommand( IMapDisplay display, List<IAnimation> animations ) {
-        this.animations=animations;
-        this.display=display;
+  /**
+   * New instance
+   *
+   * @param animations animations to run.
+   */
+  public StartAnimationCommand(IMapDisplay display, List<IAnimation> animations) {
+    this.animations = animations;
+    this.display = display;
+  }
+
+  public void run(IProgressMonitor monitor) throws Exception {
+    for (IAnimation anim : animations) {
+      anim.setValid(true);
+      AnimationUpdater.runTimer(display, anim);
     }
+  }
 
-    public void run( IProgressMonitor monitor ) throws Exception {
-        for( IAnimation anim : animations ) {
-            anim.setValid(true);            
-            AnimationUpdater.runTimer(display, anim);
-        }
+  public void rollback(IProgressMonitor monitor) throws Exception {
+    for (IAnimation anim : animations) {
+      anim.setValid(false);
     }
+  }
 
-    public void rollback( IProgressMonitor monitor ) throws Exception {
-        for( IAnimation anim : animations ) {
-            anim.setValid(false);            
-        }
-    }
-
-    public String getName() {
-        return Messages.StartAnimationCommand_name; 
-    }
-
+  public String getName() {
+    return Messages.StartAnimationCommand_name;
+  }
 }

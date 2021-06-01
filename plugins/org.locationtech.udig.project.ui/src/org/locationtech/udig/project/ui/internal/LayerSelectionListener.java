@@ -14,7 +14,6 @@ package org.locationtech.udig.project.ui.internal;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
-
 import org.eclipse.jface.viewers.ISelection;
 import org.eclipse.jface.viewers.IStructuredSelection;
 import org.eclipse.ui.ISelectionListener;
@@ -26,34 +25,32 @@ import org.locationtech.udig.project.internal.Layer;
  * @since 0.6.0
  */
 public class LayerSelectionListener implements ISelectionListener {
-    private Callback callback;
-    public static interface Callback {
-        public void callback( List<Layer> layers );
-    }
+  private Callback callback;
 
-    /**
-     * Construct <code>LayerSelectionListener</code>.
-     * 
-     * @param callback The callback used when a layer or layers have been added.
-     */
-    public LayerSelectionListener( Callback callback ) {
-        this.callback = callback;
-    }
-    /**
-     * @see org.eclipse.ui.ISelectionListener#selectionChanged(org.eclipse.ui.IWorkbenchPart,
-     *      org.eclipse.jface.viewers.ISelection)
-     */
-    public void selectionChanged( IWorkbenchPart part, ISelection selection ) {
-        if (selection instanceof IStructuredSelection) {
-            List<Layer> layers = new ArrayList<Layer>();
-            for( Iterator iter = ((IStructuredSelection) selection).iterator(); iter.hasNext(); ) {
-                Object obj = iter.next();
-                if (obj instanceof Layer)
-                    layers.add((Layer) obj);
-            }
-            if (!layers.isEmpty())
-                callback.callback(layers);
-        }
-    }
+  public static interface Callback {
+    public void callback(List<Layer> layers);
+  }
 
+  /**
+   * Construct <code>LayerSelectionListener</code>.
+   *
+   * @param callback The callback used when a layer or layers have been added.
+   */
+  public LayerSelectionListener(Callback callback) {
+    this.callback = callback;
+  }
+  /**
+   * @see org.eclipse.ui.ISelectionListener#selectionChanged(org.eclipse.ui.IWorkbenchPart,
+   *     org.eclipse.jface.viewers.ISelection)
+   */
+  public void selectionChanged(IWorkbenchPart part, ISelection selection) {
+    if (selection instanceof IStructuredSelection) {
+      List<Layer> layers = new ArrayList<Layer>();
+      for (Iterator iter = ((IStructuredSelection) selection).iterator(); iter.hasNext(); ) {
+        Object obj = iter.next();
+        if (obj instanceof Layer) layers.add((Layer) obj);
+      }
+      if (!layers.isEmpty()) callback.callback(layers);
+    }
+  }
 }

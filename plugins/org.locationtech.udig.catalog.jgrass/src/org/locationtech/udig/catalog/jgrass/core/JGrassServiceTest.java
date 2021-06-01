@@ -1,6 +1,6 @@
 /*
  * uDig - User Friendly Desktop Internet GIS client
- * (C) HydroloGIS - www.hydrologis.com 
+ * (C) HydroloGIS - www.hydrologis.com
  *
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License v1.0
@@ -9,22 +9,22 @@
  */
 package org.locationtech.udig.catalog.jgrass.core;
 
-//package eu.hydrologis.udig.catalog.internal.jgrass;
+// package eu.hydrologis.udig.catalog.internal.jgrass;
 //
-//import java.io.IOException;
-//import java.net.URL;
-//import java.util.List;
+// import java.io.IOException;
+// import java.net.URL;
+// import java.util.List;
 //
-//import junit.framework.TestCase;
-//import org.locationtech.udig.catalog.CatalogPlugin;
-//import org.locationtech.udig.catalog.IGeoResourceInfo;
-//import org.locationtech.udig.catalog.IResolve;
-//import org.locationtech.udig.catalog.IService;
-//import org.locationtech.udig.catalog.IServiceFactory;
+// import junit.framework.TestCase;
+// import org.locationtech.udig.catalog.CatalogPlugin;
+// import org.locationtech.udig.catalog.IGeoResourceInfo;
+// import org.locationtech.udig.catalog.IResolve;
+// import org.locationtech.udig.catalog.IService;
+// import org.locationtech.udig.catalog.IServiceFactory;
 //
-//import org.eclipse.core.runtime.Platform;
+// import org.eclipse.core.runtime.Platform;
 //
-//public class JGrassServiceTest extends TestCase {
+// public class JGrassServiceTest extends TestCase {
 //    @SuppressWarnings("deprecation")
 //    public void testCreateService() {
 //        try {
@@ -102,4 +102,4 @@ package org.locationtech.udig.catalog.jgrass.core;
 //            fail("error creating service");
 //        }
 //    }
-//}
+// }

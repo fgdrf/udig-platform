@@ -11,33 +11,30 @@ package org.locationtech.udig.location;
 
 import java.io.IOException;
 import java.util.List;
-
 import org.apache.xmlrpc.XmlRpcException;
 import org.eclipse.core.runtime.IProgressMonitor;
-import org.opengis.feature.simple.SimpleFeature;
-
 import org.locationtech.jts.geom.Envelope;
+import org.opengis.feature.simple.SimpleFeature;
 
 /**
  * Find a location, using the USG service.
- *  
+ *
  * @author Jody Garnett
  * @since 1.0.0
  */
 public class USGLocation implements Location {
 
-    public List<SimpleFeature> search( String pattern, Envelope bbox, IProgressMonitor monitor )
-            throws IOException {
-        AddressSeeker seek = new AddressSeeker();
-        List<SimpleFeature> stuff;
-        try {
-            stuff = seek.geocode( pattern );
-        } catch (IOException e) {
-            return null;
-        } catch (XmlRpcException e) {
-            return null;
-        }        
-        return stuff;
+  public List<SimpleFeature> search(String pattern, Envelope bbox, IProgressMonitor monitor)
+      throws IOException {
+    AddressSeeker seek = new AddressSeeker();
+    List<SimpleFeature> stuff;
+    try {
+      stuff = seek.geocode(pattern);
+    } catch (IOException e) {
+      return null;
+    } catch (XmlRpcException e) {
+      return null;
     }
-
+    return stuff;
+  }
 }

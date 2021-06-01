@@ -15,20 +15,19 @@ import com.lowagie.text.PageSize;
 import com.lowagie.text.Rectangle;
 
 /**
- * Implementation of an A4 size Template in landscape mode. 
- * 
+ * Implementation of an A4 size Template in landscape mode.
+ *
  * @author Andrea Antonello (www.hydrologis.com)
  */
 public class A4LandscapeTemplate extends AbstractPrinterPageTemplate {
 
-    protected Rectangle getPaperSize() {
-        Rectangle a4 = PageSize.A4;
-        Rectangle a4Landscape = new Rectangle(0f, 0f, a4.getHeight(), a4.getWidth());
-        return a4Landscape;
-    }
+  protected Rectangle getPaperSize() {
+    Rectangle a4 = PageSize.A4;
+    Rectangle a4Landscape = new Rectangle(0f, 0f, a4.getHeight(), a4.getWidth());
+    return a4Landscape;
+  }
 
-    public String getAbbreviation() {
-        return "A4L";
-    }
-
+  public String getAbbreviation() {
+    return "A4L";
+  }
 }

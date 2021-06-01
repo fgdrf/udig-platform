@@ -9,40 +9,41 @@
  */
 package org.locationtech.udig.bookmarks;
 
-import org.locationtech.udig.project.command.NavCommand;
-
 import org.locationtech.udig.bookmarks.internal.command.GotoBookmarkCommand;
+import org.locationtech.udig.project.command.NavCommand;
 
 /**
  * Factory for creating bookmark-related commands
+ *
  * <p>
  *
- * </p>
  * @author cole.markham
  * @since 1.0.0
  */
 public class BookmarkCommandFactory {
-    /**
-     * Creates a new BookmarkCommandFactory object
-     * 
-     * @return a new BookmarkCommandFactory object
-     */
-    public static BookmarkCommandFactory getInstance() {
-        return instance;
-    }
-    private static final BookmarkCommandFactory instance = new BookmarkCommandFactory();
-    private BookmarkCommandFactory(){
-        // no op
-    }
+  /**
+   * Creates a new BookmarkCommandFactory object
+   *
+   * @return a new BookmarkCommandFactory object
+   */
+  public static BookmarkCommandFactory getInstance() {
+    return instance;
+  }
 
-    /**
-     * Creates a new {@linkplain GotoBookmarkCommand}
-     * 
-     * @param target The target bookmark for the new command
-     * @return a new GotoBookmarkCommand object
-     * @see NavCommand
-     */
-    public NavCommand createGotoBookmarkCommand(Bookmark target) {
-        return new GotoBookmarkCommand(target);
-    }
+  private static final BookmarkCommandFactory instance = new BookmarkCommandFactory();
+
+  private BookmarkCommandFactory() {
+    // no op
+  }
+
+  /**
+   * Creates a new {@linkplain GotoBookmarkCommand}
+   *
+   * @param target The target bookmark for the new command
+   * @return a new GotoBookmarkCommand object
+   * @see NavCommand
+   */
+  public NavCommand createGotoBookmarkCommand(Bookmark target) {
+    return new GotoBookmarkCommand(target);
+  }
 }

@@ -11,27 +11,21 @@ package org.locationtech.udig.issues.listeners;
 
 /**
  * The types of change that can happen to a list. Add, remove, save
- * 
+ *
  * @author jones
  * @since 1.0.0
  */
 public enum IssuesListEventType {
 
-    /**
-     * Items were added
-     */
-    ADD,
-    /**
-     * Items were removed
-     */
-    REMOVE,
-    /**
-     * Indicates that an issues in the list has been saved
-     */
-    SAVE,
-    /**
-     * Indicates that the issues list has been loaded.  The collection of features in
-     * the event are the features that were added as a result of the refresh.
-     */
-    REFRESH,
+  /** Items were added */
+  ADD,
+  /** Items were removed */
+  REMOVE,
+  /** Indicates that an issues in the list has been saved */
+  SAVE,
+  /**
+   * Indicates that the issues list has been loaded. The collection of features in the event are the
+   * features that were added as a result of the refresh.
+   */
+  REFRESH,
 }

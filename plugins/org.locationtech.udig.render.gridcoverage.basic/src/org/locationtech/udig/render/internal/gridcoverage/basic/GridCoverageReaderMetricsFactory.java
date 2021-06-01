@@ -11,15 +11,13 @@
  */
 package org.locationtech.udig.render.internal.gridcoverage.basic;
 
+import org.geotools.coverage.grid.io.AbstractGridCoverage2DReader;
 import org.locationtech.udig.catalog.IGeoResource;
 import org.locationtech.udig.project.render.AbstractRenderMetrics;
 import org.locationtech.udig.project.render.ICompositeRenderContext;
 import org.locationtech.udig.project.render.IRenderContext;
 import org.locationtech.udig.project.render.IRenderMetricsFactory;
 import org.locationtech.udig.project.render.IRenderer;
-
-import org.geotools.coverage.grid.io.AbstractGridCoverage2DReader;
-
 
 /**
  * The RenderMetricFactory Implementation for the BasicGridCoverageRenderer Extension.
@@ -29,37 +27,38 @@ import org.geotools.coverage.grid.io.AbstractGridCoverage2DReader;
  */
 public class GridCoverageReaderMetricsFactory implements IRenderMetricsFactory {
 
-    /**
-     * Ensures that we can get an AbstractGridCoverage2DReader out of this class.
-     * 
-     * @see org.locationtech.udig.project.render.RenderMetricsFactory#canRender(org.locationtech.udig.project.render.RenderTools)
-     * @param context
-     * @return true if we can render the provided context using BasicGridCoverageRenderer
-     */
-    public boolean canRender( IRenderContext context ) {
-        if (context instanceof ICompositeRenderContext) {
-            return false;
-        }
-        IGeoResource geoResource = context.getGeoResource();
-        if (geoResource.canResolve(AbstractGridCoverage2DReader.class)) {
-            return true; // a reader is available!
-        }
-        return false;
+  /**
+   * Ensures that we can get an AbstractGridCoverage2DReader out of this class.
+   *
+   * @see
+   *     org.locationtech.udig.project.render.RenderMetricsFactory#canRender(org.locationtech.udig.project.render.RenderTools)
+   * @param context
+   * @return true if we can render the provided context using BasicGridCoverageRenderer
+   */
+  public boolean canRender(IRenderContext context) {
+    if (context instanceof ICompositeRenderContext) {
+      return false;
     }
-
-    /**
-     * Strategy object used to indicate how well a renderer can draw.
-     * 
-     * @see org.locationtech.udig.project.render.RenderMetricsFactory#createMetrics(org.locationtech.udig.project.render.RenderTools)
-     * @param context
-     * @return render metrics for the provided context
-     */
-    public AbstractRenderMetrics createMetrics( IRenderContext context ) {
-        return new GridCoverageReaderMetrics(context, this);
+    IGeoResource geoResource = context.getGeoResource();
+    if (geoResource.canResolve(AbstractGridCoverage2DReader.class)) {
+      return true; // a reader is available!
     }
+    return false;
+  }
 
-    public Class< ? extends IRenderer> getRendererType() {
-        return GridCoverageReaderRenderer.class;
-    }
+  /**
+   * Strategy object used to indicate how well a renderer can draw.
+   *
+   * @see
+   *     org.locationtech.udig.project.render.RenderMetricsFactory#createMetrics(org.locationtech.udig.project.render.RenderTools)
+   * @param context
+   * @return render metrics for the provided context
+   */
+  public AbstractRenderMetrics createMetrics(IRenderContext context) {
+    return new GridCoverageReaderMetrics(context, this);
+  }
 
+  public Class<? extends IRenderer> getRendererType() {
+    return GridCoverageReaderRenderer.class;
+  }
 }

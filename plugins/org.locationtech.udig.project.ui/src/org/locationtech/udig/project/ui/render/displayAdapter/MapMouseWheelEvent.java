@@ -13,37 +13,38 @@ import org.locationtech.udig.project.render.displayAdapter.IMapDisplay;
 
 /**
  * Event Mouse wheel events. API use?example?
- * 
+ *
  * @author Jones
  * @since 0.3
  * @see MapMouseEvent
  */
 public class MapMouseWheelEvent extends MapMouseEvent {
 
-    /** The number of wheel clicks. Positive indicates forward/up scroll direction. */
-    public final int clickCount;
+  /** The number of wheel clicks. Positive indicates forward/up scroll direction. */
+  public final int clickCount;
 
-    /**
-     * Construct <code>MapMouseWheelEvent</code>.
-     * 
-     * @param source The object that raised the event
-     * @param state the state of the event ORed together
-     * @param x the x position of the event
-     * @param y the y position of the event
-     * @param clickCount The number of wheel clicks. Positive indicates forward/up scroll direction.
-     */
-    public MapMouseWheelEvent( IMapDisplay source, int x, int y, int modifiers, int buttons, int button, int clickCount ) {
-        super(source, x, y, modifiers, buttons, NONE);
-        this.clickCount = clickCount;
-    }
+  /**
+   * Construct <code>MapMouseWheelEvent</code>.
+   *
+   * @param source The object that raised the event
+   * @param state the state of the event ORed together
+   * @param x the x position of the event
+   * @param y the y position of the event
+   * @param clickCount The number of wheel clicks. Positive indicates forward/up scroll direction.
+   */
+  public MapMouseWheelEvent(
+      IMapDisplay source, int x, int y, int modifiers, int buttons, int button, int clickCount) {
+    super(source, x, y, modifiers, buttons, NONE);
+    this.clickCount = clickCount;
+  }
 
-    /**
-     * Returns the number of wheel clicks. Positive indicates forward/up scroll direction. API is
-     * this method required?
-     * 
-     * @return the number of wheel clicks.
-     */
-    public int getClickCount() {
-        return clickCount;
-    }
+  /**
+   * Returns the number of wheel clicks. Positive indicates forward/up scroll direction. API is this
+   * method required?
+   *
+   * @return the number of wheel clicks.
+   */
+  public int getClickCount() {
+    return clickCount;
+  }
 }

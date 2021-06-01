@@ -15,92 +15,91 @@ import java.util.Map;
 
 /**
  * PathIterator that wraps a primitive shape.
- * 
+ *
  * @author jones
  * @since 1.1.0
  */
 public class PrimitiveShapeIterator extends AbstractShapeIterator {
 
-    private static final Map<PrimitiveShape, PrimitiveShapeIterator> map=new HashMap<PrimitiveShape, PrimitiveShapeIterator>();
-    private static EditBlackboardListener bbListener=new EditBlackboardAdapter(){
+  private static final Map<PrimitiveShape, PrimitiveShapeIterator> map =
+      new HashMap<PrimitiveShape, PrimitiveShapeIterator>();
+  private static EditBlackboardListener bbListener =
+      new EditBlackboardAdapter() {
         @SuppressWarnings("unchecked")
         @Override
-        public void changed( EditBlackboardEvent event ) {
-            switch( event.getType() ) {
+        public void changed(EditBlackboardEvent event) {
+          switch (event.getType()) {
             case CLEARED:
-                ((EditBlackboard) event.getSource()).getListeners().remove(this);
-                map.clear();
-                break;
+              ((EditBlackboard) event.getSource()).getListeners().remove(this);
+              map.clear();
+              break;
             case REMOVE_GEOMS:
-                List<EditGeom> geoms=(List<EditGeom>) event.getOldValue();
-                for( EditGeom geom: geoms ) {
-                    map.remove(geom);
-                }
-                
-                if( map.isEmpty() ){
-                    ((EditBlackboard) event.getSource()).getListeners().remove(this);
-                }                
-                break;
+              List<EditGeom> geoms = (List<EditGeom>) event.getOldValue();
+              for (EditGeom geom : geoms) {
+                map.remove(geom);
+              }
+
+              if (map.isEmpty()) {
+                ((EditBlackboard) event.getSource()).getListeners().remove(this);
+              }
+              break;
             default:
-                break;
-            }
+              break;
+          }
         }
-        
+
         @Override
-        public void batchChange( List<EditBlackboardEvent> e ) {
-            for( EditBlackboardEvent event : e ) {
-                changed(event);
-            }
+        public void batchChange(List<EditBlackboardEvent> e) {
+          for (EditBlackboardEvent event : e) {
+            changed(event);
+          }
         }
-    };
-    private boolean isPolygon;
+      };
+  private boolean isPolygon;
 
-    protected PrimitiveShapeIterator( PrimitiveShape shape ) {
-        super(shape);
+  protected PrimitiveShapeIterator(PrimitiveShape shape) {
+    super(shape);
+  }
+
+  public static PrimitiveShapeIterator getPathIterator(PrimitiveShape shape) {
+    PrimitiveShapeIterator iter = map.get(shape);
+    if (iter == null) {
+      iter = new PrimitiveShapeIterator(shape);
+      shape.getEditBlackboard().getListeners().add(bbListener);
+      map.put(shape, iter);
+      iter.reset();
+    } else {
+      iter.reset();
     }
-    
-    public static PrimitiveShapeIterator getPathIterator(PrimitiveShape shape){
-        PrimitiveShapeIterator iter=map.get(shape);
-        if ( iter==null ){
-            iter=new PrimitiveShapeIterator(shape);
-            shape.getEditBlackboard().getListeners().add( bbListener );
-            map.put(shape, iter);
-            iter.reset();
-        }else{
-            iter.reset();
-        }
-        return iter;
-    }
-    
+    return iter;
+  }
 
-    public int currentSegment( float[] coords ) {
+  public int currentSegment(float[] coords) {
 
-        int result = super.currentSegment(coords);
+    int result = super.currentSegment(coords);
 
-        if( (isPolygon || shape.getEditGeom().getShapeType()==ShapeType.POLYGON) && result!=SEG_MOVETO ){
+    if ((isPolygon || shape.getEditGeom().getShapeType() == ShapeType.POLYGON)
+        && result != SEG_MOVETO) {
 
-            if( !points.hasNext()  && isClosed(shape) ){
-                result=SEG_CLOSE;
-            }
-        }
-
-        return result;
-
+      if (!points.hasNext() && isClosed(shape)) {
+        result = SEG_CLOSE;
+      }
     }
 
-    // returns true if shape is closed
-    protected boolean isClosed(PrimitiveShape shape) {
-        return shape.getPoint(0).equals(shape.getPoint(shape.getNumPoints()-1));
-    }
+    return result;
+  }
 
-    public void setPolygon( boolean isPolygon ) {
-        this.isPolygon=isPolygon;
-    }
+  // returns true if shape is closed
+  protected boolean isClosed(PrimitiveShape shape) {
+    return shape.getPoint(0).equals(shape.getPoint(shape.getNumPoints() - 1));
+  }
 
-    /**
-     * @return Returns the isPolygon.
-     */
-    public boolean isPolygon() {
-        return isPolygon;
-    }
+  public void setPolygon(boolean isPolygon) {
+    this.isPolygon = isPolygon;
+  }
+
+  /** @return Returns the isPolygon. */
+  public boolean isPolygon() {
+    return isPolygon;
+  }
 }

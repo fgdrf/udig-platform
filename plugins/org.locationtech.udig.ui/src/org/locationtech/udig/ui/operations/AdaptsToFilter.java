@@ -13,38 +13,36 @@ import org.locationtech.udig.core.AdapterUtil;
 
 /**
  * Default impl of OpFilter
+ *
  * @author jones
  * @since 1.1.0
  */
 public class AdaptsToFilter implements OpFilter {
 
-    private String targetClass;
+  private String targetClass;
 
-    /**
-     * @param targetClass Class that the object must resolve to.
-     */
-    public AdaptsToFilter( String targetClass) {
-        this.targetClass=targetClass;
-    }
-    
-    public boolean accept( Object object ) {
-        return AdapterUtil.instance.canAdaptTo(targetClass, object);
-    }
+  /** @param targetClass Class that the object must resolve to. */
+  public AdaptsToFilter(String targetClass) {
+    this.targetClass = targetClass;
+  }
 
-    public boolean canCacheResult() {
-        return true;
-    }
+  public boolean accept(Object object) {
+    return AdapterUtil.instance.canAdaptTo(targetClass, object);
+  }
 
-    public boolean isBlocking() {
-        return false;
-    }
+  public boolean canCacheResult() {
+    return true;
+  }
 
-    public void addListener( IOpFilterListener listener ) {
-        // do nothing
-    }
+  public boolean isBlocking() {
+    return false;
+  }
 
-    public void removeListener( IOpFilterListener listener ) {
-        // do nothing
-    }
+  public void addListener(IOpFilterListener listener) {
+    // do nothing
+  }
 
+  public void removeListener(IOpFilterListener listener) {
+    // do nothing
+  }
 }
