@@ -1,189 +1,188 @@
 /**
- * 
+ *
  */
 package org.locationtech.udig.info.tests;
 
 import java.awt.Dimension;
 import java.awt.image.BufferedImage;
 
+import org.eclipse.swt.graphics.Cursor;
+import org.eclipse.swt.widgets.Control;
 import org.locationtech.udig.project.internal.render.RenderManager;
 import org.locationtech.udig.project.render.displayAdapter.IMapDisplayListener;
 import org.locationtech.udig.project.ui.commands.IDrawCommand;
-import org.locationtech.udig.project.ui.internal.MapEditor;
+import org.locationtech.udig.project.ui.internal.MapPart;
 import org.locationtech.udig.project.ui.render.displayAdapter.MapMouseListener;
 import org.locationtech.udig.project.ui.render.displayAdapter.MapMouseMotionListener;
 import org.locationtech.udig.project.ui.render.displayAdapter.MapMouseWheelListener;
 import org.locationtech.udig.project.ui.render.displayAdapter.ViewportPane;
 import org.locationtech.udig.project.ui.render.glass.GlassPane;
 
-import org.eclipse.swt.graphics.Cursor;
-import org.eclipse.swt.widgets.Control;
-
 public class TestViewportPane implements ViewportPane {
 
-	private Dimension displaySize;
-	
-	public TestViewportPane() {
-		super();
-	}
-	
-	/**
-	 * @param displaySize
-	 */
-	public TestViewportPane(Dimension displaySize) {
-		super();
-		this.displaySize = displaySize;
-	}
+    private Dimension displaySize;
 
-	public void addDrawCommand(IDrawCommand command) {
-		// TODO Auto-generated method stub
-		
-	}
+    public TestViewportPane() {
+        super();
+    }
 
-	public void addMouseListener(MapMouseListener l) {
-		// TODO Auto-generated method stub
-		
-	}
+    /**
+     * @param displaySize
+     */
+    public TestViewportPane(Dimension displaySize) {
+        super();
+        this.displaySize = displaySize;
+    }
 
-	public void addMouseMotionListener(MapMouseMotionListener l) {
-		// TODO Auto-generated method stub
-		
-	}
+    @Override
+    public void addDrawCommand(IDrawCommand command) {
 
-	public void addMouseWheelListener(MapMouseWheelListener l) {
-		// TODO Auto-generated method stub
-		
-	}
+    }
 
-	public void addPaneListener(IMapDisplayListener listener) {
-		// TODO Auto-generated method stub
-		
-	}
+    @Override
+    public void addMouseListener(MapMouseListener l) {
 
-	public void dispose() {
-		// TODO Auto-generated method stub
-		
-	}
+    }
 
-	public void enableDrawCommands(boolean enable) {
-		// TODO Auto-generated method stub
-		
-	}
+    @Override
+    public void addMouseMotionListener(MapMouseMotionListener l) {
 
-	public Control getControl() {
-		// TODO Auto-generated method stub
-		return null;
-	}
+    }
 
-	public MapEditor getMapEditor() {
-		// TODO Auto-generated method stub
-		return null;
-	}
+    @Override
+    public void addMouseWheelListener(MapMouseWheelListener l) {
 
-	public BufferedImage image(int w, int h) {
-		// TODO Auto-generated method stub
-		return null;
-	}
+    }
 
-	public boolean isDisposed() {
-		// TODO Auto-generated method stub
-		return false;
-	}
+    @Override
+    public void addPaneListener(IMapDisplayListener listener) {
 
-	public boolean isVisible() {
-		// TODO Auto-generated method stub
-		return false;
-	}
+    }
 
-	public void removeMouseListener(MapMouseListener l) {
-		// TODO Auto-generated method stub
-		
-	}
+    @Override
+    public void dispose() {
 
-	public void removeMouseMotionListener(MapMouseMotionListener l) {
-		// TODO Auto-generated method stub
-		
-	}
+    }
 
-	public void removeMouseWheelListener(MapMouseWheelListener l) {
-		// TODO Auto-generated method stub
-		
-	}
+    @Override
+    public void enableDrawCommands(boolean enable) {
 
-	public void removePaneListener(IMapDisplayListener listener) {
-		// TODO Auto-generated method stub
-		
-	}
+    }
 
-	public void renderDone() {
-		// TODO Auto-generated method stub
-		
-	}
+    @Override
+    public Control getControl() {
+        return null;
+    }
 
-	public void renderStarting() {
-		// TODO Auto-generated method stub
-		
-	}
+    @Override
+    public MapPart getMapEditor() {
+        return null;
+    }
 
-	public void renderUpdate() {
-		// TODO Auto-generated method stub
-		
-	}
+    @Override
+    public BufferedImage image(int w, int h) {
+        return null;
+    }
 
-	public void repaint() {
-		// TODO Auto-generated method stub
-		
-	}
+    @Override
+    public boolean isDisposed() {
+        return false;
+    }
 
-	public void repaint(int x, int y, int width, int height) {
-		// TODO Auto-generated method stub
-		
-	}
+    @Override
+    public boolean isVisible() {
+        return false;
+    }
 
-	public void setCursor(Cursor cursor) {
-		// TODO Auto-generated method stub
-		
-	}
+    @Override
+    public void removeMouseListener(MapMouseListener l) {
 
-	public void setRenderManager(RenderManager manager) {
-		// TODO Auto-generated method stub
-		
-	}
+    }
 
-	public int getDPI() {
-		// TODO Auto-generated method stub
-		return 0;
-	}
+    @Override
+    public void removeMouseMotionListener(MapMouseMotionListener l) {
 
-	public Dimension getDisplaySize() {
-		
-		return displaySize;
-	}
+    }
 
-	public int getHeight() {
-		return displaySize.height;
-	}
+    @Override
+    public void removeMouseWheelListener(MapMouseWheelListener l) {
 
-	public int getWidth() {
-		return displaySize.width;
-	}
+    }
 
-	@Override
-	public void update() {
-		// TODO Auto-generated method stub
-		
-	}
+    @Override
+    public void removePaneListener(IMapDisplayListener listener) {
 
-	@Override
-	public GlassPane getGlass() {
-		// TODO Auto-generated method stub
-		return null;
-	}
+    }
 
-	@Override
-	public void setGlass(GlassPane glass) {
-		// TODO Auto-generated method stub
-		
-	}
+    @Override
+    public void renderDone() {
+
+    }
+
+    @Override
+    public void renderStarting() {
+
+    }
+
+    @Override
+    public void renderUpdate() {
+
+    }
+
+    @Override
+    public void repaint() {
+
+    }
+
+    @Override
+    public void repaint(int x, int y, int width, int height) {
+
+    }
+
+    @Override
+    public void setCursor(Cursor cursor) {
+
+    }
+
+    @Override
+    public void setRenderManager(RenderManager manager) {
+
+    }
+
+    @Override
+    public int getDPI() {
+        return 0;
+    }
+
+    @Override
+    public Dimension getDisplaySize() {
+
+        return displaySize;
+    }
+
+    @Override
+    public int getHeight() {
+        return displaySize.height;
+    }
+
+    @Override
+    public int getWidth() {
+        return displaySize.width;
+    }
+
+    @Override
+    public void update() {
+
+    }
+
+    @Override
+    public GlassPane getGlass() {
+        return null;
+    }
+
+    @Override
+    public void setGlass(GlassPane glass) {
+
+    }
 
 }

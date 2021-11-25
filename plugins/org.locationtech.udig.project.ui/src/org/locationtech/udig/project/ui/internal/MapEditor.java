@@ -1,4 +1,5 @@
-/* uDig - User Friendly Desktop Internet GIS client
+/**
+ * uDig - User Friendly Desktop Internet GIS client
  * http://udig.refractions.net
  * (C) 2004-2012, Refractions Research Inc.
  *
@@ -22,7 +23,7 @@ import org.eclipse.core.runtime.IConfigurationElement;
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.ISafeRunnable;
 import org.eclipse.core.runtime.Platform;
-import org.eclipse.core.runtime.SubProgressMonitor;
+import org.eclipse.core.runtime.SubMonitor;
 import org.eclipse.emf.common.notify.Notification;
 import org.eclipse.emf.ecore.InternalEObject;
 import org.eclipse.emf.ecore.impl.ENotificationImpl;
@@ -107,7 +108,6 @@ import org.locationtech.udig.project.ui.internal.commands.draw.DrawFeatureComman
 import org.locationtech.udig.project.ui.render.displayAdapter.ViewportPane;
 import org.locationtech.udig.project.ui.tool.IMapEditorSelectionProvider;
 import org.locationtech.udig.project.ui.tool.IToolManager;
-import org.locationtech.udig.project.ui.viewers.MapEditDomain;
 import org.locationtech.udig.project.ui.viewers.MapViewer;
 import org.locationtech.udig.ui.IBlockingSelection;
 import org.locationtech.udig.ui.PlatformGIS;
@@ -120,7 +120,7 @@ import org.opengis.feature.simple.SimpleFeature;
 
 /**
  * This class is the Eclipse editor Part in which a ViewportPane is embedded. The ViewportPane
- * displays and edits Maps. MapViewport is used to intialize ViewportPane and the RenderManager.
+ * displays and edits Maps. MapViewport is used to initialize ViewportPane and the RenderManager.
  *
  * @author Jesse Eichar
  * @version $Revision: 1.9 $
@@ -151,9 +151,6 @@ public class MapEditor extends EditorPart
 
     private boolean dirty = false;
 
-    // Menu menu;
-
-    // private ViewportPane viewportPane;
     private MapViewer viewer = null;
 
     /**
@@ -252,7 +249,7 @@ public class MapEditor extends EditorPart
 
     /**
      * Listens to the Map and will change the editor title if the map name is changed. Also marks a
-     * layer as ditry if the edit manager has some kind of event.
+     * layer as dirty if the edit manager has some kind of event.
      */
     IMapListener mapListener = new IMapListener() {
 
@@ -291,7 +288,7 @@ public class MapEditor extends EditorPart
     };
 
     /**
-     * Listens to the edito manager; will clear the dirty status after a commit or after a rollback
+     * Listens to the editor manager; will clear the dirty status after a commit or after a rollback
      * (as long as a map does not have temporary layers).
      */
     IEditManagerListener editListener = new IEditManagerListener() {
@@ -351,8 +348,8 @@ public class MapEditor extends EditorPart
         @Override
         public boolean preShutdown(final IProgressMonitor monitor, final IWorkbench workbench,
                 final boolean forced) throws Exception {
-            monitor.beginTask("Saving Map Editor", 3); //$NON-NLS-1$
-            save(new SubProgressMonitor(monitor, 1));
+            monitor.beginTask("Saving Map Editor", 3);
+            save(SubMonitor.convert(monitor, 1));
             if (dirty) {
                 if (!forced) {
                     return false;
@@ -363,7 +360,7 @@ public class MapEditor extends EditorPart
             removeTemporaryLayers(ProjectPlugin.getPlugin().getPreferenceStore());
             monitor.worked(1);
 
-            // save the map's URI in the preferences so that it will be loaded the next time udig is
+            // save the map's URI in the preferences so that it will be loaded the next time uDig is
             // run.
             final Resource resource = getMap().eResource();
             if (resource != null) {
@@ -470,7 +467,7 @@ public class MapEditor extends EditorPart
                 // kill rending now - even if it is moving
                 getRenderManager().dispose();
             } catch (final Throwable t) {
-                ProjectUIPlugin.log("Shutting down rendering - " + t, null);
+                ProjectUIPlugin.log("Shutting down rendering - " + t, null); //$NON-NLS-1$
             }
             getMap().getEditManagerInternal().setEditFeature(null, null);
             try {
@@ -571,7 +568,7 @@ public class MapEditor extends EditorPart
 
     @Override
     public void doSaveAs() {
-        throw new UnsupportedOperationException("Do Save As is not implemented yet");
+        throw new UnsupportedOperationException("Do Save As is not implemented yet"); //$NON-NLS-1$
     }
 
     @Override
@@ -646,7 +643,6 @@ public class MapEditor extends EditorPart
              * @see java.lang.Runnable#run()
              */
             @Override
-            @SuppressWarnings("synthetic-access")
             public void run() {
                 firePropertyChange(PROP_DIRTY);
             }
@@ -675,7 +671,7 @@ public class MapEditor extends EditorPart
         setTitleToolTip(Messages.MapEditor_titleToolTip);
         setTitleImage(ProjectUIPlugin.getDefault().getImage(ISharedImages.MAP_OBJ));
 
-        viewer = new MapViewer(composite, SWT.DOUBLE_BUFFERED);
+        viewer = new MapViewer(composite, this, SWT.DOUBLE_BUFFERED);
         // allow the viewer to open our context menu; work with our selection provider etc
         viewer.init(this);
         // if a map was provided as input we can ask the viewer to use it
@@ -805,12 +801,11 @@ public class MapEditor extends EditorPart
                     contextMenu.add(tm.getBACKWARD_HISTORYAction());
                     contextMenu.add(tm.getFORWARD_HISTORYAction());
                     contextMenu.add(new Separator());
-                    // contextMenu.add(tm.createCUTAction(MapEditor.this));
                     contextMenu.add(tm.getCOPYAction(MapEditor.this));
                     contextMenu.add(tm.getPASTEAction(MapEditor.this));
                     contextMenu.add(tm.getDELETEAction());
 
-                    /*
+                    /**
                      * Gets contributions from active modal tool if possible
                      */
                     tm.contributeActiveModalTool(contextMenu);
@@ -910,7 +905,6 @@ public class MapEditor extends EditorPart
      */
     @Override
     public Map getMap() {
-        // return viewer.getMap();
         final UDIGEditorInput editorInput = (UDIGEditorInput) getEditorInput();
         if (editorInput != null) {
             return (Map) editorInput.getProjectElement();
@@ -985,18 +979,12 @@ public class MapEditor extends EditorPart
 
     private volatile boolean visible = false;
 
-    private MapEditDomain editDomain;
-
     /**
      * Opens the map's context menu.
      */
     @Override
     public void openContextMenu() {
         viewer.openContextMenu();
-        /*
-         * getEditorSite().getShell().getDisplay().asyncExec(new Runnable(){ public void run() {
-         * menu.setVisible(true); } });
-         */
     }
 
     @Override
@@ -1100,7 +1088,6 @@ public class MapEditor extends EditorPart
             } catch (final Exception e) {
                 ProjectUIPlugin.log("", e); //$NON-NLS-1$
             }
-            // PlatformGIS.run(sendAnimation);
         }
 
         private IAnimation createAnimation(List<SimpleFeature> current) {
@@ -1128,9 +1115,7 @@ public class MapEditor extends EditorPart
                 commands.add(command);
             }
             final Rectangle2D rect = new Rectangle();
-            // for( IDrawCommand command : commands ) {
-            // rect=rect.createUnion(command.getValidArea());
-            // }
+
             final Rectangle validArea = (Rectangle) rect;
 
             return new FeatureAnimation(commands, validArea);
@@ -1150,15 +1135,13 @@ public class MapEditor extends EditorPart
         return statusLineManager;
     }
 
-    //
-    // helper method for ToolManager
     @Override
     public boolean isTesting() {
         return this.isTesting;
     }
 
     @Override
-    public void setTesting( boolean testing ) {
+    public void setTesting(boolean testing) {
         this.isTesting = testing;
     }
 

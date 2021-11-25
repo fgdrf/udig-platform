@@ -11,15 +11,6 @@ import java.util.Iterator;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
-
-import org.locationtech.udig.project.command.Command;
-import org.locationtech.udig.project.command.CommandManager;
-import org.locationtech.udig.project.internal.Messages;
-import org.locationtech.udig.project.internal.Project;
-import org.locationtech.udig.project.internal.ProjectElement;
-import org.locationtech.udig.project.internal.ProjectPackage;
-import org.locationtech.udig.project.internal.commands.DefaultErrorHandler;
-
 import org.eclipse.core.runtime.Platform;
 import org.eclipse.emf.common.notify.Adapter;
 import org.eclipse.emf.common.notify.Notification;
@@ -34,10 +25,17 @@ import org.eclipse.emf.ecore.impl.EObjectImpl;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.resource.URIConverter;
 import org.eclipse.emf.ecore.util.InternalEList;
+import org.locationtech.udig.project.command.Command;
+import org.locationtech.udig.project.command.CommandManager;
+import org.locationtech.udig.project.internal.Messages;
+import org.locationtech.udig.project.internal.Project;
+import org.locationtech.udig.project.internal.ProjectElement;
+import org.locationtech.udig.project.internal.ProjectPackage;
+import org.locationtech.udig.project.internal.commands.DefaultErrorHandler;
 
 /**
  * Default implementation
- * 
+ *
  * @author Jesse
  * @since 1.0.0
  */
@@ -329,9 +327,9 @@ public class ProjectImpl extends EObjectImpl implements Project {
     }
 
     /**
-     * Creates a new Resource from map.  The new Resource will be in the same directory as the project's
-     * resource.  The Resource will start with map appended with a number that will make the name unique.
-     * The resource will end in .umap.
+     * Creates a new Resource from map.  The new Resource will be in the same directory as the
+     * project's resource. The Resource will start with map appended with a number that will make
+     * the name unique. The resource will end in .umap.
      */
     private void createResourceAndAddElement(Project value, ProjectElement projectElement) {
         if (projectElement == null || projectElement.eIsProxy())
@@ -364,7 +362,8 @@ public class ProjectImpl extends EObjectImpl implements Project {
 
     private static String findProjectResourcePath(URI projectURI) {
         String projectPath = projectURI.toFileString();
-        if (projectURI.hasAuthority()) { //remove '//' character (added in URI from emf version 2.9 and onward
+        if (projectURI.hasAuthority()) { // remove '//' character (added in URI from emf version 2.9
+                                         // and onward
             projectPath = StringUtils.removeStart(projectPath, "//");
         }
         projectPath = projectPath.substring(0, projectPath.lastIndexOf(File.separatorChar));
@@ -440,7 +439,7 @@ public class ProjectImpl extends EObjectImpl implements Project {
         String extension = projectElement.getFileExtension();
         if (!extension.startsWith(".")) //$NON-NLS-1$
             extension = "." + extension; //$NON-NLS-1$
-        String tempPath = "file://" + projectPath + File.separator + resourceName + extension; //$NON-NLS-1$  
+        String tempPath = "file://" + projectPath + File.separator + resourceName + extension; //$NON-NLS-1$
         uri = URI.createURI(tempPath);
         return uri;
     }
