@@ -23,6 +23,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -88,6 +89,13 @@ import org.osgi.service.prefs.Preferences;
  * @version 1.2
  */
 public class CatalogImpl extends ICatalog {
+
+    private static final String EXCEPTION_TEXT_TROUBLE_CONNECTING_TO = "trouble connecting to "; //$NON-NLS-1$
+
+    private static final String EXCEPTION_TEXT_CANNOT_HAVE_A_NULL_ID = "Cannot have a null id"; //$NON-NLS-1$
+
+    private static final String PROPERTY_NAME_CLASS = "class"; //$NON-NLS-1$
+
     private static final String TEMPORARY_RESOURCE_EXT_ID = "org.locationtech.udig.catalog.temporaryResource"; //$NON-NLS-1$
 
     /** All services known to the local catalog */
@@ -102,15 +110,15 @@ public class CatalogImpl extends ICatalog {
     private String[] descriptors;
 
     public CatalogImpl() {
-        CatalogInfoImpl metadata = new CatalogInfoImpl();
-        metadata.setTitle(Messages.CatalogImpl_localCatalog_title);
+        CatalogInfoImpl catalogInfo = new CatalogInfoImpl();
+        catalogInfo.setTitle(Messages.CatalogImpl_localCatalog_title);
         try {
-            metadata.setSource(new URL("http://localhost")); //$NON-NLS-1$
+            catalogInfo.setSource(new URL("http://localhost")); //$NON-NLS-1$
         } catch (MalformedURLException e) {
             // do nothing
         }
 
-        this.metadata = metadata;
+        this.metadata = catalogInfo;
         catalogListeners = Collections.synchronizedSet(new WeakHashSet<IResolveChangeListener>());
     }
 
@@ -150,7 +158,7 @@ public class CatalogImpl extends ICatalog {
     @Override
     public IService add(IService service) throws UnsupportedOperationException {
         if (service == null || service.getIdentifier() == null)
-            throw new NullPointerException("Cannot have a null id"); //$NON-NLS-1$
+            throw new NullPointerException(EXCEPTION_TEXT_CANNOT_HAVE_A_NULL_ID);
         ID id = service.getID();
 
         IService found = getById(IService.class, id, new NullProgressMonitor());
@@ -184,7 +192,7 @@ public class CatalogImpl extends ICatalog {
     @Override
     public void remove(IService entry) throws UnsupportedOperationException {
         if (entry == null || entry.getIdentifier() == null) {
-            throw new NullPointerException("Cannot have a null id"); //$NON-NLS-1$
+            throw new NullPointerException(EXCEPTION_TEXT_CANNOT_HAVE_A_NULL_ID);
         }
         IResolveDelta deltaRemoved = new ResolveDelta(entry, IResolveDelta.Kind.REMOVED);
         IResolveDelta deltaChanged = new ResolveDelta(this,
@@ -202,27 +210,30 @@ public class CatalogImpl extends ICatalog {
     @Override
     public void replace(ID id, IService replacement) throws UnsupportedOperationException {
         if (replacement == null || replacement.getIdentifier() == null || id == null) {
-            throw new NullPointerException("Cannot have a null id"); //$NON-NLS-1$
+            throw new NullPointerException(EXCEPTION_TEXT_CANNOT_HAVE_A_NULL_ID);
         }
         final IService service = getServiceById(id);
         List<IResolveDelta> changes = new ArrayList<>();
         List<IResolveDelta> childChanges = new ArrayList<>();
         try {
             List<? extends IGeoResource> newChildren = replacement.resources(null);
-            List<? extends IGeoResource> oldChildren = service.resources(null);
-            if (oldChildren != null)
-                for (IGeoResource oldChild : oldChildren) {
-                    String oldName = oldChild.getIdentifier().toString();
+            if (service != null) {
+                List<? extends IGeoResource> oldChildren = service.resources(null);
+                if (oldChildren != null) {
+                    for (IGeoResource oldChild : oldChildren) {
+                        String oldName = oldChild.getIdentifier().toString();
 
-                    for (IGeoResource child : newChildren) {
-                        String name = child.getIdentifier().toString();
-                        if (oldName.equals(name)) {
-                            childChanges.add(
-                                    new ResolveDelta(child, oldChild, IResolveDelta.NO_CHILDREN));
-                            break;
+                        for (IGeoResource child : newChildren) {
+                            String name = child.getIdentifier().toString();
+                            if (oldName.equals(name)) {
+                                childChanges.add(
+                                        new ResolveDelta(child, oldChild, IResolveDelta.NO_CHILDREN));
+                                break;
+                            }
                         }
                     }
                 }
+            }
         } catch (IOException ignore) {
             // no children? Not a very good entry ..
         }
@@ -253,7 +264,7 @@ public class CatalogImpl extends ICatalog {
         runInterceptor(replacement, ServiceInterceptor.ADDED_ID);
         event = new ResolveChangeEvent(this, IResolveChangeEvent.Type.POST_CHANGE, deltas);
 
-        if (!id.toURL().equals(replacement.getIdentifier())) {
+        if (!URLUtils.urlEquals(id.toURL(), replacement.getIdentifier(), false)) {
             // the service has actually moved
             IService moved = new MovedService(id, replacement.getID());
             services.add(moved);
@@ -303,7 +314,7 @@ public class CatalogImpl extends ICatalog {
                 return createdService;
             } catch (Throwable t) {
                 // usually indicates an IOException as the service is unable to connect
-                CatalogPlugin.trace("trouble connecting to " + createdService.getID(), t); //$NON-NLS-1$
+                CatalogPlugin.trace(EXCEPTION_TEXT_TROUBLE_CONNECTING_TO + createdService.getID(), t);
             }
 
         } finally {
@@ -363,7 +374,7 @@ public class CatalogImpl extends ICatalog {
                 return createdService;
             } catch (Throwable t) {
                 // usually indicates an IOException as the service is unable to connect
-                CatalogPlugin.trace("trouble connecting to " + createdService.getID(), t); //$NON-NLS-1$
+                CatalogPlugin.trace(EXCEPTION_TEXT_TROUBLE_CONNECTING_TO + createdService.getID(), t);
             }
 
         } finally {
@@ -390,8 +401,6 @@ public class CatalogImpl extends ICatalog {
     public List<IResolve> find(ID id, IProgressMonitor monitor) {
         URL query = id.toURL();
         Set<IResolve> found = new LinkedHashSet<>();
-
-        // ID id1 = new ID(query);
 
         // first pass 1.1- use urlEquals on CONNECTED service for subset check
         for (IService service : services) {
@@ -456,29 +465,7 @@ public class CatalogImpl extends ICatalog {
                 }
             }
         }
-        // second pass - deep check for georesource on connected services
-        // these are resources that dont match the server#membername pattern
-        //
-        // This code removed for udig 1.1 release
-        /*
-         * if( found.isEmpty() && query.getRef()!=null ){ // we have not found anything; and we are
-         * looking for a georesource // search connected resources ... for( IService service :
-         * services ) { if( service.getStatus() == CONNECTED ){ IResolve res = getChildById(service,
-         * query, monitor); if( res!=null ){ found.add(res); found.addAll( friends( res)); break; }
-         * } } }
-         */
-        // thirdpass - deep check for georesource on unconnected services
-        //
-        // This code removed for udig 1.1 release
-        /*
-         * if( found.isEmpty() && query.getRef()!=null ){ if( false ){
-         * CatalogPlugin.log("Warning Deep search in catalog is occurring this is VERY expensive",
-         * new Exception("JUST A WARNING")); //$NON-NLS-1$ //$NON-NLS-2$ } // we have not found
-         * anything; and we are looking for a georesource // search not connected resources ... for(
-         * IService service : services ) { if( service.getStatus() == NOTCONNECTED ){ IResolve res =
-         * getChildById(service, query, monitor); if( res!=null ){ found.add(res); found.addAll(
-         * friends( res)); break; } } } }
-         */
+
         return new ArrayList<>(found);
     }
 
@@ -537,11 +524,8 @@ public class CatalogImpl extends ICatalog {
                         try {
                             String target = element.getAttribute("target"); //$NON-NLS-1$
                             String contain = element.getAttribute("contain"); //$NON-NLS-1$
-                            if (target != null) {
-                                // perform target check
-                                if (target.equals(target.getClass().toString())) {
-                                    return;
-                                }
+                            if (target != null && target.equals(target.getClass().toString())) {
+                                return;
                             }
                             if (contain != null) {
                                 String uri = handle.getIdentifier().toExternalForm();
@@ -550,7 +534,7 @@ public class CatalogImpl extends ICatalog {
                                 }
                             }
 
-                            IFriend friendly = (IFriend) element.createExecutableExtension("class"); //$NON-NLS-1$
+                            IFriend friendly = (IFriend) element.createExecutableExtension(PROPERTY_NAME_CLASS);
                             friends.addAll(friendly.friendly(handle, null));
                         } catch (Throwable t) {
                             CatalogPlugin.log(t.getLocalizedMessage(), t);
@@ -585,7 +569,6 @@ public class CatalogImpl extends ICatalog {
     public <T extends IResolve> T getById(Class<T> type, final ID id, IProgressMonitor monitor) {
 
         IProgressMonitor monitor2 = monitor;
-        ;
         if (monitor2 == null)
             monitor2 = new NullProgressMonitor();
         if (id == null)
@@ -610,12 +593,6 @@ public class CatalogImpl extends ICatalog {
         }
         return null;
     }
-
-    // @Override
-    // public <T extends IResolve> T getById(Class<T> type, final URL id, IProgressMonitor monitor)
-    // {
-    // return getById(type, new ID(id), monitor);
-    // }
 
     /**
      * Utility method that will search in the provided handle for an ID match; especially good for
@@ -693,10 +670,8 @@ public class CatalogImpl extends ICatalog {
     public synchronized List<IResolve> search(String pattern, Envelope bbox,
             IProgressMonitor monitor2) {
 
-        if (CatalogPlugin.getDefault().isDebugging()) {
-            if (Display.getCurrent() != null) {
-                throw new IllegalStateException("search called from display thread"); //$NON-NLS-1$
-            }
+        if (CatalogPlugin.getDefault().isDebugging() && Display.getCurrent() != null) {
+            throw new IllegalStateException("search called from display thread"); //$NON-NLS-1$
         }
 
         IProgressMonitor monitor = monitor2;
@@ -720,7 +695,6 @@ public class CatalogImpl extends ICatalog {
                 if (check(service, ast)) {
                     result.add(service);
                 }
-                // Iterator< ? extends IGeoResource> resources;
                 SubMonitor subMonitor = SubMonitor.convert(monitor, 10);
                 try {
                     List<? extends IGeoResource> members = service.resources(subMonitor);
@@ -1002,7 +976,7 @@ public class CatalogImpl extends ICatalog {
         }
         throw new IllegalArgumentException(
                 descriptor.getClass() + " is not a legal descriptor type.  If must be one of " + //$NON-NLS-1$
-                        String.valueOf(getTemporaryDescriptorClasses()));
+                        Arrays.toString(getTemporaryDescriptorClasses()));
     }
 
     @Override
@@ -1032,8 +1006,7 @@ public class CatalogImpl extends ICatalog {
     }
 
     public void loadFromFile(File catalogLocation, IServiceFactory factory) {
-        try {
-            FileInputStream input = new FileInputStream(catalogLocation);
+        try (FileInputStream input = new FileInputStream(catalogLocation)){
             IPreferencesService preferencesService = Platform.getPreferencesService();
             IExportedPreferences paramsNode = preferencesService.readPreferences(input);
 
@@ -1045,7 +1018,7 @@ public class CatalogImpl extends ICatalog {
         } catch (Throwable e) {
             CatalogPlugin.trace("Unable to restore catalog:" + e, e); //$NON-NLS-1$
             try {
-                loadFromFileOld(factory, e);
+                loadFromFileOld(factory);
                 CatalogPlugin.trace("Restored from old catalog format", null); //$NON-NLS-1$
             } catch (Throwable e2) {
                 CatalogPlugin.log("Unable to restore from old catalog format", e); //$NON-NLS-1$
@@ -1057,9 +1030,8 @@ public class CatalogImpl extends ICatalog {
      * OK maybe it is an from an older version of uDig so try the oldCatalogRef.
      *
      * @param factory
-     * @param e
      */
-    public void loadFromFileOld(IServiceFactory factory, Throwable e) {
+    private void loadFromFileOld(IServiceFactory factory) {
         IPreferencesService prefs = Platform.getPreferencesService();
         IEclipsePreferences root = prefs.getRootNode();
         Preferences node = root.node(InstanceScope.SCOPE).node(CatalogPlugin.ID + ".services"); //$NON-NLS-1$
@@ -1089,16 +1061,16 @@ public class CatalogImpl extends ICatalog {
         try {
             Preferences toSave = Platform.getPreferencesService().getRootNode()
                     .node(CatalogPlugin.ID).node("LOCAL_CATALOG_SERVICES"); //$NON-NLS-1$
-            if (services != null) {
+            if (!services.isEmpty()) {
                 ServiceParameterPersister persister = new ServiceParameterPersister(this, factory,
                         catalogLocation.getParentFile());
 
                 persister.store(monitor, toSave, services);
             }
-
-            FileOutputStream out = new FileOutputStream(catalogLocation);
-            Platform.getPreferencesService().exportPreferences((IEclipsePreferences) toSave, out,
+            try (FileOutputStream out = new FileOutputStream(catalogLocation)) {
+                Platform.getPreferencesService().exportPreferences((IEclipsePreferences) toSave, out,
                     null);
+            }
             toSave.clear();
 
         } catch (Throwable t) {
@@ -1126,10 +1098,10 @@ public class CatalogImpl extends ICatalog {
             }
             try {
                 ServiceInterceptor interceptor = (ServiceInterceptor) element
-                        .createExecutableExtension("class"); //$NON-NLS-1$
+                        .createExecutableExtension(PROPERTY_NAME_CLASS);
                 interceptor.run(service);
             } catch (Exception e) {
-                CatalogPlugin.trace(activity + " " + element.getAttribute("class") + ":" + e, e); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
+                CatalogPlugin.trace(activity + " " + element.getAttribute(PROPERTY_NAME_CLASS) + ":" + e, e); //$NON-NLS-1$ //$NON-NLS-2$
             }
         }
     }
@@ -1153,10 +1125,10 @@ public class CatalogImpl extends ICatalog {
             }
             try {
                 GeoResourceInterceptor interceptor = (GeoResourceInterceptor) element
-                        .createExecutableExtension("class"); //$NON-NLS-1$
+                        .createExecutableExtension(PROPERTY_NAME_CLASS);
                 interceptor.run(resource);
             } catch (Exception e) {
-                CatalogPlugin.trace(activity + " " + element.getAttribute("class") + ":" + e, e); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
+                CatalogPlugin.trace(activity + " " + element.getAttribute(PROPERTY_NAME_CLASS) + ":" + e, e); //$NON-NLS-1$ //$NON-NLS-2$
             }
         }
     }
@@ -1224,7 +1196,7 @@ public class CatalogImpl extends ICatalog {
             ID id = service.getID();
             IService found = getById(IService.class, id, new NullProgressMonitor());
 
-            if (!(found == null)) {
+            if (found != null) {
                 catalogServices.add(service);
             }
 
@@ -1256,7 +1228,7 @@ public class CatalogImpl extends ICatalog {
             monitor = new NullProgressMonitor();
 
         if (url == null) {
-            return null;
+            return Collections.emptyList();
         }
 
         int urlProcessCount = 0;
@@ -1292,9 +1264,9 @@ public class CatalogImpl extends ICatalog {
                     }
 
                     availableServices.add(service);
-                } catch (Throwable t) {
+                } catch (IOException t) {
                     // usually indicates an IOException as the service is unable to connect
-                    CatalogPlugin.trace("trouble connecting to " + service.getID(), t); //$NON-NLS-1$
+                    CatalogPlugin.trace(EXCEPTION_TEXT_TROUBLE_CONNECTING_TO + service.getID(), t);
                 }
             }
             monitor3.done();
@@ -1335,13 +1307,8 @@ public class CatalogImpl extends ICatalog {
                             continue; // skip unable to connect
                         }
                         availableServices.add(service);
-                    } catch (Throwable t) {
-                        // unable to use the service - getInfo did not return correctly!
-                        if (t instanceof IOException) {
-                            eek = (IOException) t;
-                        } else {
-                            t.printStackTrace();
-                        }
+                    } catch (IOException t) {
+                        eek = t;
                     }
                 }
 
